@@ -1,0 +1,107 @@
+{
+  "bots": [
+    {
+      "provider": "testbot",
+      "bot_id": "b1",
+      "name": "blog",
+      "title": "",
+      "description": "",
+      "avatar_shape": "",
+      "avatar_color": "",
+      "is_group": false,
+      "member_ids": [],
+      "hidden": false,
+      "gone": false,
+      "running": false,
+      "health": "idle"
+    },
+    {
+      "provider": "testbot",
+      "bot_id": "b2",
+      "name": "research",
+      "title": "",
+      "description": "",
+      "avatar_shape": "",
+      "avatar_color": "",
+      "is_group": false,
+      "member_ids": [],
+      "hidden": false,
+      "gone": true,
+      "running": false,
+      "health": "idle"
+    },
+    {
+      "provider": "testbot",
+      "bot_id": "b3",
+      "name": "social",
+      "title": "",
+      "description": "",
+      "avatar_shape": "",
+      "avatar_color": "",
+      "is_group": false,
+      "member_ids": [],
+      "hidden": false,
+      "gone": false,
+      "running": false,
+      "health": "idle"
+    }
+  ],
+  "messages": null,
+  "runs": null,
+  "interrupts": null,
+  "artifacts": null,
+  "providers": null,
+  "groups": [
+    {
+      "id": "grp_1",
+      "name": "Launch team",
+      "members": [
+        "testbot:b2",
+        "testbot:b3"
+      ],
+      "note": "",
+      "version": "d7f2bfdefbb0c701",
+      "created_at": "2026-11-13T06:00:00Z",
+      "updated_at": "2026-11-13T06:00:00Z",
+      "archived": false
+    }
+  ],
+  "favorites": [
+    {
+      "kind": "agent",
+      "ref": "testbot:b1",
+      "starred": true,
+      "starred_at": "2026-11-13T09:00:00Z",
+      "starred_seq": 8,
+      "updated_at": "2026-11-13T09:00:00Z"
+    },
+    {
+      "kind": "agent",
+      "ref": "testbot:b2",
+      "starred": true,
+      "starred_at": "2026-11-13T06:01:00Z",
+      "starred_seq": 3,
+      "updated_at": "2026-11-13T06:01:00Z"
+    },
+    {
+      "kind": "group",
+      "ref": "grp_1",
+      "starred": true,
+      "starred_at": "2026-11-13T06:02:00Z",
+      "starred_seq": 4,
+      "updated_at": "2026-11-13T06:02:00Z"
+    }
+  ],
+  "updates": [
+    {
+      "id": "upd_23rrwtiqbw3npphupzsf",
+      "provider": "testbot",
+      "bot_id": "b2",
+      "kind": "gone",
+      "from": "research",
+      "at": "2026-11-13T07:00:00Z",
+      "input_seq": 6,
+      "ord": 0
+    }
+  ]
+}

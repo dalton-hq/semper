@@ -1,0 +1,114 @@
+# The local lab (docs/LAB.md, DECISIONS 235 to 238): a stand-in on this
+# computer for every outside party Semper talks to. Run it with make lab,
+# never by hand: semper-lab up writes the lab's home first and sets
+# SEMPER_LAB_HOME and the lab's passwords. Every port is on 127.0.0.1 only.
+#
+#   pebble, challtestsrv  Let's Encrypt, and the public DNS it checks names with
+#   relay                 the Semper relay, built from deploy/relay as deployed
+#   mail                  a mail provider: IMAP for hooks, SMTP to send to it
+name: semper-lab
+
+x-lab-home: &home ${SEMPER_LAB_HOME:?run make lab, which sets SEMPER_LAB_HOME}
+
+services:
+  # The DNS Pebble asks: every name is the relay, as the public DNS of a
+  # relay domain says (*.<domain> points at the relay's host).
+  challtestsrv:
+    build: { context: ./pebble }
+    image: semper-lab-pebble:v2.10.3
+    command: ["/pebble-challtestsrv", "-defaultIPv4", "10.250.47.10", "-defaultIPv6", "",
+      "-dnsserver", ":8053", "-management", ":8055", "-http01", "", "-https01", "", "-tlsalpn01", "", "-doh", ""]
+    networks: { lab: { ipv4_address: 10.250.47.3 } }
+
+  # Let's Encrypt's stand-in. Its ACME server's certificate is from the lab's
+  # own root (pebble/cert.pem in the lab's home); the certificates it issues
+  # chain to a root it makes when it starts, which semper-lab up fetches.
+  pebble:
+    image: semper-lab-pebble:v2.10.3
+    depends_on: [challtestsrv]
+    command: ["/pebble", "-config", "/lab/pebble/pebble-config.json", "-dnsserver", "10.250.47.3:8053"]
+    environment:
+      PEBBLE_VA_NOSLEEP: "1" # check at once, not after a random wait
+      PEBBLE_WFE_NONCEREJECT: "0" # no made-up bad nonces
+    volumes:
+      - type: bind
+        source: *home
+        target: /lab
+        read_only: true
+    ports:
+      - "127.0.0.1:14000:14000" # the ACME directory: https://localhost:14000/dir
+      - "127.0.0.1:15000:15000" # its roots: https://localhost:15000/roots/0
+    networks: { lab: { ipv4_address: 10.250.47.4 } }
+
+  # The Semper relay, from the deploy kit itself: its Dockerfile, its
+  # settings, its limits. Only what a lab must change is changed: the
+  # domain, Pebble for Let's Encrypt, Pebble's server trusted, and 443 on
+  # 127.0.0.1 alone, never on the network.
+  relay:
+    extends: { file: ../deploy/relay/compose.yaml, service: relay }
+    image: semper-lab-relay:dev
+    depends_on: [pebble]
+    restart: "no"
+    environment:
+      SEMPER_RELAY_DOMAIN: relay.localhost
+      SEMPER_RELAY_ABUSE: abuse@relay.localhost
+      SEMPER_RELAY_ACME: https://pebble:14000/dir
+      SSL_CERT_FILE: /lab/ca.pem # Pebble's ACME server, signed by the lab's root
+      NO_PROXY: "*"
+    ports: !override
+      - "127.0.0.1:443:443"
+    volumes:
+      - type: bind
+        source: ${SEMPER_LAB_HOME:?run make lab}/ca.pem
+        target: /lab/ca.pem
+        read_only: true
+    networks: { lab: { ipv4_address: 10.250.47.10 } }
+
+  # A mail provider: Postfix takes mail by SMTP, Dovecot serves it by IMAP
+  # over TLS, which hooks read. One mailbox, lab@lab.localhost; semper-lab up
+  # writes its account (a salted hash of the lab's own password) and the TLS
+  # certificate, from the lab's root, for localhost. The lab's network may
+  # send without checks, so the server looks up no sender on the internet;
+  # SPF, DKIM, DMARC, spam filters and the update check are off for the same
+  # reason.
+  mail:
+    image: mailserver/docker-mailserver:17.0.0@sha256:b629a98d116e423cd99439e72f12460f70638206ae5406bd621f55690ddc2e6b
+    hostname: mail.lab.localhost
+    restart: "no"
+    environment:
+      PERMIT_DOCKER: connected-networks
+      SSL_TYPE: manual
+      SSL_CERT_PATH: /lab-mail/cert.pem
+      SSL_KEY_PATH: /lab-mail/key.pem
+      ENABLE_AMAVIS: "0"
+      ENABLE_CLAMAV: "0"
+      ENABLE_SPAMASSASSIN: "0"
+      ENABLE_RSPAMD: "0"
+      ENABLE_FAIL2BAN: "0"
+      ENABLE_POSTGREY: "0"
+      ENABLE_OPENDKIM: "0"
+      ENABLE_OPENDMARC: "0"
+      ENABLE_POLICYD_SPF: "0"
+      ENABLE_UPDATE_CHECK: "0"
+      ENABLE_POP3: "0"
+      LOG_LEVEL: warn
+    volumes:
+      - type: bind
+        source: ${SEMPER_LAB_HOME:?run make lab}/mail/config
+        target: /tmp/docker-mailserver
+      - type: bind
+        source: ${SEMPER_LAB_HOME:?run make lab}/mail/tls
+        target: /lab-mail
+        read_only: true
+    ports:
+      - "127.0.0.1:13025:25" # SMTP
+      - "127.0.0.1:13993:993" # IMAP over TLS
+    networks: { lab: { ipv4_address: 10.250.47.20 } }
+
+networks:
+  lab:
+    ipam:
+      config: [{ subnet: 10.250.47.0/24 }]
+
+volumes:
+  certs: # connect.relay.localhost's certificate, as the deploy kit keeps it

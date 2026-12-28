@@ -1,0 +1,3612 @@
+// Semper API, v1. The web app and the CLI talk to the daemon only through this service.
+// Source of truth for the UI contract. Change it first, regenerate (make proto), then implement.
+//
+// Conventions:
+// - bot_key = "<provider>:<provider bot id>", e.g. "hermes:default".
+// - Times are google.protobuf.Timestamp. Durations are google.protobuf.Duration.
+// - Text fields coming from bots are already sanitized by the daemon (no control characters),
+//   but they are still untrusted: render as markdown with raw HTML disabled.
+
+syntax = "proto3";
+
+package semper.v1;
+
+import "google/protobuf/duration.proto";
+import "google/protobuf/timestamp.proto";
+
+service SemperService {
+  // Everything the This morning, Agents and rail views need, plus the event seq it reflects.
+  rpc GetSnapshot(GetSnapshotRequest) returns (GetSnapshotResponse);
+
+  // Live events after a seq. Send GetSnapshot first, then WatchEvents(after_seq = snapshot.seq).
+  rpc WatchEvents(WatchEventsRequest) returns (stream WatchEventsResponse);
+
+  // Tells the poller which bots are on screen, so it polls them fast. TTL 30 s, call again every 20 s.
+  rpc SetViewing(SetViewingRequest) returns (SetViewingResponse);
+
+  rpc ListRuns(ListRunsRequest) returns (ListRunsResponse);
+  rpc GetRun(GetRunRequest) returns (GetRunResponse);
+  // An agent's chats, newest activity first (DECISIONS 334), or the chats of every agent whose
+  // titles hold some words, for the jump box (DECISIONS 379). A read: it records nothing.
+  rpc ListChats(ListChatsRequest) returns (ListChatsResponse);
+
+  rpc SendPrompt(SendPromptRequest) returns (SendPromptResponse);
+  // Answers one ask: choose an option, skip, approve or deny, send or discard a
+  // draft, allow a connect request once (DESIGN 5, DECISIONS 041).
+  // Recorded as a command and delivered through the outbox; the next read confirms it.
+  rpc AnswerAsk(AnswerAskRequest) returns (AnswerAskResponse);
+
+  // Stops the turn an agent is running now (the Stop verb, DECISIONS 078).
+  rpc StopRun(StopRunRequest) returns (StopRunResponse);
+  // Rates a run good or not good. Recorded in Semper only (DECISIONS 077).
+  rpc RateRun(RateRunRequest) returns (RateRunResponse);
+  // Runs, pauses or resumes one routine of an agent (Bot.routines, DECISIONS 086 and
+  // 089), once per click of a person. Recorded as a command and delivered through the
+  // outbox, never retried when the outcome is unclear; action.* events follow it and the
+  // next roster read shows it.
+  rpc ActOnRoutine(ActOnRoutineRequest) returns (ActOnRoutineResponse);
+  rpc SnoozeInterrupt(SnoozeInterruptRequest) returns (SnoozeInterruptResponse);
+  rpc DismissInterrupt(DismissInterruptRequest) returns (DismissInterruptResponse);
+
+  rpc ListDuties(ListDutiesRequest) returns (ListDutiesResponse);
+  rpc UpsertDuty(UpsertDutyRequest) returns (UpsertDutyResponse);
+  rpc DeleteDuty(DeleteDutyRequest) returns (DeleteDutyResponse);
+  rpc PreviewDutySchedule(PreviewDutyScheduleRequest) returns (PreviewDutyScheduleResponse);
+
+  rpc PreviewReceiptSkill(PreviewReceiptSkillRequest) returns (PreviewReceiptSkillResponse);
+
+  rpc GetProviderStatus(GetProviderStatusRequest) returns (GetProviderStatusResponse);
+  rpc RetryProvider(RetryProviderRequest) returns (RetryProviderResponse);
+  // Connects a provider that signs in with a key and starts reading it: Hermes Agent
+  // on this computer (docs/HERMES_API.md), Claude Managed Agents with a Claude API key,
+  // or one Claude Code routine with its token (docs/CLAUDE_API.md). Semper checks what it
+  // can first. The key goes to the OS keychain and never comes back in any answer, log
+  // or error. It also turns on Claude Desktop's local tasks, which take no key: Semper
+  // reads Claude's folder on this computer and never writes there (DECISIONS 087).
+  rpc ConnectProvider(ConnectProviderRequest) returns (ConnectProviderResponse);
+  // Stops reading a connected provider and forgets its key, removes one Claude Code
+  // routine, or turns Claude Desktop's local tasks off. Its agents stay in the history.
+  rpc DisconnectProvider(DisconnectProviderRequest) returns (DisconnectProviderResponse);
+  // Turns a kind of call a provider refused back on, after the person read why (DECISIONS
+  // 180). Kept as an input. Only the same route is tried again: if the provider refuses it
+  // again, Semper stops again. The remote switch cannot be turned back on here.
+  rpc AllowProviderAgain(AllowProviderAgainRequest) returns (AllowProviderAgainResponse);
+
+  // Messages sent to several agents at once (SendPromptRequest.batch_id): one batch,
+  // a saved group's, or the newest. A read: each send with the run it landed in.
+  rpc ListBatches(ListBatchesRequest) returns (ListBatchesResponse);
+
+  // Saved groups (DECISIONS 050): commands, kept as inputs, so a
+  // replay rebuilds them. A group only sends messages: it never answers an ask or sends on its own.
+  rpc ListGroups(ListGroupsRequest) returns (ListGroupsResponse);
+  rpc SaveGroup(SaveGroupRequest) returns (SaveGroupResponse);
+  // Archives a group, or restores it with archived = false. Past sends keep its name.
+  rpc ArchiveGroup(ArchiveGroupRequest) returns (ArchiveGroupResponse);
+
+  // Answers a question about what agents did and what needs you from Semper's own data
+  // ("Ask Semper"). A read: it records nothing and sends
+  // nothing to any agent.
+  rpc AskSemper(AskSemperRequest) returns (AskSemperResponse);
+  // Asks Semper in words, with the model the person set up (DECISIONS 159): the model reads
+  // Semper's own data through read-only tools and answers in a few sentences, with the rows
+  // it rests on. A read: it records nothing, sends nothing to any agent and wakes no agent,
+  // and nothing the model says can send, answer, approve or change anything. It streams what
+  // the model is doing and the answer as it is written, then ends with the whole answer.
+  // With no model set up, or when the model or its host cannot answer, it ends with the
+  // rules' answer (AskSemper) and says why.
+  rpc AskSemperStream(AskSemperStreamRequest) returns (stream AskSemperStreamResponse);
+  // Where Ask Semper's model runs, if anywhere (DECISIONS 159). A read.
+  rpc GetAskModel(GetAskModelRequest) returns (GetAskModelResponse);
+  // Sets up Ask Semper's model, changes it, or turns it off. An Anthropic API key is checked
+  // with Anthropic first, then goes to the OS keychain and never comes back in any answer,
+  // log or error. A local model server is checked on this computer first. The Codex that is
+  // installed here (DECISIONS 395) is asked if it is signed in; Semper gets no key.
+  rpc SetAskModel(SetAskModelRequest) returns (SetAskModelResponse);
+  // The model servers that answer on this computer, with the models each can run here
+  // (DECISIONS 363): Ollama and LM Studio at their own addresses, and one more address when
+  // given. A read, on loopback only, for the sheet that sets a model up.
+  rpc FindLocalModels(FindLocalModelsRequest) returns (FindLocalModelsResponse);
+  // The programs installed on this computer that Ask Semper and bots can think with, on the
+  // person's own sign-in there (DECISIONS 395): Codex. It is what a bot thinks with, never an
+  // agent in Semper's lists. A read, for the sheet that sets a model up: Semper starts each
+  // one it finds and asks if it is signed in, nothing else.
+  rpc FindInstalledAgents(FindInstalledAgentsRequest) returns (FindInstalledAgentsResponse);
+
+  // Pinned notes (DECISIONS 110): commands, kept as inputs, so
+  // a replay rebuilds them. A note goes above the next message Semper sends to each agent in
+  // its scope, once each, shown in the composer before it goes. Pinning sends nothing.
+  rpc PinNote(PinNoteRequest) returns (PinNoteResponse);
+  // Removes a note: it no longer goes with messages. Runs already going may still use it.
+  rpc RemoveNote(RemoveNoteRequest) returns (RemoveNoteResponse);
+
+  // Up to 3 agents a request concerns, found by rules, each with why (DECISIONS
+  // 111). A read: it records nothing, adds no target and sends nothing.
+  rpc SuggestTargets(SuggestTargetsRequest) returns (SuggestTargetsResponse);
+
+  // Stars or unstars an agent or a saved group, to keep it at the top of the sidebar
+  // (DECISIONS 114). A command, kept as an input, so a replay rebuilds Favorites and every
+  // app on this Semper shows the same ones. It sends nothing to any agent.
+  rpc SetFavorite(SetFavoriteRequest) returns (SetFavoriteResponse);
+
+  // Dismisses one suggested task in Semper (DECISIONS 260). Local only: nothing goes to
+  // the agent. Starting one is a SendPrompt with suggestion_id, so it has the send's Undo.
+  rpc DismissSuggestion(DismissSuggestionRequest) returns (DismissSuggestionResponse);
+
+  // Turns Keep going on or off for one agent, or sets its daily cap (DECISIONS 288 to
+  // 293). A command, kept as an input. While it is on, Semper starts
+  // the agent's next task by itself when a run ends: its first open suggestion, else Suggest
+  // tasks, within the cap, at least 2 minutes apart. It never answers an ask or approves
+  // anything. The person's Stop on the agent, and Stop all, turn it off.
+  rpc SetKeepGoing(SetKeepGoingRequest) returns (SetKeepGoingResponse);
+
+  // Keeps one file a person attached in a composer, such as a screenshot, on this computer
+  // until a send carries it (DECISIONS 133). Local only: nothing goes to any agent or
+  // provider until a SendPrompt names it and its Undo window passed. Semper checks the
+  // bytes against its list of types and its size cap, and refuses anything else in one
+  // plain sentence.
+  rpc UploadAttachment(UploadAttachmentRequest) returns (UploadAttachmentResponse);
+
+  // What changed in the tools Semper connects to and in each agent's setup, newest first
+  // (DECISIONS 149). A read. An update is information, never an ask: it is not in the
+  // Inbox and makes no notification.
+  rpc ListUpdates(ListUpdatesRequest) returns (ListUpdatesResponse);
+
+  // Marks every update up to one as seen, so the sidebar's quiet count goes. A command, kept
+  // as an input, so every app on this Semper agrees. It sends nothing to any agent.
+  rpc MarkUpdatesSeen(MarkUpdatesSeenRequest) returns (MarkUpdatesSeenResponse);
+  // What agents made and linked, newest first, one per agent and address, to look
+  // through in an agent's Details and to find from the jump box (DECISIONS 152, 153).
+  // A read: it records nothing and sends nothing to any agent.
+  rpc ListOutputs(ListOutputsRequest) returns (ListOutputsResponse);
+
+  // Which Semper runs here, and whether a newer release is out (DECISIONS 157). A read
+  // of what the daemon already knows: this call never asks GitHub. The daemon asks
+  // shortly after it starts and then at most once a day, while the switch is on.
+  rpc GetVersionStatus(GetVersionStatusRequest) returns (GetVersionStatusResponse);
+  // Turns the daily check for a newer Semper on or off, kept in config.toml, so every app
+  // on this Semper agrees. Off: no request at all from then on.
+  rpc SetVersionCheck(SetVersionCheckRequest) returns (SetVersionCheckResponse);
+
+  // Whether links show their site's own icon (DECISIONS 195): a read of the switch. The
+  // icons themselves are images the daemon serves at /siteicons/<host>, not an RPC, so
+  // the page shows them with <img> and the browser caches them.
+  rpc GetSiteIcons(GetSiteIconsRequest) returns (GetSiteIconsResponse);
+  // Turns site icons on or off, kept in config.toml, so every app on this Semper agrees.
+  // Off: the daemon asks no site for anything, and links show Semper's glyph.
+  rpc SetSiteIcons(SetSiteIconsRequest) returns (SetSiteIconsResponse);
+
+  // Official mode for Grok Bot (DECISIONS 175): Grok Bot's agents report to Semper through
+  // Semper's MCP server, and the person's words go back through each agent's webhook
+  // routine or wait in Semper. GetOfficialSetup reads what Settings shows; with
+  // check_tailscale it also asks `tailscale status --json`, which only reads.
+  rpc GetOfficialSetup(GetOfficialSetupRequest) returns (GetOfficialSetupResponse);
+  // Turns official mode on: makes the installation's key when there is none (or a new one
+  // when asked), keeps it in the keychain and starts the MCP server. The key is in the
+  // answer once, to paste into Grok Bot, and never again.
+  rpc SetUpOfficial(SetUpOfficialRequest) returns (SetUpOfficialResponse);
+  // Sets up one agent: its share link (for deep links) and its webhook routine. The
+  // routine's key is write only and goes to the keychain.
+  rpc SetOfficialAgent(SetOfficialAgentRequest) returns (SetOfficialAgentResponse);
+  // Stops the MCP server and forgets the key. The agents and their history stay.
+  rpc TurnOffOfficial(TurnOffOfficialRequest) returns (TurnOffOfficialResponse);
+  // The Semper connector (DECISIONS 198 to 203): Claude Duet, OpenAI dots, Meta Muse, Rakazo and any
+  // other MCP agent report through the same door as official mode, on its own path each, reached
+  // through the person's own Tailscale Funnel, and sign in with OAuth after the person
+  // approves each connection. GetConnectorSetup reads what one platform's setup sheet
+  // shows. check_funnel asks `tailscale funnel status --json`, which only reads; check_door
+  // calls the connector's own public address once, to see the door answers there.
+  rpc GetConnectorSetup(GetConnectorSetupRequest) returns (GetConnectorSetupResponse);
+  // Turns a platform on: its path on the door answers, and the door listens.
+  rpc TurnOnConnector(TurnOnConnectorRequest) returns (TurnOnConnectorResponse);
+  // Turns a platform off: its path answers 404 and every connection it had is revoked.
+  // Its agents and their history stay.
+  rpc TurnOffConnector(TurnOffConnectorRequest) returns (TurnOffConnectorResponse);
+  // A platform asking to connect (DECISIONS 283): when Claude, ChatGPT or another MCP agent
+  // adds the connector, Semper's page on the public door shows a match word and waits while
+  // the person picks that word here and allows it, or denies (DECISIONS 310). One item per
+  // platform; each page waits 10 minutes. Kept in memory only, like a pairing claim. Local
+  // door only.
+  rpc ListConnectionRequests(ListConnectionRequestsRequest) returns (ListConnectionRequestsResponse);
+  // Every waiting request at once, then again after each change, with a heartbeat every 15 s
+  // while nothing changes. Local door only.
+  rpc WatchConnectionRequests(WatchConnectionRequestsRequest) returns (stream WatchConnectionRequestsResponse);
+  // The person's click on Allow with the word they picked: the page that shows it goes on to
+  // the platform with a code, and the platform's other pages end. Refused when that page is
+  // gone, replaced or expired, and when no page shows the word, which ends them all.
+  // Nothing allows a request on its own. Local door only.
+  rpc AllowConnection(AllowConnectionRequest) returns (AllowConnectionResponse);
+  // The person's click on Deny: every waiting page of the platform says Semper did not allow
+  // it. Also their click on Dismiss on the line that says its last request ran out (DECISIONS
+  // 330). Local door only.
+  rpc DenyConnection(DenyConnectionRequest) returns (DenyConnectionResponse);
+  // The person's click on Dismiss on a card that says a platform's address changed
+  // (DECISIONS 287): that card goes, for this change only, until Semper restarts. The fact
+  // stays in the platform's setup sheet. Local door only.
+  rpc DismissAddressChange(DismissAddressChangeRequest) returns (DismissAddressChangeResponse);
+  // Revokes one connection, or every connection of a platform: their tokens stop at once.
+  rpc RevokeConnectorConnection(RevokeConnectorConnectionRequest) returns (RevokeConnectorConnectionResponse);
+  // Picks how platforms reach the door, for every platform at once (DECISIONS 228, 230):
+  // "relay", the Semper relay, which gives this computer a public address and forwards the
+  // encrypted bytes without reading them; "funnel", the person's own Tailscale Funnel; or
+  // "address", an https address the person gives, such as a tunnel they run, for testing
+  // (DECISIONS 281); or "tunnel", a Cloudflare quick tunnel Semper runs itself, the default
+  // while the relay has no domain (DECISIONS 282). The address changes, so each platform's
+  // connector is added again with the new one. Leaving "tunnel" stops Semper's tunnel.
+  rpc SetConnectorDoor(SetConnectorDoorRequest) returns (SetConnectorDoorResponse);
+  // Downloads cloudflared for Semper's own tunnel (DECISIONS 282): one pinned release from
+  // github.com/cloudflare/cloudflared for this computer, checked against a SHA-256 written
+  // in Semper's code, into the Semper home's bin folder. No credential goes anywhere. It
+  // answers at once with the tunnel "downloading"; the setup says how it ended.
+  rpc GetCloudflared(GetCloudflaredRequest) returns (GetCloudflaredResponse);
+  // Every tool Semper uses or talks to, how, and how much since this Semper started
+  // (DECISIONS 183): the declarations beside the code that makes the calls, each call
+  // with its count from that code's own counter. A read of memory: it records nothing,
+  // stores nothing and calls no tool.
+  rpc GetUsage(GetUsageRequest) returns (GetUsageResponse);
+
+  // Words in one agent's thread (DECISIONS 214): its messages and its runs' reports,
+  // newest first, with the words that matched marked. A read of the FTS indexes.
+  rpc SearchThread(SearchThreadRequest) returns (SearchThreadResponse);
+  // What one agent's runs used, as their provider reported it, over the last 7 and 30
+  // days (DECISIONS 217). Empty for a provider that reports nothing.
+  rpc GetAgentTokens(GetAgentTokensRequest) returns (GetAgentTokensResponse);
+  // Stop all (DECISIONS 204): the review lists every agent working now, what Semper can do
+  // for each, and each routine Semper could pause. A read: it records and sends nothing.
+  rpc PreviewStopAll(PreviewStopAllRequest) returns (PreviewStopAllResponse);
+  // Stops exactly the agents the review listed, one Stop each where the provider takes
+  // one, and pauses exactly the routines ticked there. Never "all from now on": an agent
+  // that started after the review is not in the list and is not stopped.
+  rpc StopAgents(StopAgentsRequest) returns (StopAgentsResponse);
+  // Answers two or more approve-or-deny asks of one run at once (DECISIONS 206), each
+  // exactly as shown: all or none, never a standing rule.
+  rpc AnswerAsks(AnswerAsksRequest) returns (AnswerAsksResponse);
+  // Every standing approval rule the platforms keep, read through their documented
+  // surfaces only (DECISIONS 205). Read only: Semper never writes a rule (DECISIONS 008).
+  rpc ListRules(ListRulesRequest) returns (ListRulesResponse);
+  // Approval history (DECISIONS 207): every answer, dismissal, Not now, stop, send and
+  // routine action, read from the input log, newest first. Read only.
+  rpc ListHistory(ListHistoryRequest) returns (ListHistoryResponse);
+  // ---- Devices: phones and other computers paired with this Semper (DECISIONS 222) ----
+  // Any door, the device door too. Semper's version, its API level, this Semper's id (the hash
+  // of the device door's key) and name. A phone checks it before anything else.
+  rpc GetServerInfo(GetServerInfoRequest) returns (GetServerInfoResponse);
+  // Local door only. Opens the one pairing offer: a link for the QR code, good for 5 minutes and
+  // one claim. Turns the device door on when it is off. A second call ends the first offer.
+  rpc StartPairing(StartPairingRequest) returns (StartPairingResponse);
+  // Local door only. The offer as it moves: waiting, claimed (the device's name and the check
+  // code both screens show), paired, cancelled or expired. Ends once the offer is done.
+  rpc WatchPairing(WatchPairingRequest) returns (stream WatchPairingResponse);
+  // Local door only. The person checked the code and clicked Pair: records the device as a
+  // command input. A phone alone can never pair itself.
+  rpc ConfirmPairing(ConfirmPairingRequest) returns (ConfirmPairingResponse);
+  // Local door only. Ends the open offer; a claimed device is refused.
+  rpc CancelPairing(CancelPairingRequest) returns (CancelPairingResponse);
+  // The local door lists every device; the device door too, with which one is asking.
+  rpc ListDevices(ListDevicesRequest) returns (ListDevicesResponse);
+  // A command input. The local door revokes any device; the device door only itself ("Unpair
+  // this phone"). The device's open connections close at once.
+  rpc RevokeDevice(RevokeDeviceRequest) returns (RevokeDeviceResponse);
+  // Hooks (DECISIONS 218): standing consent to send what one rule matches to one agent,
+  // within its limits. Every change is a command input. A new hook starts off; only
+  // the app turns one on, after the consent line.
+  rpc ListHooks(ListHooksRequest) returns (ListHooksResponse);
+  // Creates or edits a hook. An edit names the version it started from and is refused
+  // when the hook changed since. A new webhook hook's secret is in the answer once.
+  rpc SaveHook(SaveHookRequest) returns (SaveHookResponse);
+  // On, paused or off; all pauses every hook at once.
+  rpc SetHookState(SetHookStateRequest) returns (SetHookStateResponse);
+  // Removes a hook. What waits for it is dropped; its log stays.
+  rpc RemoveHook(RemoveHookRequest) returns (RemoveHookResponse);
+  // The person sends or drops what a hook holds or waits a click for: an explicit
+  // click, bound to the events shown.
+  rpc DecideHookEvents(DecideHookEventsRequest) returns (DecideHookEventsResponse);
+  // A hook's log, newest first, with the exact text each event sends.
+  rpc ListHookEvents(ListHookEventsRequest) returns (ListHookEventsResponse);
+  // Mailboxes hooks listen to (Settings, Mailboxes), with each watcher's state.
+  rpc ListMailboxes(ListMailboxesRequest) returns (ListMailboxesResponse);
+  // Signs in to a mailbox once to check the app password, then keeps the password in
+  // the keychain. The password goes only to the mailbox's own host, over TLS.
+  rpc ConnectMailbox(ConnectMailboxRequest) returns (ConnectMailboxResponse);
+  // Forgets the mailbox and its password. Its hooks stay, and wait for a mailbox.
+  rpc DisconnectMailbox(DisconnectMailboxRequest) returns (DisconnectMailboxResponse);
+  // Semper bots (DECISIONS 339 to 344): the bots Semper runs itself on this computer, the
+  // connectors they may use, and the models they can think with. Never a key or a token.
+  rpc ListSemperBots(ListSemperBotsRequest) returns (ListSemperBotsResponse);
+  // Makes a bot, or changes one. A change names the version it started from and is
+  // refused when the bot changed since. It counts from the next chat or scheduled run.
+  rpc SaveSemperBot(SaveSemperBotRequest) returns (SaveSemperBotResponse);
+  // Puts a bot away, or takes it back. An archived bot runs nothing; its chats stay.
+  rpc ArchiveSemperBot(ArchiveSemperBotRequest) returns (ArchiveSemperBotResponse);
+  // What a bot remembers from one chat to the next, and its last changes (DECISIONS 380).
+  rpc GetSemperBotMemory(GetSemperBotMemoryRequest) returns (GetSemperBotMemoryResponse);
+  // Changes it as the person wrote it, or clears it for good. A change names the version it
+  // started from and is refused when the bot changed it since.
+  rpc SetSemperBotMemory(SetSemperBotMemoryRequest) returns (SetSemperBotMemoryResponse);
+  // Adds a remote MCP server for the person's bots and lists its tools. A token goes to
+  // the keychain, and from there only to that server. One that needs a sign-in is added
+  // signed out.
+  rpc AddBotConnector(AddBotConnectorRequest) returns (AddBotConnectorResponse);
+  // Starts a connector's sign-in: the answer is the page to open in the browser. The
+  // connector says ready once the person finished there.
+  rpc SignInBotConnector(SignInBotConnectorRequest) returns (SignInBotConnectorResponse);
+  // Renames a connector, or has every one of its tools ask first; with check, lists its
+  // tools again.
+  rpc SetBotConnector(SetBotConnectorRequest) returns (SetBotConnectorResponse);
+  // Forgets a connector and its token. The bots that used it go on without it.
+  rpc RemoveBotConnector(RemoveBotConnectorRequest) returns (RemoveBotConnectorResponse);
+  // How the person's own bots on this computer reach Semper (DECISIONS 353): the command to
+  // put in front of a script or to give an agent. It only says; there is nothing to turn on.
+  // Local door only: it names a path on this computer.
+  rpc GetOwnBotSetup(GetOwnBotSetupRequest) returns (GetOwnBotSetupResponse);
+}
+
+// The device door before trust (DECISIONS 222): a device whose key is not paired
+// reaches only this, and only while a pairing offer is open. Mutual TLS 1.3: the device pinned
+// this Semper's key from the QR code; its own key is in its client certificate.
+service PairingService {
+  // Claims the open offer with a proof that the device saw the QR code, bound to this TLS
+  // connection. Three wrong proofs end the offer.
+  rpc Claim(ClaimRequest) returns (ClaimResponse);
+  // Waits for the person to click Pair on the computer. PAIRED once, with this device's id and
+  // its notify key; else CANCELLED or EXPIRED. Only the device that claimed may wait.
+  rpc AwaitConfirm(AwaitConfirmRequest) returns (stream AwaitConfirmResponse);
+}
+
+// ---------- Entities ----------
+
+// Where a command came from (DECISIONS 207): the desktop app, a browser tab, the terminal,
+// the phone app or another paired computer. The app says which it is; a call on the control
+// socket is always the terminal, and a call on the device door always the paired device,
+// whatever it says. Kept with the command input and shown in the history.
+enum Client {
+  CLIENT_UNSPECIFIED = 0; // not said, or recorded before Semper kept it
+  CLIENT_DESKTOP = 1;
+  CLIENT_BROWSER = 2;
+  CLIENT_CLI = 3;
+  CLIENT_PHONE = 4;
+  // Another computer paired with this Semper (DECISIONS 223). Like the phone, set by the
+  // device door from the device's key, never from the request.
+  CLIENT_COMPUTER = 5;
+}
+
+enum BotHealth {
+  BOT_HEALTH_UNSPECIFIED = 0;
+  BOT_HEALTH_IDLE = 1;
+  BOT_HEALTH_WORKING = 2;
+  BOT_HEALTH_NEEDS_YOU = 3;
+  BOT_HEALTH_MISSED = 4;
+  BOT_HEALTH_DEGRADED = 5;
+  // Semper does not read its platform: disconnected here, or stopped until
+  // the person acts. What it last did is history, not what it does now
+  // (DECISIONS 321).
+  BOT_HEALTH_NOT_CONNECTED = 6;
+}
+
+message Bot {
+  string bot_key = 1;
+  string provider = 2;
+  string provider_bot_id = 3;
+  string name = 4;
+  string title = 5;
+  string description = 6;
+  // 7 and 19 were the agent's avatar color and shape by Grok Bot's names. The app
+  // draws Semper's own marks from bot_key (DECISIONS 171), so they are gone.
+  reserved 7, 19;
+  reserved "avatar_color", "avatar_shape";
+  bool is_group = 8;
+  repeated string member_bot_keys = 9;
+  BotHealth health = 10;
+  google.protobuf.Timestamp last_activity_at = 11;
+  string open_run_id = 12; // empty when no open run
+  int32 open_interrupts = 13;
+  // Share of closed runs in the last 30 days that carried a valid receipt, 0 to 1. -1 when no runs.
+  double receipt_compliance = 14;
+  bool gone = 15; // removed from the provider roster
+  bool hidden = 16; // hidden from the list in its provider's app; listed last in Semper
+  bool running = 17; // the provider says a turn is running now: Stop can stop it
+  repeated Routine routines = 18; // what runs it on its own; empty when none
+  // An agent that reports to Semper (provider grokbot-official, DECISIONS 175): its id in
+  // Grok Bot from the share link the person pasted, for deep links; empty when unknown.
+  string app_bot_id = 20;
+  // How the person's words reach it: "webhook" (its Semper inbox routine starts a run)
+  // or "pickup" (they wait in Semper until it calls semper_answers). Empty for others.
+  string route = 21;
+}
+
+enum RoutineState {
+  ROUTINE_STATE_UNSPECIFIED = 0;
+  ROUTINE_STATE_ACTIVE = 1;
+  ROUTINE_STATE_PAUSED = 2;
+  ROUTINE_STATE_UNKNOWN = 3; // the provider does not say whether it is on
+}
+
+enum RoutineAction {
+  ROUTINE_ACTION_UNSPECIFIED = 0;
+  ROUTINE_ACTION_RUN_NOW = 1;
+  ROUTINE_ACTION_PAUSE = 2;
+  ROUTINE_ACTION_RESUME = 3;
+}
+
+enum RoutineRunState {
+  ROUTINE_RUN_STATE_UNSPECIFIED = 0;
+  ROUTINE_RUN_STATE_STARTED = 1; // the provider started it; the thread shows the rest
+  ROUTINE_RUN_STATE_FAILED = 2; // the provider could not start it and error says why, or the run in run_id failed
+  ROUTINE_RUN_STATE_SEEN = 3; // Semper found a session it made, by inference
+}
+
+// One time a routine ran, or tried to.
+message RoutineRun {
+  string id = 1;
+  google.protobuf.Timestamp at = 2;
+  RunTrigger trigger = 3; // SCHEDULE, USER (started by hand) or UNKNOWN
+  RoutineRunState state = 4;
+  string run_id = 5; // the run its session's messages belong to, once Semper read them
+  string error = 6;
+  bool inferred = 7; // Semper matched the run to the routine; the provider did not say so
+}
+
+// Something that runs an agent on its own: a Claude Code routine, a Claude scheduled
+// deployment, a Claude Desktop local task (DECISIONS 086, 087, 089). Every provider
+// fills the same shape; actions says what Semper can do with it now.
+message Routine {
+  string id = 1;
+  string name = 2;
+  string description = 3;
+  string schedule = 4; // 5-field cron in time_zone; empty when the provider does not share it
+  string time_zone = 5;
+  string schedule_note = 6; // what Semper knows of the schedule without a cron, in words
+  RoutineState state = 7;
+  string paused_reason = 8; // in words, when the provider paused it
+  google.protobuf.Timestamp next_run_at = 9;
+  repeated RoutineAction actions = 10; // what Semper can do now; empty when nothing
+  string cannot_start = 11; // why Semper cannot start it, in plain words
+  string open_url = 12; // where to manage it: the provider's own app, else its help page
+  repeated RoutineRun runs = 13; // newest first, at most 5
+  string prompt = 14; // what it asks the agent each time, when known
+  google.protobuf.Timestamp last_run_at = 15; // when the provider says it last ran but lists no runs
+}
+
+enum RunState {
+  RUN_STATE_UNSPECIFIED = 0;
+  RUN_STATE_SENDING = 1;
+  RUN_STATE_RUNNING = 2;
+  RUN_STATE_WAITING_HUMAN = 3;
+  RUN_STATE_SUCCEEDED = 4;
+  RUN_STATE_FAILED = 5;
+  RUN_STATE_SETTLED = 6;
+}
+
+enum RunSource {
+  RUN_SOURCE_UNSPECIFIED = 0;
+  RUN_SOURCE_INFERRED = 1;
+  RUN_SOURCE_RECEIPT = 2;
+}
+
+enum RunTrigger {
+  RUN_TRIGGER_UNSPECIFIED = 0;
+  RUN_TRIGGER_UNKNOWN = 1;
+  RUN_TRIGGER_USER = 2; // a person typed it, in Semper or in the provider's app
+  RUN_TRIGGER_SCHEDULE = 3;
+  RUN_TRIGGER_EVENT = 4; // Slack, email, GitHub, webhook...
+  RUN_TRIGGER_BOT = 5; // handoff from another bot
+  RUN_TRIGGER_SEMPER = 6; // sent from Semper
+}
+
+enum RunRating {
+  RUN_RATING_UNSPECIFIED = 0; // not rated
+  RUN_RATING_GOOD = 1;
+  RUN_RATING_NOT_GOOD = 2;
+}
+
+enum ReceiptStatus {
+  RECEIPT_STATUS_UNSPECIFIED = 0;
+  RECEIPT_STATUS_OK = 1;
+  RECEIPT_STATUS_PARTIAL = 2;
+  RECEIPT_STATUS_FAILED = 3;
+  RECEIPT_STATUS_BLOCKED = 4;
+}
+
+message Artifact {
+  string id = 1;
+  string kind = 2; // github_pr, linkedin_post, doc, issue, email, link, other
+  string url = 3;
+  string title = 4;
+}
+
+message Receipt {
+  int32 v = 1;
+  ReceiptStatus status = 2;
+  string summary = 3;
+  string duty_id = 4;
+  repeated Artifact artifacts = 5;
+  string needs = 6;
+}
+
+message Run {
+  string id = 1;
+  string bot_key = 2;
+  RunState state = 3;
+  RunSource source = 4;
+  RunTrigger trigger = 5;
+  string summary = 6; // receipt summary, else the first bot line, max 280 chars
+  string duty_id = 7;
+  bool partial = 8;
+  google.protobuf.Timestamp opened_at = 9;
+  google.protobuf.Timestamp last_activity_at = 10;
+  google.protobuf.Timestamp closed_at = 11;
+  repeated Artifact artifacts = 12;
+  Receipt receipt = 13;
+  string receipt_error = 14; // set when a receipt block was found but could not be parsed
+  int32 message_count = 15;
+  RunRating rating = 16; // your rating, kept in Semper
+  // What the run's model requests used, as the provider reported it (DECISIONS 217).
+  // Unset when the provider reported nothing: Claude Managed Agents reports it,
+  // Hermes and the connector's agents do not.
+  RunUsage usage = 17;
+  // What started the run, by name, when Semper can tell (DECISIONS 216). Unset otherwise.
+  RunStarter started_by = 18;
+  string hook_id = 30; // a hook started it (trigger EVENT): "Hook: <name>" on its divider
+  // The agent's chat the run belongs to (Chat.id, DECISIONS 334). Empty for an agent with no
+  // chats, and for a call that did not say which chat it is from: shown under "Other".
+  string chat_id = 31;
+}
+
+enum ChatKind {
+  CHAT_KIND_UNSPECIFIED = 0;
+  CHAT_KIND_CHAT = 1; // one conversation with the agent
+  CHAT_KIND_JOB = 2; // one scheduled or repeated job: every run of it is in this chat
+}
+
+// One conversation with an agent, or one job it repeats (DECISIONS 334). An agent on a
+// platform with one transcript per agent (Grok Bot) has none.
+message Chat {
+  string bot_key = 1;
+  string id = 2; // unique within the agent
+  ChatKind kind = 3;
+  // What it is about, in the agent's or the provider's words, else the person's first line:
+  // untrusted text. Empty when nobody said.
+  string title = 4;
+  google.protobuf.Timestamp opened_at = 5;
+  google.protobuf.Timestamp last_activity_at = 6;
+  int32 run_count = 7;
+  // Its newest run, open or closed, without artifacts. Unset when it has none.
+  Run last_run = 8;
+  // The person can write in it from Semper: SendPrompt takes its id.
+  bool writable = 9;
+}
+
+// Token counts a provider reported. Zero is a count it did not give.
+message RunUsage {
+  int64 input_tokens = 1;
+  int64 output_tokens = 2;
+  int64 cache_read_tokens = 3;
+  int64 cache_write_tokens = 4;
+}
+
+// What started a run (DECISIONS 216). kind "routine": a provider routine Semper matched
+// to the run (RoutineRun.run_id). kind "hook": a hook Semper routed to the agent; the
+// place a hook's name goes once hooks land.
+message RunStarter {
+  string kind = 1;
+  string id = 2;
+  string name = 3; // its name when the run started
+}
+
+enum MessageRole {
+  MESSAGE_ROLE_UNSPECIFIED = 0;
+  MESSAGE_ROLE_USER = 1;
+  MESSAGE_ROLE_BOT = 2;
+  MESSAGE_ROLE_SYSTEM = 3;
+  MESSAGE_ROLE_APPROVAL = 4;
+  MESSAGE_ROLE_OTHER = 5;
+}
+
+enum TimeSource {
+  TIME_SOURCE_UNSPECIFIED = 0;
+  TIME_SOURCE_ENTRY = 1; // the provider entry carried a time
+  TIME_SOURCE_SEEN = 2; // the time Semper first saw it
+}
+
+message Detail {
+  string key = 1;
+  string value = 2;
+}
+
+message ApprovalCard {
+  string approval_kind = 1; // "permission", or the provider's own word
+  string status = 2; // provider status: pending, resolved...
+  repeated Detail details = 3;
+  bool truncated = 4;
+  bool resolvable = 5; // Semper can approve or deny it; false = answer it in the provider's app
+}
+
+message Message {
+  string entry_id = 1;
+  string run_id = 2;
+  MessageRole role = 3;
+  string text = 4; // receipt blocks are removed from text and returned on the run
+  google.protobuf.Timestamp at = 5;
+  TimeSource at_source = 6;
+  ApprovalCard approval = 7;
+  string thread_id = 8;
+  string reply_to_entry_id = 9;
+  Ask ask = 10; // when the message is an ask
+  // The surface the message came through, as the provider names it:
+  // "telegram", "cli", "cron", "api_server". Empty for the person's own
+  // messages from Semper and when the provider does not say. Untrusted text:
+  // the app shows it as a quiet "via ..." label.
+  string via = 11;
+  // A reply in a group chat: the member agent who wrote it, by name as the
+  // provider gives it (untrusted text), and its bot key (provider:id; the
+  // agent may be one Semper does not list). Empty outside group chats
+  // (DECISIONS 124).
+  string author = 40;
+  string author_bot_key = 41;
+  // What came with the message: for the person's own message from Semper, the files the
+  // send carried; for a Claude message, the images and documents in it (DECISIONS 133).
+  repeated Attachment attachments = 60;
+  // The person's message to an agent that reports to Semper, waiting in Semper until the
+  // agent picks it up (DECISIONS 175).
+  bool held = 61;
+  // The tool steps the entry shows (DECISIONS 215): a call, or how one ended. Empty for
+  // any other entry and for a provider that shares none.
+  repeated ToolStep steps = 62;
+  // The person's message from Semper that hands another agent's words over ("Send to…",
+  // DECISIONS 210): where each quote came from. Semper's own record of the send.
+  repeated Handoff handoffs = 63;
+  // A hook sent it, not the person (DECISIONS 218): "Started by hook: <name>".
+  string hook_id = 70;
+  // Keep going sent it, not the person (DECISIONS 288): why, such as its next task.
+  KeepGoingStepKind keep_going = 71;
+  // The person's message to an agent that reports to Semper, once the agent picked it up:
+  // when it did (DECISIONS 300). Unset while it waits, and on every other message.
+  google.protobuf.Timestamp handed_at = 72;
+  // A check-in: what the person asked the agent for in its own app, as the agent tells it
+  // (DECISIONS 335). Untrusted text. Empty when it did not say, and on every other message.
+  string asked = 73;
+}
+
+// One tool step (DECISIONS 215). Never the tool's output.
+message ToolStep {
+  string tool = 1; // the tool's name as the provider gives it; untrusted text
+  string target = 2; // what the call touched: a command, a file, an address, a query; may be empty
+  string call_id = 3; // pairs a call with its result
+  bool result = 4; // how a call ended, not the call
+  bool failed = 5;
+}
+
+// What a hand-off's words were in (DECISIONS 210).
+enum HandoffKind {
+  HANDOFF_KIND_UNSPECIFIED = 0;
+  HANDOFF_KIND_MESSAGE = 1; // an agent's message
+  HANDOFF_KIND_RUN = 2; // a run, by its divider or its report
+  HANDOFF_KIND_OUTPUT = 3; // something a run made or linked
+  HANDOFF_KIND_ASK = 4; // an Inbox item
+}
+
+// Where words handed from one agent to another came from (DECISIONS 210): the agent,
+// its run, and the message, output or ask they were in. The app sends it with the
+// message ("Send to…", or a message forwarded with @); the daemon keeps it with the send
+// and never sends it to a provider: the message itself carries the words and a line
+// naming where they came from.
+message Handoff {
+  string bot_key = 1; // the agent the words came from: provider:id
+  string run_id = 2; // its run, to open there
+  string entry_id = 3; // the message, for a message or an ask
+  HandoffKind kind = 4;
+  google.protobuf.Timestamp at = 5; // when the source was written
+  string url = 6; // an output's link (http or https)
+  string interrupt_id = 7; // the Inbox item an ask came from
+}
+
+// A send that handed words of a run to another agent (DECISIONS 210): what the run
+// shows quietly as "Sent to triage".
+message HandedOff {
+  Handoff from = 1; // which words of the run
+  string to_bot_key = 2; // the agent that got them
+  string nonce = 3; // the send
+  SendState state = 4;
+  google.protobuf.Timestamp at = 5; // when it was asked for
+  string to_run_id = 6; // the run it landed in, once seen
+}
+
+// One file with a message (DECISIONS 133): an image, a PDF or a text file. The app shows
+// an image from Semper's own address, /attachments/<id>, only while kept is true, and
+// never from a provider's URL.
+message Attachment {
+  // The SHA-256 of the bytes, lower-case hex: the file's address in Semper. Empty when
+  // Semper never had the bytes (a file the agent's app added).
+  string id = 1;
+  string name = 2; // the file's name as attached, cleaned; may be empty for an image
+  string mime_type = 3; // image/png, image/jpeg, image/gif, image/webp, application/pdf, text/plain, text/markdown, text/csv, application/json
+  int64 size_bytes = 4;
+  int32 width = 5; // images, when Semper read them
+  int32 height = 6;
+  // Semper still keeps the bytes on this computer, so /attachments/<id> answers.
+  bool kept = 7;
+}
+
+// What a provider's agents take with a message (DECISIONS 133). Empty means text only;
+// why_not says so in a sentence for the composer.
+message AttachmentLimits {
+  bool images = 1; // takes images (screenshots)
+  bool files = 2; // takes the other types Semper keeps (PDF, text)
+  int32 max_files = 3; // per message
+  int64 max_image_bytes = 4; // per image
+  int64 max_file_bytes = 5; // per other file
+  int64 max_total_bytes = 6; // per message
+  repeated string mime_types = 7; // the types it takes, from Semper's list
+  string why_not = 8; // when it takes none, or not every type: why, and what works instead
+  int64 max_text_bytes = 9; // per text file, when that is less than max_file_bytes (DECISIONS 382)
+  int32 max_image_side = 10; // the longest side of an image, in pixels; 0: no limit Semper knows
+  string name = 11; // who takes them, in a sentence, when that is not the provider: a bot's model
+}
+
+// ---------- Asks ----------
+
+enum AskAction {
+  ASK_ACTION_UNSPECIFIED = 0;
+  ASK_ACTION_CHOOSE = 1; // pick one option value (more with multi_select, one set per step with steps)
+  ASK_ACTION_CUSTOM = 2; // type an answer (allow_custom)
+  ASK_ACTION_SKIP = 3; // dismiss without answering
+  ASK_ACTION_APPROVE = 4; // always once, never a standing permission
+  ASK_ACTION_DENY = 5;
+  ASK_ACTION_SEND_DRAFT = 6;
+  ASK_ACTION_REPLY = 7; // answer in words: a SendPrompt with reply_to_entry_id
+  ASK_ACTION_HAND_OFF = 8; // open the provider's app; always possible
+  ASK_ACTION_DISCARD = 9; // throw a draft away without sending it
+  ASK_ACTION_SIGN_IN = 10; // fill in a sign-in form (Ask.form): AnswerAskRequest.form_values
+  ASK_ACTION_GIVE_SECRET = 11; // give the secret a secret request asks for (Ask.form): AnswerAskRequest.form_values
+  // Say no with what to change, in words: AnswerAskRequest.text goes to the
+  // agent with the no, where the provider's no carries words (Claude's
+  // deny_message). Where a message reaches an agent beside an open ask, the
+  // ask offers REPLY instead (DECISIONS 167).
+  ASK_ACTION_CHANGE = 12;
+}
+
+// An unsent draft, whole, as the provider shows it. Send sends exactly this
+// version (Ask.entry_hash), or an email as you edited it on screen
+// (AnswerAskRequest.draft): Semper offers Send only for a draft it can show
+// whole.
+message Draft {
+  string platform = 1; // email, slack, meeting_chat, imessage
+  string from = 2; // an email's: the sending address the provider verified, when it names one
+  repeated string to = 3;
+  repeated string cc = 4;
+  repeated string bcc = 5;
+  string subject = 6;
+  string body = 7; // plain text, untrusted: render as text
+  // The signature the provider adds under an email's body, as plain text
+  // lines: Semper turns the provider's HTML into text and never sends HTML to
+  // the page. Show it under the body; the send carries it back as shown
+  //. Empty when there is none.
+  string signature = 70;
+  // The message an email answers, as the provider words it: "Follow up from
+  // the meetup" from Dana Lee <dana.lee@example.org>. Untrusted text.
+  string in_reply_to = 71;
+  // The message an email forwards, as the provider words it. Untrusted text.
+  string forwarding = 72;
+  // The sending addresses the provider verified, when there are two or more:
+  // From can be any one of them. Empty when From is fixed.
+  repeated string from_choices = 73;
+}
+
+// An email draft as it stands on screen after you edited it:
+// every field, edited or not. Bcc has no place: the provider's draft has none.
+message DraftEdit {
+  string from = 1; // the draft's From, or one of its from_choices
+  repeated string to = 2; // at least one address
+  repeated string cc = 3;
+  string subject = 4; // one line
+  string body = 5; // not empty
+}
+
+message AskOption {
+  string label = 1;
+  string value = 2; // what the provider records as the answer
+  bool primary = 3;
+}
+
+// One step of a choice asked in several steps (Ask.steps). Each step is
+// answered with its own picks; the answer goes out once, for every step.
+message AskStep {
+  string prompt = 1;
+  repeated AskOption options = 2;
+  bool multi_select = 3; // several picks in this step, else at most one
+  bool allow_custom = 4; // a typed answer in this step too
+  repeated string answered = 5; // once answered: the picks' labels, then any typed answer
+}
+
+// What the person picked in one step (AnswerAskRequest.steps).
+message AskStepAnswer {
+  repeated string values = 1; // option values of that step
+  string text = 2; // a typed answer, where the step allow_custom
+}
+
+// A form the agent asks a person to fill in: a sign-in (Ask.kind sign_in) or
+// one secret (Ask.kind secret). It describes the fields and never carries a
+// value a person typed. Semper sends what the person types straight to the
+// provider in one call and keeps no copy.
+message AskForm {
+  string title = 1;
+  string instruction = 2;
+  repeated AskFormField fields = 3;
+  // The provider can keep the values in its own vault, so the agent can sign
+  // in by itself next time (AnswerAskRequest.save_in_provider).
+  bool save_available = 4;
+  string site = 5; // the site a sign-in is for, as the provider names it
+  string target = 6; // a secret: where it goes, in words
+}
+
+// One field of a form. id is the provider's key for the value, sent back in
+// AskFormValue.field_id; it is not for display.
+message AskFormField {
+  string id = 1;
+  string label = 2;
+  // text, email, password, otp (a one-time code), tel, number, date,
+  // checkbox (its value is "true" when ticked) or select (one of options).
+  string type = 3;
+  bool required = 4;
+  bool secret = 5; // mask it while typed (a one-time code shows in the clear); it is never shown again or prefilled
+  string default_value = 6; // prefills a field that is not secret; always empty for a secret one
+  repeated AskOption options = 40; // a select field: its value is one of these values
+}
+
+// One value a person typed into a form (AnswerAskRequest.form_values).
+// Write only: see AnswerAskRequest.form_values.
+message AskFormValue {
+  string field_id = 1;
+  string value = 2;
+}
+
+// A tool the UI shows by icon. id is the client's icon key; empty when unknown.
+message Tool {
+  string id = 1;
+  string name = 2;
+  string host = 3;
+}
+
+message Ask {
+  string kind = 1; // choice, sign_in, secret, email_draft, computer, connect, permission
+  string entry_id = 2;
+  string entry_hash = 3; // the version shown; send it back with an answer
+  string prompt = 4;
+  repeated AskOption options = 5;
+  bool allow_custom = 6;
+  bool multi_select = 7;
+  repeated AskAction actions = 8; // what Semper can do here now, best first
+  string answered_value = 10; // the answer's label once answered, wherever it was answered
+  bool skipped = 11;
+  string status = 12; // the provider's status, as seen; taken_back when the program that asked ended the question itself
+  repeated Detail details = 13; // never a secret, a password or a typed form value
+  bool truncated = 14;
+  string why_not = 15; // one line when Semper cannot act here
+  Tool service = 16; // the outside service the ask is about, when known
+  Draft draft = 17; // email_draft: the draft as it would be sent
+  // A choice in two or more steps: answer every step at once (CHOOSE with
+  // AnswerAskRequest.steps). Then options, multi_select and allow_custom are unused.
+  repeated AskStep steps = 18;
+  // sign_in and secret: the form, with SIGN_IN or GIVE_SECRET when Semper can
+  // send it. Never a typed value.
+  AskForm form = 20;
+  // What answering yes does, from facts Semper has, never a model's guess (DECISIONS 209).
+  // Unset when Semper knows nothing more than the ask says.
+  AskRisk risk = 21;
+  // The answer that went from Semper, when one did: when, from where, and what it was.
+  // Unset for an ask answered elsewhere, or decided by the platform itself (never "you").
+  AskAnsweredBy answered_by = 22;
+}
+
+// What answering yes does (DECISIONS 209). Each part is set only where Semper knows it.
+message AskRisk {
+  string does = 1; // what it will do and to whom: "Sends an email to dana@example.com."
+  string undo = 2; // whether it can be undone: "An email cannot be taken back once sent."
+  string money = 3; // the money, where the ask says so: "Amount: $12.00"
+}
+
+// An answer the person gave from Semper (DECISIONS 207).
+message AskAnsweredBy {
+  google.protobuf.Timestamp at = 1;
+  Client client = 2;
+  AskAction action = 3;
+  ActionState state = 4; // how it went
+  // The provider no longer had the ask when this answer reached it: what
+  // happened, in its words. The ask is closed, never as answered (DECISIONS 286).
+  string gone = 5;
+}
+
+enum ActionState {
+  ACTION_STATE_UNSPECIFIED = 0;
+  ACTION_STATE_QUEUED = 1; // recorded, not delivered yet
+  ACTION_STATE_DELIVERED = 2; // the provider took it; the next read confirms it
+  ACTION_STATE_CONFIRMED = 3; // a read shows it
+  ACTION_STATE_REJECTED = 5;
+  ACTION_STATE_UNKNOWN = 6; // cannot tell; never retried without a check
+}
+
+// What an action did: answer an ask, or one of the verbs that act on an agent.
+enum Verb {
+  reserved 5, 6, 7;
+  reserved "VERB_SET_ROUTINE", "VERB_INSTALL_SKILL", "VERB_LIST_ROUTINES";
+  VERB_UNSPECIFIED = 0;
+  VERB_ANSWER = 1; // AnswerAsk
+  VERB_STOP = 2; // StopRun
+  VERB_RATE = 3; // RateRun, kept in Semper
+  VERB_ROUTINE = 4; // ActOnRoutine: Run now, Pause or Resume (routine_action says which)
+}
+
+// Live state of one action, pushed on action.* events. An answer sets interrupt_id
+// and action; a routine action sets routine_id and routine_action.
+message ActionStatus {
+  string client_request_id = 1;
+  string interrupt_id = 3; // answers only
+  string bot_key = 4;
+  AskAction action = 5; // answers only
+  ActionState state = 6;
+  string error = 7;
+  Verb verb = 8;
+  string run_id = 9; // stop and rate: the run
+  string routine_id = 10; // routines
+  string note = 11; // what the provider said, e.g. "Nothing was running."
+  RoutineAction routine_action = 12; // routines
+  // Where the person acted (DECISIONS 207, 223): PHONE or COMPUTER for a paired device, with
+  // its id. The desktop app, a browser or the terminal when the command said; else unset.
+  Client client = 13;
+  string device_id = 14;
+}
+
+enum InterruptKind {
+  INTERRUPT_KIND_UNSPECIFIED = 0;
+  INTERRUPT_KIND_APPROVAL = 1;
+  INTERRUPT_KIND_MISSED_DUTY = 2;
+  INTERRUPT_KIND_QUESTION = 3;
+  INTERRUPT_KIND_FAILED_RUN = 4;
+  INTERRUPT_KIND_PROVIDER_DOWN = 5;
+  INTERRUPT_KIND_HOOK = 6; // a hook waits for a click, holds mail, paused, failed, or its mailbox is signed out
+}
+
+enum InterruptState {
+  INTERRUPT_STATE_UNSPECIFIED = 0;
+  INTERRUPT_STATE_OPEN = 1;
+  INTERRUPT_STATE_SNOOZED = 2;
+  INTERRUPT_STATE_RESOLVING = 3;
+  INTERRUPT_STATE_RESOLVED = 4;
+  INTERRUPT_STATE_DISMISSED = 5;
+  INTERRUPT_STATE_EXPIRED = 6;
+}
+
+message Interrupt {
+  string id = 1;
+  InterruptKind kind = 2;
+  InterruptState state = 3;
+  string bot_key = 4;
+  string run_id = 5;
+  string duty_id = 6;
+  string title = 7;
+  repeated Detail details = 8;
+  google.protobuf.Timestamp created_at = 9;
+  google.protobuf.Timestamp deadline_at = 10;
+  google.protobuf.Timestamp snoozed_until = 11;
+  google.protobuf.Timestamp resolved_at = 12;
+  string resolution = 13; // approved, denied, replied, marked_met, dismissed, landed_late, met, duty_removed, by_provider, next_run_succeeded, failed_again (a script's job has one card, its newest failure, DECISIONS 384), goes_on (the run that said it failed goes on, DECISIONS 391), recovered, gone (the provider no longer had the ask, DECISIONS 286)
+  string error = 14; // last delivery error, shown on the card
+  bool resolvable = 15; // deprecated: use ask.actions
+  google.protobuf.Timestamp duty_due_at = 16; // missed_duty only: the due time of the missed window
+  Ask ask = 17; // approval kind: the ask, with what Semper can do
+  ActionStatus pending = 19; // the answer in flight, if any
+  // The provider gives up at deadline_at (Hermes Agent: 300 s), and Semper
+  // ends the item then. False with a deadline: the deadline is Semper's guess
+  // and only sorts the item; the provider may still take an answer after it, or refuse one
+  // before. Never shown as "expired" (DECISIONS 273).
+  bool deadline_hard = 20;
+  HookItem hook = 30; // hook kind: which hook and events, and what the card offers
+  // Keep going acted on this item once, after it waited 2 hours (DECISIONS 291): an
+  // approval reminds the person once (a notification); a question was told to the agent,
+  // which goes on with its next task. The item stays open either way. Unset otherwise.
+  google.protobuf.Timestamp reminded_at = 31;
+  string chat_id = 32; // its run's chat (Run.chat_id, DECISIONS 334), empty for none
+}
+
+// HookItem is what a hook's Inbox card is about.
+message HookItem {
+  string face = 1; // confirm, held, paused, failed, mailbox
+  string hook_id = 2;
+  repeated string event_ids = 3; // confirm and held: the events the card sends or drops
+  string mailbox_id = 4; // mailbox: the one that is signed out
+}
+
+enum DutyExpect {
+  DUTY_EXPECT_UNSPECIFIED = 0;
+  DUTY_EXPECT_RECEIPT_OK = 1;
+  DUTY_EXPECT_ANY_ACTIVITY = 2;
+}
+
+enum DutyWindowState {
+  DUTY_WINDOW_STATE_UNSPECIFIED = 0;
+  DUTY_WINDOW_STATE_PENDING = 1;
+  DUTY_WINDOW_STATE_MET = 2;
+  DUTY_WINDOW_STATE_MISSED = 3;
+  DUTY_WINDOW_STATE_WAIVED = 4;
+}
+
+message DutyWindow {
+  google.protobuf.Timestamp due_at = 1;
+  DutyWindowState state = 2;
+  string run_id = 3;
+}
+
+message Duty {
+  string id = 1; // slug [a-z0-9-]{1,48}
+  string bot_key = 2;
+  string name = 3;
+  string schedule = 4; // 5-field cron, evaluated in time_zone
+  string time_zone = 5; // IANA, e.g. Asia/Jerusalem
+  google.protobuf.Duration grace = 6;
+  google.protobuf.Duration lookback = 7;
+  DutyExpect expect = 8;
+  bool paused = 9;
+  repeated DutyWindow recent_windows = 10; // newest last, up to 20 (output only)
+  repeated google.protobuf.Timestamp next_due = 11; // next 5 (output only)
+}
+
+enum ProviderHealth {
+  PROVIDER_HEALTH_UNSPECIFIED = 0;
+  PROVIDER_HEALTH_OK = 1;
+  PROVIDER_HEALTH_DEGRADED = 2;
+  PROVIDER_HEALTH_AUTH_EXPIRED = 3;
+  PROVIDER_HEALTH_DISCONNECTED = 4;
+  // The provider's agents sleep, and Semper leaves them so until one runs or the
+  // person acts. Quiet, not a problem.
+  PROVIDER_HEALTH_ASLEEP = 5;
+  // Semper calls nothing on this provider, on purpose. ProviderStatus.reason says why, as
+  // a code: "refused" (it refused Semper itself, DECISIONS 180), "remote" (the latest
+  // Semper release turned it off for every Semper, DECISIONS 181); or one plain sentence
+  // when it could not start.
+  PROVIDER_HEALTH_STOPPED = 6;
+}
+
+message ProviderStatus {
+  reserved 70, 71;
+  reserved "send_mode", "send_mode_at";
+  string provider = 1;
+  ProviderHealth health = 2;
+  // Why the provider is not OK, in plain words, or a code the app turns into words:
+  // "gap" (history may be incomplete), "certificate: <what is wrong>" (a provider on
+  // another machine showed a certificate that did not pass the check; nothing was
+  // sent, DECISIONS 109).
+  string reason = 3;
+  google.protobuf.Timestamp last_poll_at = 4;
+  google.protobuf.Timestamp last_ok_at = 5;
+  int32 calls_last_minute = 6;
+  string credential_source = 7; // "keychain" | "mock" | "oauth"
+  string address = 8; // where Semper reaches a provider the person pointed it at, e.g. http://127.0.0.1:8642 or https://hermes.example.com; empty otherwise. Never a secret
+  // The verbs Semper can use on this provider's agents now (STOP), beyond sending and answering asks. A verb whose call is switched
+  // off is left out (DECISIONS 079). A rating is kept in Semper whatever this
+  // says. Routines say what Semper can do with each one in Routine.actions.
+  repeated Verb verbs = 9;
+  // claude: the workspace Console links open in (wrkspc_...); empty is the Default
+  // workspace (DECISIONS 103). Empty for other providers. Never a secret.
+  string workspace_id = 30;
+  // The tool's version as Semper last read it (DECISIONS 149): what
+  // Hermes Agent's health answer says, Claude Desktop's. Empty when Semper has not read one.
+  string version = 50;
+  google.protobuf.Timestamp version_since = 51; // when Semper first saw this version
+  string previous_version = 52; // the version before it; empty when Semper saw only this one
+  // False when this tool gives no version Semper can read (Claude's APIs), so Semper cannot
+  // tell when it changes.
+  bool says_version = 53;
+  // What its agents take with a message beyond text (DECISIONS 133).
+  AttachmentLimits attachments = 60;
+  // What Semper stopped calling on this provider, and why (DECISIONS 180, 181). A refused
+  // kind of call (sends, answers...) leaves the rest working; a refused read or the remote
+  // switch stops every call, and health is STOPPED. Empty when nothing is stopped. The
+  // remote switch is left out while the check for new versions is off: it cannot reach
+  // this Semper then.
+  repeated ProviderStop stops = 72;
+  // A message can answer one of the agent's messages, and the agent sees which
+  // (SendPromptRequest.reply_to_entry_id). False: Semper quotes that message
+  // above your words instead (DECISIONS 193).
+  bool replies = 61;
+}
+
+// ProviderStop is one stop in force (DECISIONS 180, 181).
+message ProviderStop {
+  string cause = 1; // "refused" | "remote"
+  // "all": every call. Else the kind of call that stopped, in words: "sends", "answers",
+  // "file uploads", "Stop requests", "routine actions".
+  string scope = 2;
+  // refused: the kind of call in words, for "Hermes Agent refused Semper's sends." ("reads"
+  // for a refused read).
+  string what = 3;
+  string method = 4; // refused: the call the provider refused, for the details
+  int32 status = 5; // refused: its HTTP status
+  // refused: what the provider said, scrubbed of secrets. remote: the reason the release
+  // gave, or empty.
+  string message = 6;
+  google.protobuf.Timestamp since = 7;
+  // refused: the person can turn it back on with AllowProviderAgain. The remote switch
+  // goes only when a later release drops it.
+  bool can_allow_again = 8;
+}
+
+// ---------- Snapshot and live events ----------
+
+message GetSnapshotRequest {
+  // Start of the report: the last time this browser looked. Unset means 12 h ago.
+  // Clamped to at most 7 days ago.
+  google.protobuf.Timestamp since = 1;
+}
+
+message GetSnapshotResponse {
+  uint64 seq = 1; // last event seq reflected in this snapshot
+  repeated Bot bots = 2;
+  repeated Interrupt interrupts = 3; // open, snoozed and resolving
+  // Closed runs that were active after `since`, max 2000, and the last closed run of every
+  // agent however old it is, so a quiet agent still says what it last did (DECISIONS 320).
+  // Newest first.
+  repeated Run recent_runs = 4;
+  repeated Run open_runs = 5;
+  repeated Duty duties = 6;
+  repeated ProviderStatus providers = 7;
+  google.protobuf.Timestamp server_time = 8;
+  repeated Group groups = 9; // saved groups, archived ones too, with each member's state
+  repeated Note notes = 20; // pinned notes still active, newest first, each with its deliveries
+  // Every agent, with what a message to it would do now, in the shape of a group's members:
+  // who "Send to everyone" reaches, and who it skips and why (DECISIONS 111).
+  repeated GroupMember everyone = 21;
+  // Every star, in the order starred (oldest first), agents and groups together. A star
+  // stays when its agent leaves its provider or its group is archived: the app leaves those
+  // out of Favorites and shows them again when they come back (DECISIONS 114).
+  repeated Favorite favorites = 30;
+  // 31 is kept for favorites.
+  // Updates after the last one the person saw (DECISIONS 149): the sidebar's quiet count.
+  uint32 unseen_updates = 50;
+  // Suggested tasks (DECISIONS 260): every open one, and those started in the last 7 days,
+  // oldest first. Dismissed ones are not sent.
+  repeated Suggestion suggestions = 60;
+  // Each agent's newest Suggest tasks, and how it was answered.
+  repeated SuggestAsk suggest_asks = 61;
+  // Keep going (DECISIONS 288): one per agent that is not a group chat and not gone, off
+  // with its defaults when the person never turned it on.
+  repeated KeepGoing keep_going = 70;
+  // Each agent's chats (DECISIONS 334), newest activity first: the 30 newest of each agent,
+  // and every one with an open run. ListChats gives the rest.
+  repeated Chat chats = 80;
+}
+
+message WatchEventsRequest {
+  uint64 after_seq = 1;
+}
+
+message WatchEventsResponse {
+  uint64 seq = 1; // 0 for heartbeats
+  string type = 2; // event type, e.g. "interrupt.raised"
+  bool reset = 3; // client must refetch the snapshot and watch again from its seq
+  bool heartbeat = 4; // sent every 15 s
+  // The entity after the event was applied, when one changed.
+  oneof entity {
+    Bot bot = 10;
+    Run run = 11;
+    Interrupt interrupt = 12;
+    Duty duty = 13;
+    ProviderStatus provider = 14;
+    Message message = 15;
+    SendStatus send = 16;
+    ActionStatus action = 17;
+    // 18 and 19 are kept for the one-stop plan (DECISIONS 041): feedback, routine.
+    Group group = 20;
+    Note note = 21; // after it was pinned, removed, or went with a send
+    Favorite favorite = 30; // after it was starred or unstarred
+    // 31 is kept for favorites.
+    Update update = 50; // a tool or an agent's setup changed (DECISIONS 149)
+    Device device = 51; // after it was paired or revoked (DECISIONS 222)
+    Hook hook = 60; // hook.*: the hook after the change
+    HookEvent hook_event = 61; // hook_event.*: the event after the change
+    Suggestion suggestion = 70; // suggestion.*: the suggestion after the change
+    SuggestAsk suggest_ask = 71; // suggest_ask.updated: the ask after the change
+    KeepGoing keep_going = 80; // keep_going.updated: the agent's Keep going after the change
+    Chat chat = 81; // chat.*: the chat after the change
+  }
+}
+
+message SetViewingRequest {
+  repeated string bot_keys = 1;
+  // The person just opened these agents (a route change), not the 20 s heartbeat of
+  // one already on screen. Opening is intent: it wakes sleeping agents.
+  bool opened = 2;
+}
+
+message SetViewingResponse {}
+
+// ---------- Runs ----------
+
+message ListRunsRequest {
+  string bot_key = 1;
+  string before_run_id = 2; // page cursor, empty for newest
+  int32 limit = 3; // default 30, max 100
+  // Only the runs of one chat (DECISIONS 334): a Chat.id, or "" for the runs in no chat.
+  // Unset: every run of the agent.
+  optional string chat_id = 4;
+}
+
+message ListRunsResponse {
+  repeated Run runs = 1;
+  string next_before_run_id = 2; // empty when no more
+}
+
+message ListChatsRequest {
+  string bot_key = 1; // empty with query: every agent's
+  // Page cursor: the last chat's id, empty for the newest.
+  string before_chat_id = 2;
+  int32 limit = 3; // default 50, max 200
+  // Words to find in every agent's chats, up to 200 characters: each is in the title or in the
+  // agent's name, and one at least in the title. The answer is one page, those where every word
+  // starts a word first, then newest activity first. Set it with no bot_key and no cursor
+  // (DECISIONS 379).
+  string query = 4;
+}
+
+message ListChatsResponse {
+  repeated Chat chats = 1; // newest activity first
+  string next_before_chat_id = 2; // empty when no more
+  // The agent has runs in no chat: the app lists them as "Other".
+  bool other = 3;
+}
+
+message GetRunRequest {
+  string run_id = 1;
+}
+
+message GetRunResponse {
+  Run run = 1;
+  repeated Message messages = 2; // oldest first
+  // Words of this run the person handed to other agents, oldest first (DECISIONS 210).
+  repeated HandedOff handed_off = 3;
+}
+
+message SearchThreadRequest {
+  string bot_key = 1;
+  // What to find: words, each cut to its letters and digits. Every word must be in a
+  // hit; the last one may be the start of a word. Empty finds nothing.
+  string query = 2;
+  int32 limit = 3; // default 30, max 100
+}
+
+message SearchThreadResponse {
+  repeated ThreadHit hits = 1; // newest first
+  bool more = 2; // there are more than limit
+}
+
+// A place in a thread that holds the words (DECISIONS 214).
+message ThreadHit {
+  string run_id = 1;
+  string entry_id = 2; // the message's; empty for a run's report
+  google.protobuf.Timestamp at = 3;
+  MessageRole role = 4; // BOT for a report
+  string author = 5; // a group chat member's name; untrusted text
+  repeated HitPart parts = 6; // the words around the match, in order
+  string chat_id = 7; // its run's chat (Run.chat_id, DECISIONS 334), empty for none
+}
+
+message HitPart {
+  string text = 1;
+  bool match = 2;
+}
+
+message GetAgentTokensRequest {
+  string bot_key = 1;
+}
+
+message GetAgentTokensResponse {
+  RunUsage last_7_days = 1;
+  int32 runs_7_days = 2; // runs that reported any
+  RunUsage last_30_days = 3;
+  int32 runs_30_days = 4;
+}
+
+// ---------- Commands ----------
+
+message SendPromptRequest {
+  string bot_key = 1;
+  string text = 2; // 1 to 1,000,000 chars, a safety cap only (DECISIONS 168)
+  string reply_to_entry_id = 3;
+  string client_request_id = 4; // UUID from the UI; the same id twice returns the first result
+  // 5 to 8 are kept for the one-stop plan (DECISIONS 041): intent, interrupt_id, duty_id, routine_id.
+  // One message to several agents: each send carries the same id, at most 10 per id
+  // (DECISIONS 050). Made by the UI, up to 200 chars.
+  string batch_id = 9;
+  // A send to a saved group: the agent must be one of its members, and the group not archived.
+  string group_id = 10;
+  // Pinned notes the text carries above the message (DECISIONS 110), for their delivery
+  // records. Each must be active, for this agent, not had by it yet, and in the text.
+  repeated string note_ids = 20;
+  // Files to send with the text, each one UploadAttachment kept (DECISIONS 133): only id
+  // and name are read. With at least one, the text may be empty. At most 10, within what
+  // the agent's provider takes (ProviderStatus.attachments).
+  repeated Attachment attachments = 60;
+  // Where the text's quotes came from, when the person handed another agent's words over
+  // (DECISIONS 210): at most 5, one per citation, each from an agent other than this one.
+  // Kept in Semper only; the text already carries the words and where they came from.
+  repeated Handoff handoffs = 61;
+  // Suggest tasks (DECISIONS 260): the text asks the agent to suggest tasks, and Semper
+  // reads its answer. The text must hold the words for that agent (Semper's fixed ask, then
+  // how to answer: the semper_suggest tool, or lines "Suggested: <title> - <why>").
+  bool suggest = 62;
+  // Start: the send starts this suggestion, which must be open, and the agent's own unless
+  // it is for another agent (Suggestion.for_agent).
+  string suggestion_id = 63;
+  // The agent's chat the message is for (Chat.id, DECISIONS 334): it must be writable. Empty:
+  // for an agent that reports to Semper, the next chat that checks in takes it.
+  string chat_id = 64;
+  Client client = 90; // where it came from (DECISIONS 207)
+}
+
+enum SendState {
+  SEND_STATE_UNSPECIFIED = 0;
+  SEND_STATE_QUEUED = 1;
+  SEND_STATE_ACCEPTED = 2;
+  SEND_STATE_REJECTED = 3;
+  SEND_STATE_UNKNOWN = 4;
+  // Kept in Semper for an agent that reports to it, until the agent picks it up: nothing
+  // went to the provider (DECISIONS 175).
+  SEND_STATE_HELD = 5;
+}
+
+// Live state of one send, pushed on send.* events.
+message SendStatus {
+  string nonce = 1;
+  string client_request_id = 2;
+  string bot_key = 3;
+  SendState state = 4;
+  string error = 5;
+  // The run the send landed in, once its entry is seen: the run it opened, whose id
+  // comes from the nonce, or the open run it joined (DECISIONS 034). send.joined says so.
+  string run_id = 6;
+  // 7 and 8 are kept for the one-stop plan (DECISIONS 041): intent, interrupt_id.
+  string batch_id = 9;
+  string group_id = 10;
+}
+
+message SendPromptResponse {
+  string nonce = 1;
+  SendState state = 2;
+  string error = 3;
+}
+
+// One message sent to several agents at once.
+message Batch {
+  string id = 1;
+  string group_id = 2; // the saved group it went to, if any
+  string text = 3; // what each agent got
+  google.protobuf.Timestamp at = 4; // when the first send was asked for
+  repeated SendStatus sends = 5; // one per agent, in the order sent
+}
+
+message ListBatchesRequest {
+  string batch_id = 1; // one batch; empty for the newest
+  string group_id = 2; // a saved group's batches, newest first
+  int32 limit = 3; // default 20, max 100
+}
+
+message ListBatchesResponse {
+  repeated Batch batches = 1; // newest first
+}
+
+// ---------- Saved groups ----------
+
+// What a member of a group can take now, worked out when the group is read.
+enum MemberState {
+  MEMBER_STATE_UNSPECIFIED = 0;
+  MEMBER_STATE_READY = 1;
+  MEMBER_STATE_GONE = 2; // removed from its provider: skipped
+  MEMBER_STATE_CANNOT_SEND = 3; // its provider cannot take messages from Semper, or it is a provider group: skipped
+  MEMBER_STATE_PROVIDER_DOWN = 4; // signed out, or Semper is not connected to its provider: skipped
+  MEMBER_STATE_DEV_BLOCKED = 5; // the dev guardrail (DECISIONS 016): skipped
+  MEMBER_STATE_UNKNOWN = 6; // not an agent Semper knows: skipped
+  // 7 is kept for a provider group expanded to its members, not built yet.
+  MEMBER_STATE_HIDDEN = 8; // hidden in its provider's sidebar: still gets messages
+}
+
+message GroupMember {
+  string bot_key = 1;
+  MemberState state = 2;
+  string why = 3; // one line when not READY: "Removed from Hermes Agent."
+}
+
+message Group {
+  string id = 1;
+  string name = 2; // 1 to 60 chars, unique among groups that are not archived
+  repeated GroupMember members = 3; // in the order picked, 1 to 10
+  string note = 4; // up to 2000 chars; goes above each message sent to the group
+  string copied_from = 5; // "batch:<id>" when saved from a message to several agents
+  string version = 6; // send back as base_version to edit
+  google.protobuf.Timestamp created_at = 7;
+  google.protobuf.Timestamp updated_at = 8;
+  google.protobuf.Timestamp last_used_at = 9; // the newest send to it
+  bool archived = 10;
+}
+
+message ListGroupsRequest {}
+
+message ListGroupsResponse {
+  repeated Group groups = 1; // archived ones too; most recently used first
+}
+
+message SaveGroupRequest {
+  string group_id = 1; // empty to create one
+  string name = 2;
+  repeated string member_bot_keys = 3;
+  string note = 4;
+  string copied_from = 5;
+  string base_version = 6; // required to edit: the version the person saw. A newer one refuses it
+}
+
+message SaveGroupResponse {
+  Group group = 1;
+}
+
+message ArchiveGroupRequest {
+  string group_id = 1;
+  bool archived = 2; // false restores it
+}
+
+message ArchiveGroupResponse {
+  Group group = 1;
+}
+
+// ---------- Ask Semper ----------
+
+message AskSemperRequest {
+  string text = 1; // up to 2000 chars; a leading "/ask" is dropped
+  google.protobuf.Timestamp last_visit = 2; // for "overnight" and "since I left"; unset is 12 h ago
+  string time_zone = 3; // IANA, from the client; empty is the daemon's own
+  // /ask in an agent's thread (DECISIONS 211): the question is about this agent
+  // (provider:id) unless it names others.
+  string about_bot_key = 4;
+}
+
+message AskSemperResponse {
+  LocalAnswer answer = 1;
+}
+
+message LocalAnswer {
+  string kind = 1; // needs_you, since, stuck, working, agent, group, deadlines, made, find, unknown
+  string title = 2; // what Semper answered, with the window: "Since you last looked (23:10 yesterday)"
+  repeated AnswerRow rows = 3;
+  // What the answer stands on and what Semper cannot see: "From 7 agents. 2 runs ended
+  // without a report, so Semper only has their first line. Hermes Agent read 40 s ago."
+  string coverage = 4;
+  bool understood = 5; // false: the title says so, and the rows are runs that match its words
+  google.protobuf.Timestamp window_start = 6;
+  google.protobuf.Timestamp window_end = 7;
+  string empty = 8; // what to say when there are no rows: "Nobody is stuck."
+}
+
+message AnswerRow {
+  string bot_key = 1;
+  string text = 2; // one line from summaries, reports, asks and deadlines; never invented
+  RunState run_state = 3;
+  BotHealth health = 4;
+  bool inferred = 5; // the run ended without a report
+  string run_id = 6;
+  string interrupt_id = 7;
+  string url = 8; // for what an agent made
+  google.protobuf.Timestamp at = 9;
+  int32 count = 10; // how many like it this row stands for: runs with the same summary, the same link made again
+}
+
+// ---------- Ask Semper with a model ----------
+
+message AskSemperStreamRequest {
+  string text = 1; // up to 2000 chars; a leading "/ask" is dropped
+  google.protobuf.Timestamp last_visit = 2; // for "overnight" and "since I left"; unset is 12 h ago
+  string time_zone = 3; // IANA, from the client; empty is the daemon's own
+  // /ask in an agent's thread (DECISIONS 211): the question is about this agent
+  // (provider:id) unless it names others.
+  string about_bot_key = 4;
+}
+
+message AskSemperStreamResponse {
+  oneof event {
+    // What the model is doing now, in words: "Searching messages for launch".
+    string progress = 1;
+    // More of the answer, as the model writes it. It is a draft: the answer replaces it.
+    AskDraft draft = 2;
+    // The end of the stream: the whole answer, or the rules' answer and why.
+    ModelAnswer answer = 3;
+  }
+}
+
+message AskDraft {
+  bool restart = 1; // drop the draft so far: the model went back to reading
+  string text = 2; // what to add
+}
+
+message ModelAnswer {
+  // A few sentences by the model, from what Semper's tools returned. Plain text: render as
+  // text, never as HTML. Empty when no model answered.
+  string text = 1;
+  // The rows the answer rests on, as Semper holds them (never the model's words), each a
+  // run, message, ask, output, deadline or agent the tools returned for this question.
+  repeated AnswerRow sources = 2;
+  // "Answered by Claude Sonnet 5.5 from what Semper has read. About 3,200 tokens."
+  string byline = 3;
+  string model = 4; // the model that answered, as its provider names it
+  int64 tokens = 5; // in and out, as the provider reported them
+  int32 tool_calls = 6;
+  // Set when no model answered: the rules' answer. With fallback empty, no model is set up.
+  LocalAnswer local = 7;
+  // Why no model answered, in one sentence: "The model did not answer in 90 s, so this is
+  // Semper's own answer." Empty when a model answered or none is set up.
+  string fallback = 8;
+}
+
+// Where Ask Semper's model runs. Never a key.
+message AskModel {
+  // "" (off: Ask Semper answers by rules), "anthropic" (the person's own Anthropic API key),
+  // "local" (an OpenAI-compatible model server on this computer: Ollama, LM Studio) or
+  // "codex" (the Codex installed and signed in on this computer, DECISIONS 395).
+  string where = 1;
+  // anthropic: claude-sonnet-5-5 or claude-haiku-5-5; local: the server's name for it;
+  // codex: Codex's id for it
+  string model = 2;
+  string model_name = 3; // as people say it: "Claude Sonnet 5.5", "llama3.1 on this computer"
+  string host = 4; // where a question goes: "api.anthropic.com", the local address, or "OpenAI"
+  string base_url = 5; // local: the server's address, such as http://127.0.0.1:11434/v1
+  bool key_set = 6; // anthropic: a key is in the keychain
+  // What leaves this computer with each question, in one sentence, for the sheet: "Your
+  // question and the messages and reports Semper finds for it, sent to api.anthropic.com."
+  string sends = 7;
+  // False where this Semper cannot set a model up (the demo); why_not says so in one line.
+  bool available = 8;
+  string why_not = 9;
+}
+
+message GetAskModelRequest {}
+
+message GetAskModelResponse {
+  AskModel model = 1;
+}
+
+message SetAskModelRequest {
+  string where = 1; // "anthropic", "local", "codex", or "" to turn it off and forget the key
+  // anthropic: empty is claude-sonnet-5-5; local: required; codex: empty is the one Codex
+  // offers first
+  string model = 2;
+  // anthropic: write only, never returned, logged or stored outside the keychain. Empty
+  // keeps the key already set.
+  string api_key = 3;
+  // local: http://127.0.0.1:11434/v1 when empty. This computer only (DECISIONS 059).
+  string base_url = 4;
+}
+
+message SetAskModelResponse {
+  AskModel model = 1;
+}
+
+message FindLocalModelsRequest {
+  string base_url = 1; // one more address to ask, on this computer; may be empty
+}
+
+message FindLocalModelsResponse {
+  repeated LocalModelServer servers = 1; // the ones that answered
+}
+
+message LocalModelServer {
+  string name = 1; // "Ollama", "LM Studio", or empty for one Semper does not know
+  string base_url = 2; // for SetAskModelRequest.base_url
+  repeated LocalModel models = 3; // without the ones the server runs on another computer
+}
+
+message LocalModel {
+  string name = 1; // for SetAskModelRequest.model
+  int64 size_bytes = 2; // on disk; 0 when the server does not say
+  bool no_tools = 3; // it cannot call tools, which Ask Semper and bots both need
+  int64 room_tokens = 4; // how much the server lets it read at once; 0 while it does not say
+}
+
+message FindInstalledAgentsRequest {}
+
+message FindInstalledAgentsResponse {
+  repeated InstalledAgent agents = 1; // each one a bot can think with, found here or not
+}
+
+// A program on this computer that does a bot's thinking, on the person's own sign-in there.
+// Never the account's name, address or key: Semper does not read them.
+message InstalledAgent {
+  string where = 1; // for SetAskModelRequest.where: "codex"
+  string name = 2; // "Codex"
+  InstalledAgentState state = 3;
+  // READY: what it uses ("It uses the limits of your ChatGPT plan, ...").
+  // Otherwise why it cannot be used, and what to do, in one sentence.
+  string line = 4;
+  // To pick from, once the person chose it: to list them it may ask its own company.
+  repeated InstalledModel models = 5;
+}
+
+enum InstalledAgentState {
+  INSTALLED_AGENT_STATE_UNSPECIFIED = 0;
+  INSTALLED_AGENT_STATE_READY = 1; // installed and signed in
+  INSTALLED_AGENT_STATE_MISSING = 2; // not installed, or not where Semper looks
+  INSTALLED_AGENT_STATE_SIGNED_OUT = 3;
+  INSTALLED_AGENT_STATE_OLD = 4; // too old to keep its own tools out
+  INSTALLED_AGENT_STATE_OTHER = 5; // set up to think with another company's models
+  INSTALLED_AGENT_STATE_FAILED = 6; // it did not start, or did not answer
+}
+
+message InstalledModel {
+  string id = 1; // for SetAskModelRequest.model
+  string name = 2; // as the program shows it
+  bool first = 3; // the one the program offers first
+}
+
+// ---------- Outputs ----------
+
+message ListOutputsRequest {
+  string bot_key = 1; // one agent's; empty for every agent's
+  // Words to find, up to 200 characters: in names, the lines they were linked in, hosts
+  // and paths, never a query's value. Tools it names ("linear", "x") come first, and kinds
+  // of things match too ("post", "issue", "email", "pr", "page").
+  string query = 2;
+  string facet = 3; // OutputFacet.key: only this tool or site
+  int32 limit = 4; // 0 is 100; at most 500
+}
+
+message ListOutputsResponse {
+  repeated Output outputs = 1;
+  // Each tool and site of what the words matched, before the facet: the most first,
+  // sites without a tool last.
+  repeated OutputFacet facets = 2;
+  int32 total = 3; // how many matched in the facet, before the limit
+}
+
+// One thing an agent made or linked, once per agent and address.
+message Output {
+  string bot_key = 1;
+  string url = 2; // as the agent last wrote it
+  // What a person reads: a report's title, the words it was linked with, a Linear id
+  // with its title, a repository and number, a drafted post's words, else its host and
+  // path. Never empty, never a query's value.
+  string title = 3;
+  string context = 4; // the newest line it was linked in, as plain text; up to 200 characters
+  string tool = 5; // as web/src/lib/tools.ts names tools ("gmail", "linear"); empty for any other site
+  string host = 6; // without "www."
+  string kind = 7; // a report's kind, "draft_post" (a post drafted for X), or "link"
+  // The agent made it: a report named it, or it is a post it drafted.
+  // False: a link in its words, which it may only have pointed to.
+  bool made = 8;
+  google.protobuf.Timestamp at = 9; // when it was last made or linked
+  string run_id = 10; // the newest run that made or linked it
+  int32 runs = 11; // how many runs made or linked it
+}
+
+message OutputFacet {
+  string key = 1; // a tool ("gmail"), or "site:" and a host
+  string label = 2; // "Gmail", "talks.example.com"
+  int32 count = 3;
+}
+
+// ---------- Pinned notes ----------
+
+enum NoteScope {
+  NOTE_SCOPE_UNSPECIFIED = 0;
+  NOTE_SCOPE_EVERYONE = 1;
+  NOTE_SCOPE_GROUP = 2; // a saved group's members, as the group is when a message is sent
+  NOTE_SCOPE_AGENTS = 3; // agents picked one by one
+}
+
+// How one send that carried a note went. An agent has had the note when one of its
+// deliveries is queued or delivered; refused and unknown ones leave it waiting.
+enum NoteDeliveryState {
+  NOTE_DELIVERY_STATE_UNSPECIFIED = 0;
+  NOTE_DELIVERY_STATE_QUEUED = 1; // on its way with a send
+  NOTE_DELIVERY_STATE_DELIVERED = 2; // the provider took the send
+  NOTE_DELIVERY_STATE_REJECTED = 3; // the send was refused
+  NOTE_DELIVERY_STATE_UNKNOWN = 4; // Semper cannot tell whether the send arrived
+}
+
+message NoteDelivery {
+  string bot_key = 1;
+  string how = 2; // "message": above a message sent from Semper
+  google.protobuf.Timestamp at = 3; // when its state last changed
+  NoteDeliveryState state = 4;
+}
+
+message Note {
+  string id = 1;
+  string text = 2; // 1 to 1000 chars
+  NoteScope scope = 3;
+  string group_id = 4; // NOTE_SCOPE_GROUP
+  repeated string bot_keys = 5; // NOTE_SCOPE_AGENTS
+  google.protobuf.Timestamp until = 6; // removed then; unset until removed by hand
+  google.protobuf.Timestamp pinned_at = 7;
+  google.protobuf.Timestamp removed_at = 8;
+  int32 approx_tokens = 9; // about a quarter of its characters
+  repeated NoteDelivery deliveries = 10; // oldest first
+  string removed_why = 11; // "removed" by the person, or "until" its end came
+}
+
+message PinNoteRequest {
+  string text = 1;
+  NoteScope scope = 2;
+  string group_id = 3;
+  repeated string bot_keys = 4; // 1 to 10
+  google.protobuf.Timestamp until = 5; // optional; must be in the future
+}
+
+message PinNoteResponse {
+  Note note = 1;
+}
+
+message RemoveNoteRequest {
+  string note_id = 1;
+}
+
+message RemoveNoteResponse {
+  Note note = 1;
+}
+
+// ---------- Suggest ----------
+
+message SuggestTargetsRequest {
+  string text = 1; // up to 2000 chars; a leading "/ask" is dropped
+}
+
+message SuggestTargetsResponse {
+  repeated SuggestedTarget suggestions = 1; // at most 3, best first
+  string by = 2; // "rules"
+  string note = 3; // when there are none: "No clear match. Pick agents yourself."
+}
+
+// An agent, or a saved group named in the text, with why. Never added on its own.
+message SuggestedTarget {
+  string bot_key = 1; // empty for a group
+  string group_id = 2; // a group named in the text
+  repeated string reasons = 3; // at most 2, in words
+}
+
+// ---------- Favorites ----------
+
+// One star: an agent or a saved group kept at the top of the sidebar (DECISIONS 114).
+// Exactly one of bot_key and group_id is set.
+message Favorite {
+  string bot_key = 1; // an agent
+  string group_id = 2; // a saved group
+  bool starred = 3; // false after it was unstarred (only in an event or SetFavorite's answer)
+  google.protobuf.Timestamp starred_at = 4; // when it was last starred: Favorites are in this order
+}
+
+message SetFavoriteRequest {
+  string bot_key = 1; // one of bot_key and group_id
+  string group_id = 2;
+  bool starred = 3; // false unstars it
+}
+
+message SetFavoriteResponse {
+  Favorite favorite = 1; // as it is now; the same when nothing changed
+}
+
+// ---------- Suggested tasks ----------
+
+enum SuggestionState {
+  SUGGESTION_STATE_UNSPECIFIED = 0;
+  SUGGESTION_STATE_OPEN = 1; // waits for the person: Start or Dismiss
+  SUGGESTION_STATE_STARTED = 2; // a send started it
+  SUGGESTION_STATE_DISMISSED = 3; // dismissed in Semper (only in an event or DismissSuggestion's answer)
+}
+
+// How Semper knows of a suggestion.
+enum SuggestionSource {
+  SUGGESTION_SOURCE_UNSPECIFIED = 0;
+  SUGGESTION_SOURCE_TOOL = 1; // the agent called semper_suggest
+  SUGGESTION_SOURCE_REPLY = 2; // read from its reply to a Suggest tasks send
+}
+
+// A task an agent suggests it could take on next (DECISIONS 260). Its words are the
+// agent's: untrusted text, shown as text.
+message Suggestion {
+  string id = 1;
+  string bot_key = 2;
+  string title = 3; // 1 to 120 characters
+  string why = 4; // up to 280; may be empty
+  SuggestionSource source = 5;
+  SuggestionState state = 6;
+  google.protobuf.Timestamp at = 7; // when it was suggested, the newest time
+  string run_id = 8; // the run it was suggested in, when known
+  string entry_id = 9; // the call or the reply it came from
+  string author = 10; // the group chat member who wrote it; empty elsewhere
+  google.protobuf.Timestamp started_at = 11;
+  string start_run_id = 12; // the run its Start landed in, once seen
+  string start_error = 13; // why the last Start was refused: it is open again
+  // Who the agent says the task is for, when that is another agent (DECISIONS 307): the
+  // name it gave, up to 80 characters. Empty: the task is its own.
+  string for_agent = 14;
+}
+
+enum SuggestAskState {
+  SUGGEST_ASK_STATE_UNSPECIFIED = 0;
+  SUGGEST_ASK_STATE_ASKED = 1; // sent; no answer read yet
+  SUGGEST_ASK_STATE_READ = 2; // it brought suggestions
+  SUGGEST_ASK_STATE_OWN_WORDS = 3; // the agent answered with no line Semper reads
+  SUGGEST_ASK_STATE_NOT_SENT = 4; // the send was refused
+}
+
+// One Suggest tasks the person sent (DECISIONS 260).
+message SuggestAsk {
+  string nonce = 1;
+  string bot_key = 2;
+  string run_id = 3; // the run the send landed in, once seen
+  SuggestAskState state = 4;
+  int32 found = 5; // suggestions it brought
+  google.protobuf.Timestamp at = 6; // when it was asked
+}
+
+message DismissSuggestionRequest {
+  string suggestion_id = 1;
+  Client client = 90; // where it came from (DECISIONS 207)
+}
+
+message DismissSuggestionResponse {
+  Suggestion suggestion = 1; // as it is now
+}
+
+// ---------- Keep going (DECISIONS 288 to 293) ----------
+
+// What Keep going sends, and why.
+enum KeepGoingStepKind {
+  KEEP_GOING_STEP_KIND_UNSPECIFIED = 0;
+  KEEP_GOING_STEP_KIND_START = 1; // starts the first open suggestion, as Start does
+  KEEP_GOING_STEP_KIND_SUGGEST = 2; // Suggest tasks, in Semper's fixed words
+  KEEP_GOING_STEP_KIND_RETRY = 3; // after a run that ended in an error: one try, naming it
+  KEEP_GOING_STEP_KIND_NUDGE = 4; // no progress in 30 minutes: once per run
+  KEEP_GOING_STEP_KIND_UNANSWERED = 5; // its question waited 2 hours: go on with the next task
+  KEEP_GOING_STEP_KIND_NOTE = 6; // Message only: Semper's own line about Keep going (it rests, or turned off); never sent
+}
+
+enum KeepGoingStepState {
+  KEEP_GOING_STEP_STATE_UNSPECIFIED = 0;
+  KEEP_GOING_STEP_STATE_PLANNED = 1; // waits until due_at: 2 minutes between starts
+  KEEP_GOING_STEP_STATE_READY = 2; // Semper is sending it
+  KEEP_GOING_STEP_STATE_SENT = 3; // queued as a send; nonce names it
+  KEEP_GOING_STEP_STATE_DONE = 4; // the run it started ended
+  KEEP_GOING_STEP_STATE_FAILED = 5; // not sent, or refused: error says why
+  KEEP_GOING_STEP_STATE_DROPPED = 6; // the agent got busy before it was due
+}
+
+// Why Keep going is off, when Semper or a Stop turned it off.
+enum KeepGoingOff {
+  KEEP_GOING_OFF_UNSPECIFIED = 0; // on, or off by the person's own switch
+  KEEP_GOING_OFF_STOP = 1; // the person stopped this agent
+  KEEP_GOING_OFF_STOP_ALL = 2; // Stop all
+  KEEP_GOING_OFF_ERRORS = 3; // 3 starts in a row ended in an error
+  KEEP_GOING_OFF_CANNOT = 4; // Semper could not send to it: off_detail says why
+}
+
+// Why an agent that keeps going rests: it is on, and Semper starts nothing now.
+enum KeepGoingRest {
+  KEEP_GOING_REST_UNSPECIFIED = 0; // not resting
+  KEEP_GOING_REST_CAP = 1; // the daily cap is reached: rest_until is the person's next day
+  KEEP_GOING_REST_NO_TASKS = 2; // Suggest tasks brought none
+  KEEP_GOING_REST_OWN_WORDS = 3; // it answered Suggest tasks in its own words
+  KEEP_GOING_REST_NO_ANSWER = 4; // its next task never reached a run in 30 minutes
+}
+
+// One step Keep going took or will take.
+message KeepGoingStep {
+  string id = 1;
+  KeepGoingStepKind kind = 2;
+  KeepGoingStepState state = 3;
+  google.protobuf.Timestamp due_at = 4;
+  google.protobuf.Timestamp sent_at = 5;
+  string suggestion_id = 6; // start: the suggestion it starts
+  string title = 7; // start: the suggestion's title, the agent's words (untrusted text)
+  string nonce = 8; // the send, once queued
+  string run_id = 9; // the run its message landed in, once seen
+  string error = 10; // failed: why; retry: the error it names
+}
+
+// Keep going for one agent (DECISIONS 288).
+message KeepGoing {
+  string bot_key = 1;
+  bool on = 2;
+  int32 cap = 3; // starts a day, 1 to 50; 10 until the person sets one
+  string time_zone = 4; // the person's, from the app when they turned it on: the day the cap counts
+  int32 starts_today = 5; // starts on the person's day, sent or refused: every one counts
+  KeepGoingOff off = 6;
+  string off_detail = 7; // CANNOT: why, in words
+  KeepGoingRest rest = 8;
+  google.protobuf.Timestamp rest_until = 9; // CAP: when the person's day ends
+  KeepGoingStep step = 10; // the newest step that starts work: start, suggest or retry
+  KeepGoingStep poke = 11; // the newest nudge or unanswered
+  int32 errors = 12; // starts in a row that ended in an error; 3 turn it off
+  // No progress for 30 minutes after a nudge: the agent shows stuck (a light), and Semper
+  // sends nothing more for that run. Unset when it moves again.
+  google.protobuf.Timestamp stuck_since = 13;
+  string stuck_run_id = 14;
+  google.protobuf.Timestamp changed_at = 15; // when the person or a Stop last turned it on or off
+  // Why Semper cannot keep this agent going, in words, so the switch is off and says so:
+  // Claude Desktop's local tasks, an agent removed from its
+  // provider, a group chat. Empty when it can.
+  string cannot = 16;
+  // How the next task reaches it: empty when Semper sends it and a run starts; "pickup"
+  // when it waits in Semper until the agent calls semper_answers (the connector).
+  string route = 17;
+}
+
+message SetKeepGoingRequest {
+  string bot_key = 1;
+  bool on = 2;
+  int32 cap = 3; // 1 to 50; 0 keeps the cap it has (10 at first)
+  // The person's IANA time zone, such as Asia/Jerusalem, for the day the cap counts.
+  // Empty keeps the one it has (UTC at first).
+  string time_zone = 4;
+  Client client = 90; // where it came from (DECISIONS 207)
+}
+
+message SetKeepGoingResponse {
+  KeepGoing keep_going = 1; // as it is now
+}
+
+// ---------- Updates ----------
+
+// What changed (DECISIONS 149). A tool's own update has no bot_key.
+enum UpdateKind {
+  UPDATE_KIND_UNSPECIFIED = 0;
+  UPDATE_KIND_VERSION = 1; // the tool's version: from, to
+  UPDATE_KIND_ADDED = 2; // a new agent at a provider Semper already read
+  UPDATE_KIND_RENAMED = 3; // from, to
+  UPDATE_KIND_TITLE = 4; // from, to
+  UPDATE_KIND_DESCRIPTION = 5; // from, to
+  UPDATE_KIND_LOOK = 6; // its avatar in its tool changed: from, to (Semper never draws it)
+  UPDATE_KIND_HIDDEN = 7; // hidden in its provider's app
+  UPDATE_KIND_SHOWN = 8;
+  UPDATE_KIND_MEMBERS = 9; // a group chat's members: added_bot_keys, removed_bot_keys
+  UPDATE_KIND_GONE = 10; // removed from its provider; from is its name
+  UPDATE_KIND_BACK = 11;
+  UPDATE_KIND_ROUTINE_ADDED = 12; // subject; to is its schedule
+  UPDATE_KIND_ROUTINE_REMOVED = 13; // subject; from is its schedule
+  UPDATE_KIND_ROUTINE_RENAMED = 14; // from, to
+  UPDATE_KIND_ROUTINE_PAUSED = 15; // subject
+  UPDATE_KIND_ROUTINE_RESUMED = 16; // subject
+  UPDATE_KIND_ROUTINE_SCHEDULE = 17; // from, to: a 5-field cron ("CRON_TZ=<zone> " first when it has a zone) or the provider's words
+  UPDATE_KIND_ROUTINE_PROMPT = 18; // from, to
+}
+
+// One change Semper noticed in a tool it connects to or in an agent's setup (DECISIONS 149).
+message Update {
+  string id = 1;
+  string provider = 2; // the tool
+  string bot_key = 3; // the agent; empty for the tool's own update
+  UpdateKind kind = 4;
+  string subject = 5; // what inside the agent changed: a routine's name
+  string from = 6; // before, when the change has one
+  string to = 7; // after
+  repeated string added_bot_keys = 8; // a group chat's members that joined
+  repeated string removed_bot_keys = 9; // and those that left
+  google.protobuf.Timestamp at = 10; // when Semper noticed
+  uint64 seq = 11; // the input it came from: newer is larger, and MarkUpdatesSeen takes it
+  bool seen = 12; // at or before the person's seen mark
+}
+
+message ListUpdatesRequest {
+  string bot_key = 1; // one agent's updates
+  string provider = 2; // with tools_only, one tool's own; alone, everything of that provider
+  bool tools_only = 3; // the tools' own updates only
+  uint64 before_seq = 4; // the next page: updates older than this seq
+  int32 limit = 5; // default 100, at most 500
+}
+
+message ListUpdatesResponse {
+  repeated Update updates = 1;
+  uint64 seen_through_seq = 2; // the person's seen mark
+}
+
+message MarkUpdatesSeenRequest {
+  uint64 through_seq = 1; // the newest update the person saw; Semper never moves the mark back
+}
+
+message MarkUpdatesSeenResponse {
+  uint64 seen_through_seq = 1; // the mark as it is now
+}
+
+message AnswerAskRequest {
+  string interrupt_id = 1;
+  string entry_hash = 2; // must match the ask's current version when set; required to send a draft, a sign-in or a secret
+  // CHOOSE or SKIP for a choice; CUSTOM with text where allow_custom; APPROVE (once only)
+  // or DENY for a permission; SEND_DRAFT or DISCARD for a draft; APPROVE (this time only)
+  // or SKIP for a connect request; SIGN_IN for a sign-in form; GIVE_SECRET for a
+  // secret request; CHANGE with text where the ask offers it.
+  AskAction action = 3;
+  repeated string values = 4; // CHOOSE: one option value unless multi_select
+  string text = 5; // CUSTOM: the typed answer; CHOOSE on a multi_select choice that allow_custom: a typed answer beside the picks; CHANGE: what to change
+  string client_request_id = 6; // the same id twice returns the first result
+  repeated AskStepAnswer steps = 7; // CHOOSE on a choice in steps: one per step, in order; values and text stay empty
+  // SIGN_IN or GIVE_SECRET: what the person typed, one per field with a value,
+  // by the field's id; GIVE_SECRET has one, for its one field. entry_hash is
+  // required. WRITE ONLY: Semper puts these into the one call to the provider
+  // and drops them. They are never stored, logged, sent back in an answer, an
+  // event or an error, or kept to try again. Any other action
+  // refuses them.
+  repeated AskFormValue form_values = 9;
+  // SIGN_IN on a form with save_available: also keep the values in the
+  // provider's own vault ("Save in ..."), so the agent can sign in by
+  // itself next time. Write only, like form_values.
+  bool save_in_provider = 10;
+  // SEND_DRAFT on an email draft you edited: the email as it stands on
+  // screen, sent in place of the provider's version. Unset
+  // sends the draft as shown. entry_hash is still required. Write only: it is
+  // checked, kept with the answer for the one send, and never shown back.
+  // Any other action, or a draft that is not an email, refuses it.
+  DraftEdit draft = 70;
+  Client client = 90; // where it came from (DECISIONS 207)
+  // An answer from a paired device (DECISIONS 223): required on the device door, refused on the
+  // local door. The device's approval key signs the answer it shows, after Face ID or a
+  // fingerprint; entry_hash is then required, so the answer is bound to the version shown.
+  DeviceSignature device_signature = 71;
+}
+
+message AnswerAskResponse {
+  Interrupt interrupt = 1;
+  ActionStatus status = 2;
+}
+
+message StopRunRequest {
+  string bot_key = 1;
+  string run_id = 2; // the run you saw working; empty when Semper shows none
+  string client_request_id = 3; // the same id twice returns the first result
+  Client client = 90; // where it came from (DECISIONS 207)
+}
+
+message StopRunResponse {
+  ActionStatus status = 1;
+}
+
+message RateRunRequest {
+  string run_id = 1;
+  RunRating rating = 2; // GOOD or NOT_GOOD
+  string client_request_id = 3; // the same id twice returns the first result
+}
+
+message RateRunResponse {
+  Run run = 1; // with the rating, recorded
+  ActionStatus status = 2; // the vote sent to the provider; unset when it has none
+}
+
+message ActOnRoutineRequest {
+  string bot_key = 1;
+  string routine_id = 2;
+  RoutineAction action = 3; // one of the routine's actions
+  string client_request_id = 4; // the same id twice returns the first result
+  Client client = 90; // where it came from (DECISIONS 207)
+}
+
+message ActOnRoutineResponse {
+  ActionStatus status = 1;
+}
+
+message SnoozeInterruptRequest {
+  string interrupt_id = 1;
+  google.protobuf.Duration duration = 2; // 5 min to 7 days
+  Client client = 90; // where it came from (DECISIONS 207)
+}
+
+message SnoozeInterruptResponse {
+  Interrupt interrupt = 1;
+}
+
+message DismissInterruptRequest {
+  string interrupt_id = 1;
+  bool mark_duty_met = 2; // for missed duties: waive the window
+  Client client = 90; // where it came from (DECISIONS 207)
+}
+
+message DismissInterruptResponse {
+  Interrupt interrupt = 1;
+}
+
+// ---------- Duties ----------
+
+message ListDutiesRequest {}
+
+message ListDutiesResponse {
+  repeated Duty duties = 1;
+}
+
+message UpsertDutyRequest {
+  Duty duty = 1; // output-only fields are ignored; unset grace and lookback take the defaults (15 min, 12 h)
+  bool create_only = 2; // refuse when a duty with this id exists: "Add a deadline" never overwrites one
+}
+
+message UpsertDutyResponse {
+  Duty duty = 1;
+}
+
+message DeleteDutyRequest {
+  string duty_id = 1;
+}
+
+message DeleteDutyResponse {}
+
+message PreviewDutyScheduleRequest {
+  string schedule = 1;
+  string time_zone = 2;
+}
+
+message PreviewDutyScheduleResponse {
+  repeated google.protobuf.Timestamp next_due = 1;
+  string error = 2; // plain sentence when the schedule or zone is invalid
+  string description = 3; // e.g. "At 10:00, Monday to Friday"
+}
+
+// ---------- Receipt skill ----------
+
+message PreviewReceiptSkillRequest {
+  string provider = 1;
+}
+
+message PreviewReceiptSkillResponse {
+  reserved 4, 5;
+  reserved "installed", "why_not";
+  string markdown = 1; // the skill's text, to save once in the provider's app
+  string content_sha256 = 2; // says which text this is
+  string instruction_line = 3; // the line to paste into each bot's instructions
+}
+
+// ---------- Provider ----------
+
+message GetProviderStatusRequest {}
+
+message GetProviderStatusResponse {
+  reserved 20, 21;
+  reserved "grok_bot_connect", "direct_warning";
+  repeated ProviderStatus providers = 1;
+}
+
+message AllowProviderAgainRequest {
+  string provider = 1;
+  string scope = 2; // ProviderStop.scope of a refused stop
+}
+
+message AllowProviderAgainResponse {
+  ProviderStatus status = 1;
+}
+
+message RetryProviderRequest {
+  string provider = 1;
+}
+
+message RetryProviderResponse {
+  ProviderStatus status = 1;
+}
+
+message ConnectProviderRequest {
+  reserved 20, 21;
+  reserved "grok_bot_account", "grok_bot_session";
+  string provider = 1; // "hermes" | "claude" | "claude-routines" | "claude-desktop"
+  // hermes: http://127.0.0.1:8642 when empty. An address on this computer (http or
+  // https), or an https address on another machine whose certificate this computer
+  // trusts; plain http to another machine is refused (DECISIONS 109).
+  // claude: empty (Semper talks only to https://api.anthropic.com).
+  // claude-routines: the routine's fire URL, https://api.anthropic.com/v1/claude_code/routines/trig_.../fire.
+  string base_url = 2;
+  // Write only: never returned, logged or stored outside the keychain. A Hermes
+  // API_SERVER_KEY, a Claude API key, or a routine's token. Empty for claude-desktop.
+  string api_key = 3;
+  string name = 4; // claude-routines: what to call the routine in Semper. Ignored otherwise
+  string environment_id = 5; // claude, optional: where Semper starts its conversations. Ignored otherwise
+  // claude, optional: the workspace the key belongs to, so Console links open there
+  // (DECISIONS 103). A workspace id (wrkspc_...) or a Claude Console address inside
+  // the workspace. Empty or "default": the Default workspace. A workspace that is not
+  // the key's is refused. Ignored otherwise.
+  string workspace_id = 30;
+}
+
+message ConnectProviderResponse {
+  reserved 20;
+  reserved "grok_bot_choices";
+  // The provider's status once connected.
+  ProviderStatus status = 1;
+}
+
+message DisconnectProviderRequest {
+  string provider = 1;
+  string bot_id = 2; // claude-routines: remove only this routine. Empty: the whole provider
+}
+
+message DisconnectProviderResponse {}
+
+message UploadAttachmentRequest {
+  string name = 1; // the file's name as the person attached it; a pasted screenshot has none
+  string mime_type = 2; // what the browser says; Semper checks the bytes and decides
+  bytes data = 3; // at most 20 MiB
+}
+
+message UploadAttachmentResponse {
+  Attachment attachment = 1;
+}
+
+// ---------- Version ----------
+
+message GetVersionStatusRequest {}
+
+message GetVersionStatusResponse {
+  VersionStatus status = 1;
+}
+
+message SetVersionCheckRequest {
+  bool enabled = 1;
+}
+
+message SetVersionCheckResponse {
+  VersionStatus status = 1;
+}
+
+// ---------- Site icons ----------
+
+message GetSiteIconsRequest {}
+
+message GetSiteIconsResponse {
+  SiteIcons site_icons = 1;
+}
+
+message SetSiteIconsRequest {
+  bool enabled = 1;
+}
+
+message SetSiteIconsResponse {
+  SiteIcons site_icons = 1;
+}
+
+// SiteIcons is Settings' "Show site icons on links" (DECISIONS 195).
+message SiteIcons {
+  // The switch: on unless turned off.
+  bool enabled = 1;
+  // Why this Semper never fetches icons even while on ("The demo shows no site icons."),
+  // so the page asks for none. Empty otherwise.
+  string why_not = 2;
+}
+
+// VersionStatus is which Semper runs here and what the daily check learned (DECISIONS 157).
+message VersionStatus {
+  // The running version as shown: "0.1.0", or "dev" for a build without one. Never
+  // the commit or the build kind, which `semper version` prints.
+  string version = 1;
+  // A version a release names. A development build never checks.
+  bool release_build = 2;
+  // The Settings switch "Check for new versions": on unless turned off.
+  bool check_enabled = 3;
+  // Why this Semper never checks, in one plain sentence: a development build, or the
+  // demo. Empty when it checks (or would, with the switch on).
+  string why_not = 4;
+  // The newest release, when it is newer than this one. Unset when it is not, while
+  // the switch is off, and before GitHub answered.
+  NewRelease newer = 5;
+  // When GitHub last answered with a release. Unset before that and while the switch
+  // is off. A 404, a rate limit or a network error leaves it as it was.
+  google.protobuf.Timestamp checked_at = 6;
+  // The one line a person runs in a terminal to update this Semper, by how it got here
+  // (DECISIONS 377): the install command, "semper update" or Homebrew's. Empty when there
+  // is none (Windows, a .deb, an AppImage): then the release page is the way.
+  string update_command = 7;
+}
+
+// NewRelease is a published release newer than the running Semper. Never a draft or a
+// pre-release.
+message NewRelease {
+  string version = 1; // "0.1.1", from the tag v0.1.1
+  // Its title on GitHub, as plain text on one line, at most 120 characters. May be empty.
+  string name = 2;
+  // Where to download it: always https://github.com/dalton-hq/semper/releases/latest,
+  // never an address from GitHub's answer.
+  string url = 3;
+  google.protobuf.Timestamp published_at = 4; // unset when GitHub did not say
+}
+
+// ---------- Official mode for Grok Bot (DECISIONS 175) ----------
+
+message OfficialSetup {
+  // False when this Semper cannot run official mode now; why_not says why.
+  bool available = 1;
+  string why_not = 2;
+  // The MCP server runs, with a key.
+  bool on = 3;
+  // The port on 127.0.0.1 the MCP server listens on, its own, never the app's.
+  int32 port = 4;
+  // The port could not be opened, in one sentence. Empty when it listens.
+  string listen_error = 5;
+  // A key is kept in the keychain. Never the key itself.
+  bool has_key = 6;
+  // The header Grok Bot's connector sends: its name, and its value without the key.
+  string header_name = 7; // "Authorization"
+  string header_prefix = 8; // "Bearer "
+  // The exact command that serves the MCP port on the person's tailnet. Semper never runs it.
+  string serve_command = 9;
+  // The connector's address once the port is served, from the tailnet's name: empty
+  // while unknown.
+  string connector_url = 10;
+  // Set only when GetOfficialSetup was asked to check.
+  OfficialTailscale tailscale = 11;
+  // The "Report to Semper" skill, to save once in Grok Bot.
+  string skill = 12;
+  // The Auto Review rule to add in Grok Bot, in words.
+  string auto_review_rule = 13;
+  repeated OfficialAgent agents = 14;
+  // The demo: a made-up server and key, nothing reaches Grok Bot.
+  bool demo = 15;
+}
+
+message OfficialTailscale {
+  bool installed = 1;
+  bool logged_in = 2;
+  string dns_name = 3; // this computer on the tailnet, e.g. mac.tail1234.ts.net
+  string problem = 4; // what is missing, in one sentence; empty when ready
+}
+
+message OfficialAgent {
+  string key = 1; // the agent's Semper id, e.g. blog
+  string bot_key = 2; // grokbot-official:blog
+  string app_bot_id = 3; // from its share link; empty when not pasted
+  bool has_webhook = 4;
+  string webhook_url = 5; // the routine's address; never its key
+  // The one message to send the agent, and the one that asks it for its routine.
+  string agent_line = 6;
+  string routine_message = 7;
+}
+
+message GetOfficialSetupRequest {
+  bool check_tailscale = 1;
+}
+
+message GetOfficialSetupResponse {
+  OfficialSetup setup = 1;
+}
+
+message SetUpOfficialRequest {
+  // Make a new key even when one is kept: the old one stops working at once.
+  bool new_key = 1;
+}
+
+message SetUpOfficialResponse {
+  OfficialSetup setup = 1;
+  // The key, only when this call made it: shown once, to paste into Grok Bot.
+  string key = 2;
+}
+
+message SetOfficialAgentRequest {
+  string key = 1; // the agent's Semper id; a new one adds the agent
+  // The agent's share link from Grok Bot, or its id. Empty keeps it; "-" clears it.
+  string share_link = 2;
+  // The routine's webhook address and key, both together. Write only: the key goes to
+  // the keychain and is never shown again.
+  string webhook_url = 3;
+  string webhook_key = 4;
+  // Forget the webhook routine: words wait in Semper again.
+  bool remove_webhook = 5;
+}
+
+message SetOfficialAgentResponse {
+  OfficialSetup setup = 1;
+}
+
+message TurnOffOfficialRequest {}
+
+message TurnOffOfficialResponse {
+  OfficialSetup setup = 1;
+}
+
+// ---------- The Semper connector (DECISIONS 198 to 203) ----------
+
+message ConnectorSetup {
+  // The platform's provider: claude-duet, openai-dots, meta-muse, rakazo or mcp-agent.
+  string provider = 1;
+  string name = 2; // Claude Duet
+  // False when this Semper cannot run the connector now; why_not says why.
+  bool available = 3;
+  string why_not = 4;
+  // The platform is turned on: its path answers.
+  bool on = 5;
+  // The port on 127.0.0.1 the door listens on, official mode's, never the app's.
+  int32 port = 6;
+  // The port could not be opened, in one sentence. Empty when it listens.
+  string listen_error = 7;
+  // The exact commands that open and close the door through the person's Funnel. Semper
+  // never runs them.
+  string funnel_command = 8;
+  string funnel_off_command = 9;
+  // The connector's public address for this platform: on the Semper relay, once the
+  // platform is on; through Funnel, once Semper knows this computer's name on the tailnet.
+  // Empty while unknown.
+  string connector_url = 10;
+  // Set only when GetConnectorSetup was asked to check.
+  ConnectorFunnel funnel = 11;
+  // The last door check, kept until Semper restarts. Unset when none ran.
+  ConnectorDoorCheck door = 12;
+  // 13 and 14 held the one-time approval code, which a click in the app replaced (DECISIONS 283).
+  reserved 13, 14;
+  reserved "approval_code", "approval_code_expires_at";
+  // Live connections: each one the person approved and has not revoked.
+  repeated ConnectorConnection connections = 15;
+  // The text to paste once into the agent's instructions.
+  string instructions = 16;
+  // The agent's own app, where its own approvals stay: "Open in Duet" and
+  // https://claude.ai/duet, "Open in ChatGPT" and https://chatgpt.com/. Empty for other
+  // MCP agents.
+  string open_label = 17;
+  string open_url = 18;
+  // How the person's words reach an agent: "events" (held, and an MCP Event wakes it) or
+  // "pickup" (held until it calls semper_answers).
+  string way_back = 19;
+  repeated ConnectorAgent agents = 20;
+  // The demo: nothing leaves this computer.
+  bool demo = 21;
+  // How platforms reach the door: "relay" (the Semper relay, the default once it is live),
+  // "funnel" (the person's own Tailscale Funnel, with no Semper relay in the path),
+  // "address" (an https address the person gave, such as a tunnel they run, DECISIONS 281)
+  // or "tunnel" (a Cloudflare quick tunnel Semper runs, the default while the relay has no
+  // domain, DECISIONS 282).
+  string public_door = 22;
+  // The Semper relay, while the door is "relay".
+  ConnectorRelay relay = 23;
+  // The person's own address, https://host or https://host:port, as Semper wrote it down.
+  // Kept while another door is picked, so it can be used again. Empty when none was given.
+  string address = 24;
+  // Semper's own Cloudflare quick tunnel (DECISIONS 282). Unset when this Semper cannot run
+  // one.
+  ConnectorTunnel tunnel = 25;
+  // The platform's connection log, newest first, at most 100 (DECISIONS 299): requests to
+  // connect and how they ended, connections made and revoked, address changes, connections
+  // left on an old address, and calls Semper refused, with the door's own refusals (a path
+  // no platform has) among them. Never a token, a code or a match word.
+  repeated ConnectorLogEntry log = 26;
+  // When any of the platform's connections, revoked ones too, last reached Semper. Unset:
+  // never. Noted at most once a minute.
+  google.protobuf.Timestamp last_reached_at = 27;
+  // The first thing between the platform and Semper that is not done or does not work
+  // (DECISIONS 388). Unset once an agent of it reports and nothing Semper knows of stops it.
+  ConnectorStop stop = 28;
+}
+
+// Where the way from a platform to Semper stops now, the same for the setup sheet and
+// semper doctor. Only what Semper knows: it cannot see the platform.
+message ConnectorStop {
+  // "off" (the platform is off), "called" (off, and an app called it), "switched_off" (the Semper team switched it off for every
+  // Semper), "door" (the port is not open, or the address does not answer), "address" (no
+  // address yet), "add" (nothing asked to connect, or the platform has the old address),
+  // "allow" (a request waits for the person's click), "checkin" (connected, and no agent has
+  // checked in) or "refused" (the same, and the last call an agent made did not go through).
+  string at = 1;
+  // What it is and what to do, in one or two sentences.
+  string words = 2;
+}
+
+// Semper's own Cloudflare quick tunnel (DECISIONS 282): cloudflared, which Semper runs in its
+// own process group so it outlives a restart, carries the door to a public address on
+// trycloudflare.com. Cloudflare ends TLS, so it can read what passes through.
+message ConnectorTunnel {
+  // "off": the door is another one, or no platform is on. "missing": cloudflared is not on
+  // this computer; GetCloudflared downloads it. "downloading": Semper is getting it.
+  // "busy": Cloudflare answered 429 Too Many Requests; Semper tries again at retry_at.
+  // "starting": cloudflared runs and Semper is getting the address or checking the door
+  // through it. "ready": the door answered through the address. "changed": the tunnel
+  // stopped and Semper started a new one, so the address changed; the platform still has
+  // the old one, until a connection is made or used after the change (DECISIONS 287). "reconnecting":
+  // cloudflared runs with its address but holds no connection to Cloudflare (a sleep, a lost
+  // network), so the address does not answer; Semper waits for it to come back, and starts a new
+  // one when Cloudflare deleted it or after 15 minutes awake with no connection (DECISIONS 285).
+  // "degraded": it does not work; words say why and what to do.
+  string state = 1;
+  string words = 2;
+  // The tunnel's host, such as brave-otter.trycloudflare.com, once Cloudflare gave one.
+  string host = 3;
+  // When Semper tries again, while "busy" or "degraded".
+  google.protobuf.Timestamp retry_at = 4;
+  // Where cloudflared is on this computer, once found or downloaded.
+  string binary = 5;
+  // True while the tunnel is the default door: the Semper relay has no domain yet.
+  bool leads = 6;
+  // When the address last changed, while "changed" (DECISIONS 287): the sheet says "The
+  // address changed at 21:20.". Unset otherwise.
+  google.protobuf.Timestamp changed_at = 7;
+}
+
+// The Semper relay (DECISIONS 228 to 232): a public address, <id>.<domain>, that forwards
+// encrypted bytes to this computer and does not read them. Encryption ends here; whoever runs
+// the relay could get a certificate for the address (DECISIONS 316).
+message ConnectorRelay {
+  // "off": no platform is on, so there is no tunnel. "connecting": getting the address
+  // (the tunnel or its certificate is not ready yet). "ready": the address reaches this
+  // computer. "degraded": it does not, or cannot while the relay has no domain, even before
+  // a platform is on (DECISIONS 233, 245); words say why and what to do.
+  string state = 1;
+  string words = 2;
+  // This computer's name on the relay, <id>.<domain>. Empty until a platform is on.
+  string host = 3;
+  string domain = 4;
+}
+
+message ConnectorFunnel {
+  bool installed = 1;
+  bool logged_in = 2;
+  string dns_name = 3; // this computer on the tailnet, e.g. mac.tail1234.ts.net
+  // Funnel carries the door's port to the internet.
+  bool public = 4;
+  string problem = 5; // what is missing, in one sentence; empty when ready
+}
+
+message ConnectorDoorCheck {
+  bool ok = 1;
+  string words = 2; // what the check found, in one or two sentences
+  google.protobuf.Timestamp at = 3;
+}
+
+message ConnectorConnection {
+  string id = 1;
+  // How the platform named itself when it registered, cleaned. Untrusted text.
+  string client_name = 2;
+  // Where Semper sent the person back after approval, e.g. claude.ai.
+  string redirect_host = 3;
+  google.protobuf.Timestamp created_at = 4;
+  google.protobuf.Timestamp last_used_at = 5; // unset when never used
+  // The address changed, this connection was not made or used since, and a newer one of the
+  // platform is in use (DECISIONS 299): the platform's old connector still points at the old
+  // address. The person removes it there and revokes it here; Semper never revokes it.
+  bool unused_since_change = 6;
+}
+
+message ConnectorAgent {
+  string key = 1; // the agent's Semper id
+  string bot_key = 2; // claude-duet:planner
+  // OpenAI dots: a live answers_waiting subscription, so Semper can wake it.
+  bool subscribed = 3;
+  // The last wake that did not go out, in words. Empty when it went or none was tried.
+  string wake_problem = 4;
+}
+
+message GetConnectorSetupRequest {
+  string provider = 1;
+  bool check_funnel = 2;
+  bool check_door = 3;
+}
+
+message GetConnectorSetupResponse {
+  ConnectorSetup setup = 1;
+}
+
+message TurnOnConnectorRequest {
+  string provider = 1;
+}
+
+message TurnOnConnectorResponse {
+  ConnectorSetup setup = 1;
+}
+
+message TurnOffConnectorRequest {
+  string provider = 1;
+}
+
+message TurnOffConnectorResponse {
+  ConnectorSetup setup = 1;
+}
+
+// A platform asking to connect (DECISIONS 283). Never a secret: the id the page waits with
+// stays on the page; this id is the app's own name for the request.
+message ConnectionRequest {
+  // Changes when a new page starts to wait, so a notification is sent again.
+  string id = 1;
+  // The platform's provider: claude-duet, openai-dots, meta-muse, rakazo or mcp-agent.
+  string provider = 2;
+  string name = 3; // Claude Duet
+  // What the client calls itself is not here: whoever asks picks that name.
+  reserved 4;
+  reserved "client_name";
+  // Where the waiting pages send the person back, one of each: "claude.ai".
+  repeated string redirect_hosts = 5;
+  // One of them sends the person back to a program on the computer the page is open on.
+  bool local = 6;
+  // The app never learns which word is whose (DECISIONS 310).
+  reserved 7;
+  reserved "match";
+  google.protobuf.Timestamp created_at = 8; // the newest page's
+  google.protobuf.Timestamp expires_at = 9; // the newest page's
+  // The words to pick from, in alphabetical order: each waiting page's own, among
+  // others that no page shows. The person picks the one their page shows, so a
+  // stranger's request at the same moment cannot pass for theirs.
+  repeated string words = 10;
+}
+
+message ListConnectionRequestsRequest {}
+
+message ListConnectionRequestsResponse {
+  // Waiting requests, oldest first.
+  repeated ConnectionRequest requests = 1;
+  // Platforms whose address changed while they have a connection, one card each
+  // (DECISIONS 287). They travel with the requests: both are the connector's needs-you items.
+  repeated ConnectorAddressChange address_changes = 2;
+  // Whether each platform that is on can reach Semper now (DECISIONS 301), for the agent's
+  // thread, top bar and Details.
+  repeated ConnectorReach reach = 3;
+  // Platforms whose last request ran out before the person allowed it (DECISIONS 330), or that
+  // are off and were called (DECISIONS 358).
+  repeated ExpiredConnectionRequest expired = 4;
+}
+
+message WatchConnectionRequestsRequest {}
+
+message WatchConnectionRequestsResponse {
+  // Every waiting request, oldest first. Unset on a heartbeat.
+  repeated ConnectionRequest requests = 1;
+  bool heartbeat = 2;
+  // Every address change that needs the person (DECISIONS 287). Unset on a heartbeat.
+  repeated ConnectorAddressChange address_changes = 3;
+  // Whether each platform that is on can reach Semper now (DECISIONS 301). Unset on a
+  // heartbeat.
+  repeated ConnectorReach reach = 4;
+  // Platforms whose last request ran out (DECISIONS 330). Unset on a heartbeat.
+  repeated ExpiredConnectionRequest expired = 5;
+}
+
+// A platform's last request to connect ran out before the person allowed it (DECISIONS 330),
+// so the Inbox can say why it left. One per platform, for a day, in the daemon's memory. It
+// goes once a new page waits, the person denies or dismisses (DenyConnection), or the platform
+// is turned off. It allows nothing.
+//
+// With platform_off, an app called the platform's address while the platform is off, so it
+// could not even ask (DECISIONS 358). It goes once the platform is turned on, or the person
+// dismisses it, and then stays away until Semper restarts or the platform was on.
+message ExpiredConnectionRequest {
+  // The request's id, as ConnectionRequest.id gave it.
+  string id = 1;
+  // The platform's provider: claude-duet, openai-dots, meta-muse, rakazo or mcp-agent.
+  string provider = 2;
+  string name = 3; // Claude Duet
+  google.protobuf.Timestamp expired_at = 4; // with platform_off: the last call
+  bool platform_off = 5;
+}
+
+// A platform's public address changed while it has a connection (DECISIONS 287): Semper's
+// Cloudflare tunnel stopped and Semper started a new one, and the platform still has the old
+// address, so its agents cannot reach Semper until the person gives it the new one. One per
+// platform, kept in the daemon's memory, made from the tunnel's record and the platform's
+// connections. It goes once a connection of the platform is made or used after the change,
+// when the person dismisses it, or when the platform is turned off. Never a secret.
+message ConnectorAddressChange {
+  // The card's id: the platform and when the address changed, so a newer change is a new card.
+  string id = 1;
+  // The platform's provider: claude-duet, openai-dots, meta-muse, rakazo or mcp-agent.
+  string provider = 2;
+  string name = 3; // Claude Duet
+  // The connector's full new address, to give the platform:
+  // https://calm-heron.trycloudflare.com/mcp/duet.
+  string url = 4;
+  // The host the platform still has: brave-otter.trycloudflare.com.
+  string previous = 5;
+  google.protobuf.Timestamp changed_at = 6;
+}
+
+message DismissAddressChangeRequest {
+  string provider = 1;
+  // The card's id, as ConnectorAddressChange.id gave it.
+  string id = 2;
+}
+
+message DismissAddressChangeResponse {}
+
+message AllowConnectionRequest {
+  string provider = 1;
+  reserved 2;
+  reserved "request_id";
+  // The word the person picked: the one their page shows. It says which page goes on.
+  // A word no page shows ends every waiting request of the platform.
+  string match = 3;
+}
+
+message AllowConnectionResponse {
+  ConnectorSetup setup = 1;
+}
+
+message DenyConnectionRequest {
+  string provider = 1;
+  reserved 2;
+  reserved "request_id";
+}
+
+message DenyConnectionResponse {
+  ConnectorSetup setup = 1;
+}
+
+message RevokeConnectorConnectionRequest {
+  string provider = 1;
+  // The connection to revoke. Empty revokes every connection of the platform.
+  string connection_id = 2;
+}
+
+message RevokeConnectorConnectionResponse {
+  ConnectorSetup setup = 1;
+}
+
+message SetConnectorDoorRequest {
+  // The platform whose setup the answer shows.
+  string provider = 1;
+  // "relay", "funnel", "address" or "tunnel".
+  string door = 2;
+  // With "address": the https address the person pasted. Semper refuses anything but
+  // https://host or https://host:port, and writes it that way. Ignored for the other doors.
+  string address = 3;
+}
+
+message SetConnectorDoorResponse {
+  ConnectorSetup setup = 1;
+}
+
+message GetCloudflaredRequest {
+  // The platform whose setup the answer shows.
+  string provider = 1;
+}
+
+message GetCloudflaredResponse {
+  ConnectorSetup setup = 1;
+}
+
+// ---------- Usage (DECISIONS 183) ----------
+
+message GetUsageRequest {}
+
+message GetUsageResponse {
+  // When this Semper started. Every count is since then, in memory only.
+  google.protobuf.Timestamp started_at = 1;
+  // The mock daemon: the counts are calls to its fake servers on this computer.
+  bool demo = 2;
+  // Every tool, in the page's order: agent platforms, Semper's own requests, this computer.
+  repeated UsageTool tools = 3;
+  // Calls Semper made that no declaration names: the page shows them under "Not
+  // described yet", never hides them.
+  repeated UsageCall undescribed = 4;
+  // The system Semper runs on ("darwin", "linux", "windows"), for what applies here.
+  string os = 5;
+  // The code from others that ships in this build, counted from its licenses file.
+  UsageCode code = 6;
+  // Lab mode's words (DECISIONS 235): where the relay address's certificate comes from and
+  // which roots Semper trusts. Empty outside the local lab.
+  string lab = 7;
+}
+
+enum UsageSection {
+  USAGE_SECTION_UNSPECIFIED = 0;
+  USAGE_SECTION_PLATFORM = 1; // an agent platform Semper reads
+  USAGE_SECTION_SEMPER = 2; // a request Semper makes for itself
+  USAGE_SECTION_COMPUTER = 3; // this computer: the local server, the socket, the home folder
+}
+
+// UsageTool is one tool Semper uses or talks to, as its code declares it.
+message UsageTool {
+  reserved 20;
+  reserved "send_mode";
+  // "grokbot-official", "hermes", "claude", "claude-routines", "claude-desktop", "version-check",
+  // "ask-anthropic", "ask-local", "ask-codex", "spellcheck", "this-computer".
+  string id = 1;
+  string name = 2;
+  UsageSection section = 3;
+  // Its provider id, for its status in Connections. Empty when it is not a provider.
+  string provider = 4;
+  // In use now: a provider that runs, a check that is on, the model chosen.
+  bool active = 5;
+  // Why it is not in use, when the code says (a development build, the demo).
+  string why_off = 6;
+  string connects = 7; // how it connects, in a sentence or two
+  repeated UsageHost hosts = 8;
+  // Where it is reached now, when the person set it (Hermes Agent, a local model). Never
+  // a secret.
+  string address = 9;
+  string sign_in = 10; // where its sign-in comes from and where it is kept, never a value
+  repeated UsageCall reads = 11;
+  repeated UsageCall writes = 12;
+  string writes_note = 13; // what every write waits for
+  repeated UsageNever never = 14;
+  repeated UsageHeader identity = 15; // the headers it sends, a credential in words
+  string identity_note = 16; // what those headers mean, in one plain sentence
+  repeated UsageInbound inbound = 17; // who calls Semper for it
+  repeated UsageSecret keychain = 18;
+  repeated UsageFile files = 19; // files and folders it reads or keeps
+  int64 calls = 21; // every counted call since this Semper started
+  google.protobuf.Timestamp last_call_at = 22;
+  bool desktop_app_only = 23; // only the desktop app does this (its spellchecker)
+  repeated string os_only = 24; // the systems it happens on; empty for every system
+  string note = 25; // one more plain line, when the declaration has one
+  // The Semper relay's tool only: the relay's state now, as the connector's setup says it
+  // (DECISIONS 245). Unset for every other tool, and where the connector cannot run.
+  ConnectorRelay relay = 26;
+}
+
+message UsageHost {
+  string host = 1; // "api.anthropic.com", "127.0.0.1:7724"
+  string what = 2; // what goes there
+}
+
+// UsageCall is one read or write, or one call no declaration names.
+message UsageCall {
+  reserved 7, 11, 13, 14;
+  reserved "route", "counted_in_page", "untested", "first_used_at";
+  // The method or route as the code names it: "GET /v1/models", "tailscale status --json".
+  string key = 1;
+  string what = 2;
+  string when = 3; // how often, from the code's own numbers, or what starts it
+  string host = 4; // which of the tool's hosts it goes to, when it has several
+  // Switched off in the code: Semper never calls it.
+  bool off = 5;
+  string off_why = 6;
+  int64 count = 8; // since this Semper started
+  google.protobuf.Timestamp last_at = 9;
+  string tool = 10; // undescribed calls: the tool's id
+  // No counter counts it: a read of files on this computer, or a request the desktop
+  // app's Electron makes by itself.
+  bool uncounted = 12;
+}
+
+message UsageNever {
+  string key = 1; // the method or thing, as code
+  string why = 2;
+}
+
+message UsageHeader {
+  string name = 1;
+  string value = 2; // as sent, or a credential in words; never a secret
+  string host = 3; // which of the tool's hosts gets it, when it has several
+}
+
+message UsageInbound {
+  string address = 1; // "127.0.0.1:7724"
+  string who = 2; // who calls it
+  string key = 3; // what it must carry
+}
+
+message UsageSecret {
+  reserved 4;
+  reserved "read_only";
+
+  string service = 1; // the keychain service: "semper"
+  string item = 2; // the item's name, a placeholder in angle brackets: "hermes-api-key:<agent id>"
+  string what = 3;
+}
+
+message UsageFile {
+  string path = 1; // with ~ for the home folder
+  string what = 2;
+  bool kept = 3; // Semper writes it; otherwise it only reads it
+}
+
+message UsageCode {
+  repeated UsagePackages groups = 1; // "The semper program, Go", with how many packages
+  repeated UsageOwnFile files = 2; // files from others in Semper's own code
+}
+
+message UsagePackages {
+  string where = 1;
+  int32 count = 2;
+}
+
+message UsageOwnFile {
+  string what = 1;
+  string license = 2;
+}
+
+// ---------- Stop all (DECISIONS 204) ----------
+
+message PreviewStopAllRequest {}
+
+// One agent working now, and what Semper can do for it.
+message StopTarget {
+  string bot_key = 1;
+  string run_id = 2; // the run Semper shows working; empty when it shows none
+  string doing = 3; // what it is doing now, as the app shows it; empty when unknown
+  // Semper sends one Stop to the provider. False: why_not says so and open_url is the
+  // provider's own place to stop it, when it has one.
+  bool can_stop = 4;
+  string why_not = 5; // "Semper cannot stop it. Open Grok Bot."
+  string open_url = 6;
+  repeated StopRoutine routines = 7; // its routines Semper can pause now, each listed
+  string name = 8; // the agent's name, for a client with no snapshot (semper stop --all)
+  string app_name = 9; // the provider's own app: "Grok Bot"
+}
+
+message StopRoutine {
+  string routine_id = 1;
+  string name = 2;
+  string schedule = 3; // in words, as the agent's Details show it; empty when unknown
+}
+
+message PreviewStopAllResponse {
+  repeated StopTarget targets = 1; // the agents working now, needs-you first, then newest
+  google.protobuf.Timestamp at = 2; // when the list was made
+}
+
+// One agent to stop, as the review listed it.
+message StopAgent {
+  string bot_key = 1;
+  string run_id = 2; // the run the review showed working, or empty
+  repeated string pause_routine_ids = 3; // routines to pause, each one the review listed
+}
+
+message StopAgentsRequest {
+  repeated StopAgent agents = 1; // 1 to 100, each once, each one Semper can stop
+  // The same id twice returns the first result. Each Stop and each pause gets its own id
+  // made from this one.
+  string client_request_id = 2;
+  Client client = 3;
+}
+
+message StopResult {
+  string bot_key = 1;
+  ActionStatus stop = 2; // the Stop on its way: its state arrives on action.* events
+  repeated ActionStatus pauses = 3; // one per routine paused
+}
+
+message StopAgentsResponse {
+  repeated StopResult results = 1; // in the order asked
+}
+
+// ---------- Answer a run's asks at once (DECISIONS 206) ----------
+
+// One ask as the person saw it.
+message AskShown {
+  string interrupt_id = 1;
+  string entry_hash = 2; // required: the version shown
+}
+
+message AnswerAsksRequest {
+  repeated AskShown asks = 1; // 2 to 20 open asks of one run, each with APPROVE and DENY
+  AskAction action = 2; // APPROVE (each once) or DENY
+  string client_request_id = 3; // the same id twice returns the first result
+  Client client = 4;
+}
+
+message AnswerAsksResponse {
+  repeated AnswerAskResponse answers = 1; // in the order asked
+}
+
+// ---------- Standing rules (DECISIONS 205) ----------
+
+message ListRulesRequest {}
+
+enum RulePolicy {
+  RULE_POLICY_UNSPECIFIED = 0;
+  RULE_POLICY_ASK = 1; // asks you every time
+  RULE_POLICY_ALLOW = 2; // runs without asking
+  RULE_POLICY_PLATFORM_DECIDES = 3; // the platform decides: runs, asks or blocks
+  RULE_POLICY_OFF = 4; // the tool is off
+}
+
+// One standing rule the platform keeps, in its own terms.
+message Rule {
+  string what = 1; // "bash", "Every built-in tool", "github's tools"
+  RulePolicy policy = 2;
+  string words = 3; // the policy in words: "Asks you every time"
+  bool by_default = 4; // the platform's default, not set on this agent
+}
+
+message AgentRules {
+  string bot_key = 1;
+  string name = 2;
+  repeated Rule rules = 3;
+}
+
+// One platform's rules, or where they live when Semper cannot read them.
+message PlatformRules {
+  string platform = 1; // "claude", "hermes", "grokbot", "duet", "dots", "muse", "rakazo"
+  string name = 2; // "Claude Managed Agents"
+  bool connected = 3; // Semper reads this platform now
+  // One plain line: what Semper reads, or where the rules live and that Semper cannot
+  // read them there.
+  string line = 4;
+  string open_url = 5; // where the person sees or changes them
+  string open_label = 6; // "Open Grok Bot's approvals page"
+  repeated AgentRules agents = 7; // per agent, where Semper reads them
+}
+
+message ListRulesResponse {
+  repeated PlatformRules platforms = 1; // in Connections' order, then the platforms Semper only names
+}
+
+// ---------- Approval history (DECISIONS 207) ----------
+
+enum HistoryKind {
+  HISTORY_KIND_UNSPECIFIED = 0;
+  HISTORY_KIND_ANSWER = 1; // an answer to an ask
+  HISTORY_KIND_DISMISS = 2; // dismissed in Semper, or a missed deadline marked as done
+  HISTORY_KIND_SNOOZE = 3; // Not now
+  HISTORY_KIND_STOP = 4;
+  HISTORY_KIND_SEND = 5;
+  HISTORY_KIND_ROUTINE = 6; // Run now, Pause or Resume
+}
+
+message HistoryEntry {
+  int64 seq = 1; // the input's place in the log
+  google.protobuf.Timestamp at = 2;
+  HistoryKind kind = 3;
+  string bot_key = 4;
+  string agent_name = 5; // as Semper names it now; empty when it is gone
+  string what = 6; // what the person did, in words: "Approved once", "Denied", "Sent"
+  // What was shown when it happened: the ask's question, the message, the routine's name.
+  string shown = 7;
+  Client client = 8; // where it came from
+  string run_id = 9; // its place in the thread, when known
+  string entry_id = 10;
+  string interrupt_id = 11;
+  ActionState state = 12; // how it went at the provider; unset for what stays in Semper
+  string note = 13; // what the provider said, or why it did not go
+  // One of several done together: a Stop all, or "Approve these 3".
+  string together_id = 14;
+}
+
+message ListHistoryRequest {
+  string query = 1; // words to find in what was shown and done; case is ignored
+  string bot_key = 2; // one agent; empty for all
+  repeated HistoryKind kinds = 3; // empty for every kind
+  int64 before_seq = 4; // the next page: entries before this one; 0 for the newest
+  int32 limit = 5; // 1 to 200; 0 means 50
+}
+
+message ListHistoryResponse {
+  repeated HistoryEntry entries = 1; // newest first
+  int64 next_before_seq = 2; // 0 when there is nothing older
+}
+
+// ---------- Devices (DECISIONS 222 to 227) ----------
+
+message GetServerInfoRequest {}
+
+message GetServerInfoResponse {
+  string version = 1; // Semper's version, "dev" for a development build
+  int32 api_level = 2; // when a phone's level differs: "Update Semper on your computer" or "Update this app"
+  string daemon_id = 3; // the SHA-256 of the device door's public key, base64url; empty before the first pairing
+  string name = 4; // this computer's name, as a phone shows it
+  bool device_door = 5; // the device door is on
+  // Lab mode's words (DECISIONS 235): a scratch Semper the local lab runs against stand-ins.
+  // Empty for every other Semper. The app shows a mark while it is set.
+  string lab = 6;
+}
+
+// A paired phone or computer.
+message Device {
+  string id = 1; // id("dev", the hash of its TLS key)
+  string name = 2; // what it calls itself, such as "iPhone"
+  string platform = 3; // ios, android, macos, windows or linux
+  bool can_approve = 4; // it has an approval key: it can answer asks
+  google.protobuf.Timestamp paired_at = 5;
+  google.protobuf.Timestamp revoked_at = 6; // unset while paired
+  google.protobuf.Timestamp last_seen_at = 7; // its last call on the device door; unset when never
+  string last_route = 8; // home_network or tailnet
+  bool connected = 9; // it has a connection open now
+  // Where its approval key lives, as the device said when it paired (DECISIONS 271):
+  // secure_enclave, strongbox, tee (the processor's secure area, with no StrongBox chip) or
+  // software (no secure hardware, such as the Android emulator). Empty: unknown, because it
+  // paired before Semper recorded this or did not say; never a guess. Empty when it cannot approve.
+  string key_store = 10;
+}
+
+enum PairingState {
+  PAIRING_STATE_UNSPECIFIED = 0;
+  PAIRING_STATE_WAITING = 1; // the QR code is up; nobody claimed it
+  PAIRING_STATE_CLAIMED = 2; // a device claimed it: check the code, then Pair or Cancel
+  PAIRING_STATE_PAIRED = 3;
+  PAIRING_STATE_CANCELLED = 4;
+  PAIRING_STATE_EXPIRED = 5;
+}
+
+message StartPairingRequest {}
+
+message StartPairingResponse {
+  string offer_id = 1;
+  // semper://pair?v=1&d=<daemon id>&o=<offer id>&s=<offer secret>&a=<addresses>&n=<name>. Shown as
+  // the QR code; the link itself does nothing until the device pairs.
+  string link = 2;
+  google.protobuf.Timestamp expires_at = 3;
+  // The QR code of the link: qr_size modules a side, row by row, one bit each, the first module
+  // in the high bit. The page draws it; the terminal draws the same code.
+  int32 qr_size = 4;
+  bytes qr_modules = 5;
+  // Where the device will look for this Semper: host:port on the home network and the tailnet.
+  repeated string addresses = 6;
+  // When the device door had no address to listen on, one sentence on what to do. Empty otherwise.
+  string problem = 7;
+}
+
+message WatchPairingRequest {
+  string offer_id = 1;
+}
+
+message WatchPairingResponse {
+  PairingState state = 1;
+  // CLAIMED: what the device says it is, and the check code both screens show.
+  string device_name = 2;
+  string platform = 3;
+  string check_code = 4; // 6 digits
+  bool can_approve = 5;
+  Device device = 6; // PAIRED
+  bool heartbeat = 7; // sent every 15 s while nothing changes
+  string key_store = 8; // CLAIMED: where its approval key lives, as Device.key_store
+}
+
+message ConfirmPairingRequest {
+  string offer_id = 1;
+  string check_code = 2; // the code the person compared; it must be the claim's
+}
+
+message ConfirmPairingResponse {
+  Device device = 1;
+}
+
+message CancelPairingRequest {
+  string offer_id = 1;
+}
+
+message CancelPairingResponse {}
+
+message ListDevicesRequest {}
+
+message ListDevicesResponse {
+  repeated Device devices = 1; // paired first, newest first; then revoked
+  string this_device_id = 2; // on the device door: the device asking
+}
+
+message RevokeDeviceRequest {
+  string device_id = 1;
+}
+
+message RevokeDeviceResponse {
+  Device device = 1;
+}
+
+// A device's signature on an answer (DECISIONS 223): ECDSA P-256 with SHA-256, ASN.1 DER, by
+// the approval key the device gave at pairing, over the canonical bytes of the answer
+// (internal/devices.AnswerBytes, web/src/lib/device.ts answerBytes): this Semper's id, the
+// device, the ask, the version shown, the action, its values and words, the request id and when
+// it was signed. Under 2 minutes old, and each request id once.
+message DeviceSignature {
+  string device_id = 1;
+  int64 signed_at_ms = 2;
+  bytes signature = 3;
+}
+
+message ClaimRequest {
+  string offer_id = 1;
+  // HMAC-SHA256 with the offer's secret over "semper-pair-v1", this TLS connection's exporter
+  // value (label "EXPORTER-semper-pair-v1", 32 bytes), this Semper's key hash and the device's.
+  bytes proof = 2;
+  string name = 3; // 1 to 60 characters
+  string platform = 4; // ios, android, macos, windows or linux
+  // The device's approval public key, P-256, PKIX DER. Empty: it pairs, but cannot answer asks.
+  bytes approval_key = 5;
+  // Where the approval key lives (DECISIONS 271): secure_enclave (iOS or macOS), strongbox or tee
+  // (Android), or software (any). Empty when the device does not say, or has no approval key.
+  string key_store = 6;
+}
+
+message ClaimResponse {
+  string name = 1; // this computer's name
+}
+
+message AwaitConfirmRequest {
+  string offer_id = 1;
+}
+
+message AwaitConfirmResponse {
+  PairingState state = 1; // PAIRED, CANCELLED or EXPIRED; unset on a heartbeat
+  string device_id = 2; // PAIRED
+  string name = 3; // PAIRED: this computer's name
+  // PAIRED, once: the key that seals this device's push details (DECISIONS 226).
+  // The device keeps it in its keychain; Semper derives it again and never stores it.
+  bytes notify_key = 4;
+  repeated string addresses = 5; // PAIRED: where to find this Semper
+  bool heartbeat = 6;
+}
+
+// ---------- Hooks (DECISIONS 218) ----------
+
+enum HookKind {
+  HOOK_KIND_UNSPECIFIED = 0;
+  HOOK_KIND_EMAIL = 1;
+  HOOK_KIND_WEBHOOK = 2;
+}
+
+enum HookState {
+  HOOK_STATE_UNSPECIFIED = 0;
+  HOOK_STATE_OFF = 1;
+  HOOK_STATE_ON = 2;
+  HOOK_STATE_PAUSED = 3;
+}
+
+// What a hook sends of an event.
+enum HookInclude {
+  HOOK_INCLUDE_UNSPECIFIED = 0;
+  HOOK_INCLUDE_FIRST_LINES = 1; // the default
+  HOOK_INCLUDE_WHOLE = 2;
+  HOOK_INCLUDE_WHO_AND_WHAT = 3;
+}
+
+// A rule: who it is from, and words in the subject or body.
+message HookRule {
+  repeated string from = 1; // addresses or domains; email only
+  repeated string words = 2; // any of them, as whole words
+  repeated string except = 3; // senders never matched; email only
+  string folder = 4; // a folder or Gmail label; empty: the inbox
+  bool any_thread = 5; // replies too
+}
+
+message HookLimits {
+  int32 per_hour = 1; // default 10
+  int32 per_day = 2; // default 50: the daily cap
+  int32 per_sender_hour = 3; // default 3
+}
+
+message Hook {
+  string id = 1;
+  string name = 2;
+  HookKind kind = 3;
+  string source_id = 4; // email: the mailbox's id
+  HookRule rule = 5;
+  string bot_key = 6; // the one agent it sends to
+  string note = 7; // what the agent should do
+  HookInclude include = 8;
+  HookLimits limits = 9;
+  int32 position = 10; // the first matching hook wins
+  HookState state = 11;
+  string paused_reason = 12; // person, all, burst, failures
+  int32 confirmations_left = 13; // matches that still wait for a click
+  string version = 14; // for SaveHookRequest.base_version
+  google.protobuf.Timestamp created_at = 15;
+  google.protobuf.Timestamp last_fired_at = 16;
+  string url = 17; // webhook: where the service posts, on the hooks door (output only)
+  int32 fired_today = 18; // output only
+  int32 waiting = 19; // events held or waiting a click (output only)
+  string mailbox_address = 20; // email: the mailbox's address (output only)
+}
+
+message HookEvent {
+  string id = 1;
+  string hook_id = 2;
+  HookKind kind = 3;
+  string from = 4;
+  string subject = 5;
+  google.protobuf.Timestamp received_at = 6;
+  google.protobuf.Timestamp seen_at = 7;
+  string decision = 8; // fire, confirm, held, skipped
+  string reason = 9; // why held or skipped, in words
+  repeated string also_matched = 10; // other hooks' names
+  string fired_by = 11; // hook, person
+  google.protobuf.Timestamp fired_at = 12;
+  string failed = 13; // why it could not be sent
+  bool dropped = 14;
+  bool verified = 15; // the sender was checked
+  string text = 16; // the exact text the agent gets, or got
+  string run_id = 17; // the run the send started, once sent
+}
+
+message ListHooksRequest {
+  string bot_key = 1; // empty: every hook
+}
+
+message ListHooksResponse {
+  repeated Hook hooks = 1;
+  string door_url = 2; // where the hooks door listens; empty when it is not running
+}
+
+message SaveHookRequest {
+  Hook hook = 1; // id empty: a new hook, off. Output-only fields are ignored.
+  string base_version = 2; // an edit: the version it started from
+  bool new_secret = 3; // webhook: a new secret; the old one stops working
+}
+
+message SaveHookResponse {
+  Hook hook = 1;
+  string secret = 2; // webhook: on create or new_secret only, shown once
+}
+
+message SetHookStateRequest {
+  string hook_id = 1;
+  HookState state = 2;
+  bool all = 3; // pause every hook that is on
+}
+
+message SetHookStateResponse {
+  Hook hook = 1;
+}
+
+message RemoveHookRequest {
+  string hook_id = 1;
+}
+
+message RemoveHookResponse {}
+
+enum HookDecision {
+  HOOK_DECISION_UNSPECIFIED = 0;
+  HOOK_DECISION_SEND = 1;
+  HOOK_DECISION_DROP = 2;
+}
+
+message DecideHookEventsRequest {
+  string hook_id = 1;
+  repeated string event_ids = 2;
+  HookDecision decision = 3;
+}
+
+message DecideHookEventsResponse {
+  int32 sent = 1;
+  int32 dropped = 2;
+}
+
+message ListHookEventsRequest {
+  string hook_id = 1;
+  int32 limit = 2; // default 50
+}
+
+message ListHookEventsResponse {
+  repeated HookEvent events = 1;
+}
+
+message Mailbox {
+  string id = 1;
+  string preset = 2; // gmail, icloud, fastmail, yahoo, other
+  string address = 3;
+  string host = 4;
+  int32 port = 5;
+  bool verifies_senders = 6; // Semper trusts this mail server's sender check
+  string state = 7; // connecting, watching, offline, signed_out, no_hooks
+  string mode = 8; // idle or poll, while watching
+  string note = 9; // "Caught up 4 emails from while your Mac slept."
+  repeated string aliases = 10;
+  int32 hooks = 11; // hooks on it
+}
+
+message MailboxPreset {
+  string id = 1;
+  string name = 2;
+  string host = 3; // empty: the person types it
+  int32 port = 4;
+  string help_url = 5; // where to make an app password
+  bool verifies_senders = 6;
+}
+
+message ListMailboxesRequest {}
+
+message ListMailboxesResponse {
+  repeated Mailbox mailboxes = 1;
+  repeated MailboxPreset presets = 2;
+}
+
+message ConnectMailboxRequest {
+  string preset = 1;
+  string address = 2;
+  string host = 3; // other only
+  int32 port = 4; // other only; default 993
+  string app_password = 5; // write only: to the keychain, never stored or shown
+  repeated string aliases = 6;
+}
+
+message ConnectMailboxResponse {
+  Mailbox mailbox = 1;
+}
+
+message DisconnectMailboxRequest {
+  string mailbox_id = 1;
+}
+
+message DisconnectMailboxResponse {}
+
+// One line of a platform's connection log (DECISIONS 299). Operational state, kept across
+// restarts, never an input.
+message ConnectorLogEntry {
+  int64 id = 1;
+  // "request", "connected", "revoked", "address", "refused" or "unused".
+  string kind = 2;
+  // A request's outcome ("waiting", "allowed", "denied", "expired", "replaced", "ended"), or
+  // why a call was refused ("no_token", "unknown_token", "expired_token", "revoked",
+  // "other_platform", "platform_off", "unknown_path", "arguments", "agent", "not_saved").
+  string outcome = 3;
+  // What happened, in Semper's words. Never a token, a code, a match word or an agent's text.
+  string words = 4;
+  string client_name = 5; // as the client registered: untrusted text
+  string host = 6; // where a connection sends the person back; an address change: the new one
+  string from_host = 7; // an address change: the old one
+  string agent = 8; // a refused call: the agent's name, when Semper keeps it
+  string tool = 9; // a refused call: the tool, like semper_report
+  google.protobuf.Timestamp at = 10;
+  google.protobuf.Timestamp last_at = 11; // the same refusal seen again: the last time
+  int32 count = 12; // how many times: 1 unless repeated
+  bool door = 13; // the door's own line (a path no platform has), shown with every platform's
+}
+
+// Whether a platform's agents can reach Semper now (DECISIONS 301): one per platform that is
+// on. The app says it in the agent's thread, top bar and Details, with when it last did.
+message ConnectorReach {
+  string provider = 1; // claude-duet, openai-dots, meta-muse, rakazo or mcp-agent
+  string name = 2; // Claude Duet
+  // Why its agents cannot reach Semper now. "address_changed": the address changed and the
+  // platform has not used the new one. "no_connection": it has no live connection.
+  // "door_closed": Semper's own address does not answer now. Empty: nothing Semper knows of
+  // stops them.
+  string blocked = 3;
+  // When any of its connections, revoked ones too, last made a call Semper took. Unset:
+  // never. Past evidence only, never proof that it can reach Semper now: compare it with
+  // address_changed_at, and with blocked.
+  google.protobuf.Timestamp last_reached_at = 4;
+  // A request from the platform to connect waits for the person's Allow.
+  bool asks_to_connect = 5;
+  // When Semper's address last changed, as far as Semper knows (its own tunnel's new
+  // address). Unset: no change Semper knows of. A last_reached_at before it was on the old
+  // address.
+  google.protobuf.Timestamp address_changed_at = 6;
+}
+
+// ---------- Semper bots (DECISIONS 339 to 344) ----------
+
+// A bot Semper runs itself. Its chats, runs and questions are like any agent's, under
+// bot_key; this is what the person set.
+message SemperBot {
+  string id = 1;
+  string bot_key = 2; // "semper:<id>"
+  string name = 3;
+  string job = 4; // what it is for, in the person's words
+  string model = 5; // one of ListSemperBotsResponse.models; empty when that is empty
+  string schedule = 6; // 5-field cron; empty: it runs only when written to
+  string time_zone = 7;
+  bool schedule_paused = 8;
+  bool web = 9; // it may search and read the web, through Anthropic
+  bool sees_bots = 10; // it may read what the other agents did, in Semper
+  repeated string connector_ids = 11;
+  int64 daily_tokens = 12; // it stops for the day past this many
+  bool archived = 13;
+  string version = 14; // for SaveSemperBotRequest.base_version
+  google.protobuf.Timestamp created_at = 15;
+  google.protobuf.Timestamp next_run_at = 16; // output only
+  int64 tokens_today = 17; // output only
+}
+
+// A Claude model a bot can think with.
+message BotModel {
+  string id = 1;
+  string name = 2; // "Claude Opus 5.6"
+  string line = 3; // when to pick it, in one line
+}
+
+enum BotConnectorState {
+  BOT_CONNECTOR_STATE_UNSPECIFIED = 0;
+  BOT_CONNECTOR_STATE_READY = 1;
+  BOT_CONNECTOR_STATE_SIGNED_OUT = 2; // it needs the person to sign in, or a token
+  BOT_CONNECTOR_STATE_FAILED = 3; // it did not answer; why says what happened
+}
+
+// A remote MCP server the person's bots can use.
+message BotConnector {
+  string id = 1;
+  string name = 2;
+  string url = 3;
+  string auth = 4; // none, token, oauth
+  BotConnectorState state = 5;
+  string why = 6; // when not ready: what happened and what to do
+  bool ask_all = 7; // ask before every tool, not only those that change something
+  repeated BotTool tools = 8;
+  google.protobuf.Timestamp checked_at = 9;
+}
+
+message BotTool {
+  string name = 1;
+  string title = 2;
+  string description = 3;
+  bool reads = 4; // the connector says it only reads: it runs without asking, unless ask_all
+}
+
+message ListSemperBotsRequest {}
+
+message ListSemperBotsResponse {
+  repeated SemperBot bots = 1; // archived ones last
+  repeated BotConnector connectors = 2;
+  AskModel model = 3; // where they think: the model set up in Settings
+  repeated BotModel models = 4; // to pick from; empty when all bots think with one model (local, codex)
+  string default_model = 5;
+  int64 default_daily_tokens = 6;
+  bool web_available = 7; // web search runs at Anthropic, so only with a Claude model
+}
+
+// What a bot remembers (DECISIONS 380): a short note it keeps, one thing a line.
+message SemperBotMemory {
+  string text = 1;
+  string version = 2; // for SetSemperBotMemoryRequest.base_version
+  int32 max_chars = 3; // the most it holds
+  repeated SemperBotMemoryChange changes = 4; // the last ones, newest first
+}
+
+message SemperBotMemoryChange {
+  google.protobuf.Timestamp at = 1;
+  bool by_person = 2; // else the bot
+  repeated string added = 3; // lines
+  repeated string removed = 4;
+  string before = 5; // the whole note as it was before this change
+  // What the bot had read in that chat until then, by name ("Tracker", "the web"):
+  // words from there may be in the change.
+  repeated string had_read = 6;
+}
+
+message GetSemperBotMemoryRequest {
+  string bot_id = 1;
+}
+
+message GetSemperBotMemoryResponse {
+  SemperBotMemory memory = 1;
+}
+
+message SetSemperBotMemoryRequest {
+  string bot_id = 1;
+  string text = 2;
+  string base_version = 3;
+  bool clear = 4; // empties it, whatever its version, and forgets how it was before; text is ignored
+}
+
+message SetSemperBotMemoryResponse {
+  SemperBotMemory memory = 1;
+}
+
+message SaveSemperBotRequest {
+  SemperBot bot = 1; // id empty: a new bot. Output-only fields are ignored.
+  string base_version = 2; // a change: the version it started from
+}
+
+message SaveSemperBotResponse {
+  SemperBot bot = 1;
+}
+
+message ArchiveSemperBotRequest {
+  string bot_id = 1;
+  bool archived = 2; // false takes it back
+}
+
+message ArchiveSemperBotResponse {
+  SemperBot bot = 1;
+}
+
+message AddBotConnectorRequest {
+  string name = 1;
+  string url = 2; // https, or this computer
+  string token = 3; // sent as "Authorization: Bearer"; empty: none, or a sign-in if the server asks for one
+}
+
+message AddBotConnectorResponse {
+  BotConnector connector = 1;
+}
+
+message SignInBotConnectorRequest {
+  string connector_id = 1;
+}
+
+message SignInBotConnectorResponse {
+  string url = 1; // the page to open in the browser
+}
+
+message SetBotConnectorRequest {
+  string connector_id = 1;
+  optional string name = 2;
+  optional bool ask_all = 3;
+  bool check = 4; // list its tools again
+  string token = 5; // a new token, in place of the old one
+}
+
+message SetBotConnectorResponse {
+  BotConnector connector = 1;
+}
+
+message RemoveBotConnectorRequest {
+  string connector_id = 1;
+}
+
+message RemoveBotConnectorResponse {}
+
+message GetOwnBotSetupRequest {}
+
+message GetOwnBotSetupResponse {
+  string command = 1; // the full path of the semper command; the same after an update
+  string home = 2; // what SEMPER_HOME has to be for it; empty for the usual home
+  bool windows = 3; // a Windows shell quotes a line its own way
+  string user_home = 4; // the person's home folder, to write the path the short way: ~/...
+  // What the person gives a coding agent in a bot's project, so that it connects the bot
+  // (DECISIONS 387). The same words as semper connect --prompt.
+  string prompt = 5;
+}

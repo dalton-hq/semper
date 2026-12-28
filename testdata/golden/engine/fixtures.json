@@ -1,0 +1,2312 @@
+{
+  "bots": [
+    {
+      "provider": "claude",
+      "bot_id": "agent_1",
+      "name": "agent_1",
+      "title": "",
+      "description": "",
+      "avatar_shape": "",
+      "avatar_color": "",
+      "is_group": false,
+      "member_ids": [],
+      "hidden": false,
+      "gone": false,
+      "running": false,
+      "health": "needs_you",
+      "last_activity_at": "2026-11-16T09:00:05Z",
+      "open_run_id": "run_owvwf3ia2ueyj7i67rh3",
+      "raw": {}
+    },
+    {
+      "provider": "claude-routines",
+      "bot_id": "trig_01nightly",
+      "name": "trig_01nightly",
+      "title": "",
+      "description": "",
+      "avatar_shape": "",
+      "avatar_color": "",
+      "is_group": false,
+      "member_ids": [],
+      "hidden": false,
+      "gone": false,
+      "running": false,
+      "health": "working",
+      "last_activity_at": "2026-11-16T09:00:05Z",
+      "open_run_id": "run_kqqz3ns6kwqlel6vxbz4",
+      "raw": {}
+    },
+    {
+      "provider": "grokbot-official",
+      "bot_id": "blog",
+      "name": "blog",
+      "title": "",
+      "description": "",
+      "avatar_shape": "",
+      "avatar_color": "",
+      "is_group": false,
+      "member_ids": [],
+      "hidden": false,
+      "gone": false,
+      "running": false,
+      "health": "needs_you",
+      "last_activity_at": "2026-11-16T09:00:05Z",
+      "raw": {}
+    },
+    {
+      "provider": "hermes",
+      "bot_id": "hermes-agent",
+      "name": "hermes-agent",
+      "title": "",
+      "description": "",
+      "avatar_shape": "",
+      "avatar_color": "",
+      "is_group": false,
+      "member_ids": [],
+      "hidden": false,
+      "gone": false,
+      "running": false,
+      "health": "needs_you",
+      "last_activity_at": "2026-11-16T09:00:05Z",
+      "open_run_id": "run_7zmtmjxplh5skgzustlk",
+      "raw": {}
+    }
+  ],
+  "messages": [
+    {
+      "provider": "claude",
+      "bot_id": "agent_1",
+      "entry_id": "broken",
+      "run_id": "run_owvwf3ia2ueyj7i67rh3",
+      "role": "approval",
+      "text": "Run: ls",
+      "at": "2026-11-15T09:13:48Z",
+      "at_source": "entry",
+      "approval": {
+        "kind": "permission",
+        "open": true,
+        "resolvable": false,
+        "title": "Run: ls",
+        "details": [
+          {
+            "key": "tool",
+            "value": "bash"
+          },
+          {
+            "key": "command",
+            "value": "ls"
+          }
+        ]
+      },
+      "input_seq": 96
+    },
+    {
+      "provider": "claude",
+      "bot_id": "agent_1",
+      "entry_id": "sesn_01chat:sevt_101",
+      "run_id": "run_kr7y7d66de2xt7y4ms2n",
+      "role": "user",
+      "text": "Where is my order #1234?",
+      "at": "2026-11-15T08:15:00.25Z",
+      "at_source": "entry",
+      "input_seq": 12
+    },
+    {
+      "provider": "claude",
+      "bot_id": "agent_1",
+      "entry_id": "sesn_01chat:sevt_102",
+      "run_id": "run_kr7y7d66de2xt7y4ms2n",
+      "role": "system",
+      "text": "Used web_fetch. Allowed by this agent's rule in Claude.",
+      "at": "2026-11-15T08:15:01.25Z",
+      "at_source": "entry",
+      "input_seq": 15,
+      "steps": [
+        {
+          "tool": "web_fetch",
+          "target": "https://shop.example.com/orders/1234",
+          "call_id": "sevt_102"
+        }
+      ]
+    },
+    {
+      "provider": "claude",
+      "bot_id": "agent_1",
+      "entry_id": "sesn_01chat:sevt_103",
+      "run_id": "run_kr7y7d66de2xt7y4ms2n",
+      "role": "system",
+      "text": "web_fetch finished",
+      "at": "2026-11-15T08:15:02.25Z",
+      "at_source": "entry",
+      "input_seq": 18,
+      "steps": [
+        {
+          "tool": "web_fetch",
+          "call_id": "sevt_102",
+          "result": true
+        }
+      ]
+    },
+    {
+      "provider": "claude",
+      "bot_id": "agent_1",
+      "entry_id": "sesn_01chat:sevt_104",
+      "run_id": "run_kr7y7d66de2xt7y4ms2n",
+      "role": "bot",
+      "text": "It shipped yesterday. Tracking: https://track.example.com/1234.",
+      "at": "2026-11-15T08:15:03.25Z",
+      "at_source": "entry",
+      "input_seq": 20
+    },
+    {
+      "provider": "claude",
+      "bot_id": "agent_1",
+      "entry_id": "sesn_01cron:sevt_110",
+      "run_id": "run_hmspirwijpv4lv74ugmh",
+      "role": "user",
+      "text": "Compile yesterday's orders into report.md.",
+      "at": "2026-11-15T09:00:00Z",
+      "at_source": "entry",
+      "input_seq": 70
+    },
+    {
+      "provider": "claude",
+      "bot_id": "agent_1",
+      "entry_id": "sesn_01cron:sevt_111",
+      "run_id": "run_hmspirwijpv4lv74ugmh",
+      "role": "bot",
+      "text": "Wrote report.md.",
+      "at": "2026-11-15T09:01:00Z",
+      "at_source": "entry",
+      "input_seq": 71
+    },
+    {
+      "provider": "claude",
+      "bot_id": "agent_1",
+      "entry_id": "sesn_01semper:sevt_120",
+      "run_id": "run_owvwf3ia2ueyj7i67rh3",
+      "role": "user",
+      "text": "Clean the build folder and rebuild.",
+      "at": "2026-11-15T09:13:20Z",
+      "at_source": "entry",
+      "input_seq": 72
+    },
+    {
+      "provider": "claude",
+      "bot_id": "agent_1",
+      "entry_id": "sesn_01semper:sevt_121",
+      "run_id": "run_owvwf3ia2ueyj7i67rh3",
+      "role": "approval",
+      "text": "Run: rm -rf ./build \u0026\u0026 npm run build",
+      "at": "2026-11-15T09:13:21Z",
+      "at_source": "entry",
+      "approval": {
+        "kind": "permission",
+        "open": false,
+        "resolvable": false,
+        "title": "Run: rm -rf ./build \u0026\u0026 npm run build",
+        "status": "ended",
+        "request_id": "sevt_121",
+        "details": [
+          {
+            "key": "tool",
+            "value": "bash"
+          },
+          {
+            "key": "command",
+            "value": "rm -rf ./build \u0026\u0026 npm run build"
+          }
+        ],
+        "run_id": "sesn_01semper"
+      },
+      "input_seq": 76
+    },
+    {
+      "provider": "claude",
+      "bot_id": "agent_1",
+      "entry_id": "sesn_01semper:sevt_122",
+      "run_id": "run_owvwf3ia2ueyj7i67rh3",
+      "role": "system",
+      "text": "Allowed bash once",
+      "at": "2026-11-15T09:13:25Z",
+      "at_source": "entry",
+      "input_seq": 77
+    },
+    {
+      "provider": "claude",
+      "bot_id": "agent_1",
+      "entry_id": "sesn_01semper:sevt_123",
+      "run_id": "run_owvwf3ia2ueyj7i67rh3",
+      "role": "system",
+      "text": "bash failed",
+      "at": "2026-11-15T09:13:30Z",
+      "at_source": "entry",
+      "input_seq": 78,
+      "steps": [
+        {
+          "tool": "bash",
+          "call_id": "sevt_121",
+          "result": true,
+          "failed": true
+        }
+      ]
+    },
+    {
+      "provider": "claude",
+      "bot_id": "agent_1",
+      "entry_id": "sesn_01semper:sevt_124",
+      "run_id": "run_owvwf3ia2ueyj7i67rh3",
+      "role": "system",
+      "text": "Denied bash: Not on main",
+      "at": "2026-11-15T09:13:31Z",
+      "at_source": "entry",
+      "input_seq": 79
+    },
+    {
+      "provider": "claude",
+      "bot_id": "agent_1",
+      "entry_id": "sesn_01semper:sevt_125",
+      "run_id": "run_owvwf3ia2ueyj7i67rh3",
+      "role": "approval",
+      "text": "Use linear: create_issue",
+      "at": "2026-11-15T09:13:32Z",
+      "at_source": "entry",
+      "approval": {
+        "kind": "permission",
+        "open": true,
+        "resolvable": true,
+        "title": "Use linear: create_issue",
+        "request_id": "sevt_125",
+        "details": [
+          {
+            "key": "tool",
+            "value": "linear: create_issue"
+          },
+          {
+            "key": "input",
+            "value": "{\"title\":\"Build is red\"}"
+          },
+          {
+            "key": "why",
+            "value": "Claude's auto mode could not decide, so it asks you."
+          }
+        ],
+        "run_id": "sesn_01semper"
+      },
+      "input_seq": 80
+    },
+    {
+      "provider": "claude",
+      "bot_id": "agent_1",
+      "entry_id": "sesn_01semper:sevt_126",
+      "run_id": "run_owvwf3ia2ueyj7i67rh3",
+      "role": "system",
+      "text": "Claude's auto mode blocked bash as high risk. It did not run.",
+      "at": "2026-11-15T09:13:33Z",
+      "at_source": "entry",
+      "input_seq": 81
+    },
+    {
+      "provider": "claude",
+      "bot_id": "agent_1",
+      "entry_id": "sesn_01semper:sevt_127",
+      "run_id": "run_owvwf3ia2ueyj7i67rh3",
+      "role": "system",
+      "text": "Used read. Approved by Claude's auto mode.",
+      "at": "2026-11-15T09:13:34Z",
+      "at_source": "entry",
+      "input_seq": 82,
+      "steps": [
+        {
+          "tool": "read",
+          "target": "/workspace/README.md",
+          "call_id": "sevt_127"
+        }
+      ]
+    },
+    {
+      "provider": "claude",
+      "bot_id": "agent_1",
+      "entry_id": "sesn_01semper:sevt_128",
+      "run_id": "run_owvwf3ia2ueyj7i67rh3",
+      "role": "system",
+      "text": "Claude did not run write: the tool is not turned on for this agent.",
+      "at": "2026-11-15T09:13:35Z",
+      "at_source": "entry",
+      "input_seq": 83
+    },
+    {
+      "provider": "claude",
+      "bot_id": "agent_1",
+      "entry_id": "sesn_01semper:sevt_129",
+      "run_id": "run_owvwf3ia2ueyj7i67rh3",
+      "role": "system",
+      "text": "Waits for the app that runs the custom tool lookup_customer.",
+      "at": "2026-11-15T09:13:36Z",
+      "at_source": "entry",
+      "input_seq": 84,
+      "steps": [
+        {
+          "tool": "lookup_customer",
+          "call_id": "sevt_129"
+        }
+      ]
+    },
+    {
+      "provider": "claude",
+      "bot_id": "agent_1",
+      "entry_id": "sesn_01semper:sevt_130",
+      "run_id": "run_owvwf3ia2ueyj7i67rh3",
+      "role": "system",
+      "text": "The app answered lookup_customer.",
+      "at": "2026-11-15T09:13:37Z",
+      "at_source": "entry",
+      "input_seq": 85,
+      "steps": [
+        {
+          "tool": "lookup_customer",
+          "call_id": "sevt_129",
+          "result": true
+        }
+      ]
+    },
+    {
+      "provider": "claude",
+      "bot_id": "agent_1",
+      "entry_id": "sesn_01semper:sevt_131",
+      "run_id": "run_owvwf3ia2ueyj7i67rh3",
+      "role": "system",
+      "text": "Stopped.",
+      "at": "2026-11-15T09:13:38Z",
+      "at_source": "entry",
+      "input_seq": 86
+    },
+    {
+      "provider": "claude",
+      "bot_id": "agent_1",
+      "entry_id": "sesn_01semper:sevt_132",
+      "run_id": "run_owvwf3ia2ueyj7i67rh3",
+      "role": "system",
+      "text": "Stopped after its retries ran out.",
+      "at": "2026-11-15T09:13:39Z",
+      "at_source": "entry",
+      "input_seq": 87
+    },
+    {
+      "provider": "claude",
+      "bot_id": "agent_1",
+      "entry_id": "sesn_01semper:sevt_133",
+      "run_id": "run_owvwf3ia2ueyj7i67rh3",
+      "role": "system",
+      "text": "Stopped: this session reached its budget. Raise it in Claude to go on.",
+      "at": "2026-11-15T09:13:40Z",
+      "at_source": "entry",
+      "input_seq": 88
+    },
+    {
+      "provider": "claude",
+      "bot_id": "agent_1",
+      "entry_id": "sesn_01semper:sevt_134",
+      "run_id": "run_owvwf3ia2ueyj7i67rh3",
+      "role": "system",
+      "text": "Error: The model is overloaded. Retrying.",
+      "at": "2026-11-15T09:13:41Z",
+      "at_source": "entry",
+      "input_seq": 89
+    },
+    {
+      "provider": "claude",
+      "bot_id": "agent_1",
+      "entry_id": "sesn_01semper:sevt_135",
+      "run_id": "run_owvwf3ia2ueyj7i67rh3",
+      "role": "system",
+      "text": "The session ended.",
+      "at": "2026-11-15T09:13:42Z",
+      "at_source": "entry",
+      "input_seq": 90
+    },
+    {
+      "provider": "claude",
+      "bot_id": "agent_1",
+      "entry_id": "sesn_01semper:sevt_136",
+      "run_id": "run_owvwf3ia2ueyj7i67rh3",
+      "role": "user",
+      "text": "What is in this?\n[redacted]",
+      "at": "2026-11-15T09:13:43Z",
+      "at_source": "entry",
+      "input_seq": 91,
+      "attachments": [
+        {
+          "mime": "image"
+        },
+        {
+          "id": "2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881",
+          "name": "notes.txt",
+          "mime": "text/plain",
+          "size": 1
+        }
+      ]
+    },
+    {
+      "provider": "claude",
+      "bot_id": "agent_1",
+      "entry_id": "sesn_01semper:sevt_137",
+      "run_id": "run_owvwf3ia2ueyj7i67rh3",
+      "role": "system",
+      "text": "System message: The user's timezone is Asia/Jerusalem.",
+      "at": "2026-11-15T09:13:44Z",
+      "at_source": "entry",
+      "input_seq": 92
+    },
+    {
+      "provider": "claude",
+      "bot_id": "agent_1",
+      "entry_id": "sesn_01semper:sevt_138",
+      "run_id": "run_owvwf3ia2ueyj7i67rh3",
+      "role": "user",
+      "text": "Outcome: Build a DCF model in model.xlsx",
+      "at": "2026-11-15T09:13:45Z",
+      "at_source": "entry",
+      "input_seq": 93
+    },
+    {
+      "provider": "claude",
+      "bot_id": "agent_1",
+      "entry_id": "sesn_01semper:sevt_139",
+      "run_id": "run_owvwf3ia2ueyj7i67rh3",
+      "role": "bot",
+      "text": "Colors: red and \n[redacted]",
+      "at": "2026-11-15T09:13:46Z",
+      "at_source": "entry",
+      "input_seq": 94
+    },
+    {
+      "provider": "claude",
+      "bot_id": "agent_1",
+      "entry_id": "sesn_01semper:sevt_140",
+      "run_id": "run_owvwf3ia2ueyj7i67rh3",
+      "role": "other",
+      "text": "",
+      "at": "2026-11-15T09:13:47Z",
+      "at_source": "entry",
+      "input_seq": 95
+    },
+    {
+      "provider": "claude",
+      "bot_id": "agent_1",
+      "entry_id": "sesn_01semper:sevt_141",
+      "run_id": "run_owvwf3ia2ueyj7i67rh3",
+      "role": "user",
+      "text": "old clock",
+      "at": "2026-11-16T09:00:05Z",
+      "at_source": "seen",
+      "input_seq": 105
+    },
+    {
+      "provider": "claude",
+      "bot_id": "agent_1",
+      "entry_id": "sesn_01semper:sevt_142",
+      "run_id": "run_owvwf3ia2ueyj7i67rh3",
+      "role": "system",
+      "text": "Claude wrote an empty reply.",
+      "at": "2026-11-16T09:00:05Z",
+      "at_source": "seen",
+      "input_seq": 106
+    },
+    {
+      "provider": "claude",
+      "bot_id": "agent_1",
+      "entry_id": "sesn_01semper:sevt_143",
+      "run_id": "run_owvwf3ia2ueyj7i67rh3",
+      "role": "user",
+      "text": "Why does this fail?",
+      "at": "2026-11-15T09:13:49Z",
+      "at_source": "entry",
+      "input_seq": 97,
+      "attachments": [
+        {
+          "id": "9f2c0a5b7d3e4f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8",
+          "mime": "image/png",
+          "size": 48213
+        },
+        {
+          "name": "Q3 plan.pdf",
+          "mime": "application/pdf"
+        }
+      ]
+    },
+    {
+      "provider": "claude",
+      "bot_id": "agent_1",
+      "entry_id": "sesn_01semper:sevt_144",
+      "run_id": "run_owvwf3ia2ueyj7i67rh3",
+      "role": "system",
+      "text": "Used linear: get_issue",
+      "at": "2026-11-15T09:13:50Z",
+      "at_source": "entry",
+      "input_seq": 98,
+      "steps": [
+        {
+          "tool": "linear: get_issue",
+          "target": "build is red",
+          "call_id": "sevt_144"
+        }
+      ]
+    },
+    {
+      "provider": "claude",
+      "bot_id": "agent_1",
+      "entry_id": "sesn_01semper:sevt_145",
+      "run_id": "run_owvwf3ia2ueyj7i67rh3",
+      "role": "system",
+      "text": "linear: get_issue failed",
+      "at": "2026-11-15T09:13:51Z",
+      "at_source": "entry",
+      "input_seq": 99,
+      "steps": [
+        {
+          "tool": "linear: get_issue",
+          "call_id": "sevt_144",
+          "result": true,
+          "failed": true
+        }
+      ]
+    },
+    {
+      "provider": "claude",
+      "bot_id": "agent_1",
+      "entry_id": "sesn_01semper:sevt_163",
+      "run_id": "run_owvwf3ia2ueyj7i67rh3",
+      "role": "system",
+      "text": "Error: Your credit balance is too low.",
+      "at": "2026-11-15T09:14:00Z",
+      "at_source": "entry",
+      "input_seq": 100
+    },
+    {
+      "provider": "claude",
+      "bot_id": "agent_1",
+      "entry_id": "sesn_01semper:sevt_164",
+      "run_id": "run_owvwf3ia2ueyj7i67rh3",
+      "role": "system",
+      "text": "Error: something went wrong in the session.",
+      "at": "2026-11-15T09:14:01Z",
+      "at_source": "entry",
+      "input_seq": 101
+    },
+    {
+      "provider": "claude",
+      "bot_id": "agent_1",
+      "entry_id": "sesn_01semper:sevt_165",
+      "run_id": "run_owvwf3ia2ueyj7i67rh3",
+      "role": "system",
+      "text": "Claude refused this: This request may help someone attack a system.",
+      "at": "2026-11-15T09:14:02Z",
+      "at_source": "entry",
+      "input_seq": 102
+    },
+    {
+      "provider": "claude",
+      "bot_id": "agent_1",
+      "entry_id": "sesn_01semper:sevt_166",
+      "run_id": "run_owvwf3ia2ueyj7i67rh3",
+      "role": "system",
+      "text": "Claude refused this and did not say why.",
+      "at": "2026-11-15T09:14:03Z",
+      "at_source": "entry",
+      "input_seq": 103
+    },
+    {
+      "provider": "claude",
+      "bot_id": "agent_1",
+      "entry_id": "sesn_01semper:sevt_167",
+      "run_id": "run_owvwf3ia2ueyj7i67rh3",
+      "role": "system",
+      "text": "Stopped: something new.",
+      "at": "2026-11-15T09:14:04Z",
+      "at_source": "entry",
+      "input_seq": 104
+    },
+    {
+      "provider": "claude",
+      "bot_id": "agent_1",
+      "entry_id": "x1",
+      "run_id": "run_owvwf3ia2ueyj7i67rh3",
+      "role": "other",
+      "text": "",
+      "at": "2026-11-16T09:00:05Z",
+      "at_source": "seen",
+      "input_seq": 107
+    },
+    {
+      "provider": "claude-routines",
+      "bot_id": "trig_01nightly",
+      "entry_id": "n1:fired",
+      "run_id": "run_sdfwegfnwgzd52rt3pej",
+      "role": "bot",
+      "text": "Started a Claude Code session. Semper cannot read its output, so follow it in Claude: [Open in Claude](https://claude.ai/code/session_01HJKLMNOPQRSTUVWXYZ)",
+      "at": "2026-11-15T08:15:01.25Z",
+      "at_source": "entry",
+      "input_seq": 16
+    },
+    {
+      "provider": "claude-routines",
+      "bot_id": "trig_01nightly",
+      "entry_id": "n1:prompt",
+      "run_id": "run_sdfwegfnwgzd52rt3pej",
+      "role": "user",
+      "text": "Sentry alert SEN-4521 fired in prod.",
+      "at": "2026-11-15T08:15:00.25Z",
+      "at_source": "entry",
+      "input_seq": 13
+    },
+    {
+      "provider": "claude-routines",
+      "bot_id": "trig_01nightly",
+      "entry_id": "n2:fired",
+      "run_id": "run_sdfwegfnwgzd52rt3pej",
+      "role": "bot",
+      "text": "Started a Claude Code session (session_02). Semper cannot read its output: open it from your routines at claude.ai/code/routines.",
+      "at": "2026-11-15T08:16:41Z",
+      "at_source": "entry",
+      "input_seq": 27
+    },
+    {
+      "provider": "claude-routines",
+      "bot_id": "trig_01nightly",
+      "entry_id": "n2:prompt",
+      "run_id": "run_sdfwegfnwgzd52rt3pej",
+      "role": "user",
+      "text": "Started the routine with no text.",
+      "at": "2026-11-15T08:16:40Z",
+      "at_source": "entry",
+      "input_seq": 24
+    },
+    {
+      "provider": "claude-routines",
+      "bot_id": "trig_01nightly",
+      "entry_id": "n3:fired",
+      "run_id": "run_sdfwegfnwgzd52rt3pej",
+      "role": "bot",
+      "text": "Started the routine, but Claude did not say which session. Semper cannot read its output: look at claude.ai/code/routines.",
+      "at": "2026-11-15T08:16:42Z",
+      "at_source": "entry",
+      "input_seq": 28
+    },
+    {
+      "provider": "claude-routines",
+      "bot_id": "trig_01nightly",
+      "entry_id": "n4:prompt",
+      "run_id": "run_kqqz3ns6kwqlel6vxbz4",
+      "role": "user",
+      "text": "old clock",
+      "at": "2026-11-16T09:00:05Z",
+      "at_source": "seen",
+      "input_seq": 108
+    },
+    {
+      "provider": "grokbot-official",
+      "bot_id": "blog",
+      "entry_id": "a1",
+      "run_id": "run_6wwbj55yi3crydcocpct",
+      "role": "bot",
+      "text": "Publish the weekly changelog post?",
+      "at": "2026-11-15T08:16:40Z",
+      "at_source": "entry",
+      "approval": {
+        "kind": "choice",
+        "open": true,
+        "resolvable": true,
+        "title": "Publish the weekly changelog post?",
+        "request_id": "a1",
+        "details": [
+          {
+            "key": "urgency",
+            "value": "high"
+          }
+        ],
+        "options": [
+          {
+            "label": "Publish",
+            "value": "Publish"
+          },
+          {
+            "label": "Hold until Monday",
+            "value": "Hold until Monday"
+          }
+        ],
+        "allow_custom": true
+      },
+      "input_seq": 25
+    },
+    {
+      "provider": "grokbot-official",
+      "bot_id": "blog",
+      "entry_id": "a2",
+      "run_id": "run_6wwbj55yi3crydcocpct",
+      "role": "bot",
+      "text": "\u003cimg src=x onerror=alert(1)\u003e red what next?",
+      "at": "2026-11-15T08:16:40Z",
+      "at_source": "entry",
+      "approval": {
+        "kind": "choice",
+        "open": true,
+        "resolvable": true,
+        "title": "\u003cimg src=x onerror=alert(1)\u003e red what next?",
+        "request_id": "a2",
+        "allow_custom": true
+      },
+      "input_seq": 26
+    },
+    {
+      "provider": "grokbot-official",
+      "bot_id": "blog",
+      "entry_id": "c1",
+      "run_id": "run_25p2tedkj7otbchchbaq",
+      "role": "bot",
+      "text": "Checked in: Daily post",
+      "at": "2026-11-15T08:00:00Z",
+      "at_source": "entry",
+      "input_seq": 5
+    },
+    {
+      "provider": "grokbot-official",
+      "bot_id": "blog",
+      "entry_id": "c2",
+      "run_id": "run_25p2tedkj7otbchchbaq",
+      "role": "bot",
+      "text": "Checked in.",
+      "at": "2026-11-15T08:00:00Z",
+      "at_source": "entry",
+      "input_seq": 6
+    },
+    {
+      "provider": "grokbot-official",
+      "bot_id": "blog",
+      "entry_id": "p1",
+      "run_id": "run_6wwbj55yi3crydcocpct",
+      "role": "system",
+      "text": "Picked up 2 messages from Semper.",
+      "at": "2026-11-15T08:18:20Z",
+      "at_source": "entry",
+      "input_seq": 29
+    },
+    {
+      "provider": "grokbot-official",
+      "bot_id": "blog",
+      "entry_id": "p2",
+      "run_id": "run_6wwbj55yi3crydcocpct",
+      "role": "system",
+      "text": "Picked up 1 message from Semper.",
+      "at": "2026-11-15T08:18:20Z",
+      "at_source": "entry",
+      "input_seq": 30
+    },
+    {
+      "provider": "grokbot-official",
+      "bot_id": "blog",
+      "entry_id": "r1",
+      "run_id": "run_25p2tedkj7otbchchbaq",
+      "role": "bot",
+      "text": "Drafted a post on OOMKilled triage and opened a PR",
+      "at": "2026-11-15T08:15:00Z",
+      "at_source": "entry",
+      "input_seq": 7
+    },
+    {
+      "provider": "grokbot-official",
+      "bot_id": "blog",
+      "entry_id": "r2",
+      "run_id": "run_nlx2bnypgc6ak4mkz5dh",
+      "role": "bot",
+      "text": "The deploy key was refused",
+      "at": "2026-11-15T08:15:00Z",
+      "at_source": "entry",
+      "input_seq": 8
+    },
+    {
+      "provider": "grokbot-official",
+      "bot_id": "blog",
+      "entry_id": "r3",
+      "run_id": "run_6wwbj55yi3crydcocpct",
+      "role": "bot",
+      "text": "Which repo should the post go to?",
+      "at": "2026-11-15T08:15:00Z",
+      "at_source": "entry",
+      "input_seq": 9
+    },
+    {
+      "provider": "grokbot-official",
+      "bot_id": "blog",
+      "entry_id": "r4",
+      "run_id": "run_6wwbj55yi3crydcocpct",
+      "role": "bot",
+      "text": "Half way: outline done",
+      "at": "2026-11-15T08:15:00Z",
+      "at_source": "entry",
+      "input_seq": 10
+    },
+    {
+      "provider": "grokbot-official",
+      "bot_id": "blog",
+      "entry_id": "r5",
+      "run_id": "run_6wwbj55yi3crydcocpct",
+      "role": "bot",
+      "text": "Odd status",
+      "at": "2026-11-15T08:15:00Z",
+      "at_source": "entry",
+      "input_seq": 11
+    },
+    {
+      "provider": "grokbot-official",
+      "bot_id": "blog",
+      "entry_id": "r6",
+      "run_id": "run_6wwbj55yi3crydcocpct",
+      "role": "bot",
+      "text": "Old clock",
+      "at": "2026-11-16T09:00:05Z",
+      "at_source": "seen",
+      "input_seq": 109
+    },
+    {
+      "provider": "grokbot-official",
+      "bot_id": "blog",
+      "entry_id": "s1",
+      "run_id": "run_6wwbj55yi3crydcocpct",
+      "role": "system",
+      "text": "Suggested 2 tasks.",
+      "at": "2026-11-15T08:20:00Z",
+      "at_source": "entry",
+      "input_seq": 32
+    },
+    {
+      "provider": "grokbot-official",
+      "bot_id": "blog",
+      "entry_id": "s2",
+      "run_id": "run_6wwbj55yi3crydcocpct",
+      "role": "system",
+      "text": "Suggested 5 tasks.",
+      "at": "2026-11-15T08:20:00Z",
+      "at_source": "entry",
+      "input_seq": 33
+    },
+    {
+      "provider": "grokbot-official",
+      "bot_id": "blog",
+      "entry_id": "x1",
+      "run_id": "run_6wwbj55yi3crydcocpct",
+      "role": "other",
+      "text": "",
+      "at": "2026-11-15T08:18:20Z",
+      "at_source": "entry",
+      "input_seq": 31
+    },
+    {
+      "provider": "hermes",
+      "bot_id": "hermes-agent",
+      "entry_id": "ask:broken",
+      "run_id": "run_kubhelaydgsn3p3dorjh",
+      "role": "approval",
+      "text": "Needs your approval.",
+      "at": "2026-11-16T09:00:05Z",
+      "at_source": "seen",
+      "approval": {
+        "kind": "permission",
+        "open": true,
+        "resolvable": false,
+        "title": "Needs your approval.",
+        "details": [
+          {
+            "key": "expires",
+            "value": "Hermes denies it if nobody answers within 5 min (its default approvals.timeout)."
+          }
+        ],
+        "expires_at": "2026-11-16T09:05:05Z"
+      },
+      "input_seq": 112
+    },
+    {
+      "provider": "hermes",
+      "bot_id": "hermes-agent",
+      "entry_id": "ask:run_0123456789abcdef0123456789abcdef:0f1e2d3c4b5a69788796a5b4c3d2e1f0",
+      "run_id": "run_z3refzcnpg74aad6ytdc",
+      "role": "approval",
+      "text": "Run: rm -rf ./build \u0026\u0026 npm run build",
+      "at": "2026-11-15T08:30:05Z",
+      "at_source": "seen",
+      "approval": {
+        "kind": "permission",
+        "open": false,
+        "resolvable": true,
+        "title": "Run: rm -rf ./build \u0026\u0026 npm run build",
+        "status": "settled",
+        "request_id": "0f1e2d3c4b5a69788796a5b4c3d2e1f0",
+        "details": [
+          {
+            "key": "command",
+            "value": "rm -rf ./build \u0026\u0026 npm run build"
+          },
+          {
+            "key": "why",
+            "value": "recursive delete"
+          },
+          {
+            "key": "expires",
+            "value": "Hermes denies it if nobody answers within 5 min (its default approvals.timeout)."
+          }
+        ],
+        "expires_at": "2026-11-15T08:35:05Z",
+        "run_id": "run_0123456789abcdef0123456789abcdef",
+        "generation": 3
+      },
+      "input_seq": 41
+    },
+    {
+      "provider": "hermes",
+      "bot_id": "hermes-agent",
+      "entry_id": "ask:run_0123456789abcdef0123456789abcdef:1f1e2d3c4b5a69788796a5b4c3d2e1f0",
+      "run_id": "run_z3refzcnpg74aad6ytdc",
+      "role": "approval",
+      "text": "Run: rm -rf ./build \u0026\u0026 npm run build",
+      "at": "2026-11-15T08:30:05Z",
+      "at_source": "seen",
+      "approval": {
+        "kind": "permission",
+        "open": true,
+        "resolvable": true,
+        "title": "Run: rm -rf ./build \u0026\u0026 npm run build",
+        "request_id": "1f1e2d3c4b5a69788796a5b4c3d2e1f0",
+        "details": [
+          {
+            "key": "command",
+            "value": "rm -rf ./build \u0026\u0026 npm run build"
+          },
+          {
+            "key": "why",
+            "value": "recursive delete"
+          },
+          {
+            "key": "expires",
+            "value": "Hermes denies it if nobody answers within 5 min (its default approvals.timeout)."
+          }
+        ],
+        "expires_at": "2026-11-15T08:35:05Z",
+        "run_id": "run_0123456789abcdef0123456789abcdef",
+        "generation": 3
+      },
+      "input_seq": 46
+    },
+    {
+      "provider": "hermes",
+      "bot_id": "hermes-agent",
+      "entry_id": "ask:run_0123456789abcdef0123456789abcdef:2f1e2d3c4b5a69788796a5b4c3d2e1f0",
+      "run_id": "run_z3refzcnpg74aad6ytdc",
+      "role": "approval",
+      "text": "Run: git push --force",
+      "at": "2026-11-15T08:30:05Z",
+      "at_source": "seen",
+      "approval": {
+        "kind": "permission",
+        "open": true,
+        "resolvable": true,
+        "title": "Run: git push --force",
+        "request_id": "2f1e2d3c4b5a69788796a5b4c3d2e1f0",
+        "details": [
+          {
+            "key": "command",
+            "value": "git push --force"
+          },
+          {
+            "key": "why",
+            "value": "force push"
+          },
+          {
+            "key": "expires",
+            "value": "Hermes denies it if nobody answers within 10 min (approvals.timeout, as you told Semper)."
+          }
+        ],
+        "expires_at": "2026-11-15T08:40:05Z",
+        "run_id": "run_0123456789abcdef0123456789abcdef",
+        "generation": 4
+      },
+      "input_seq": 47
+    },
+    {
+      "provider": "hermes",
+      "bot_id": "hermes-agent",
+      "entry_id": "ask:run_0123456789abcdef0123456789abcdef:a1b2c3d4e5",
+      "run_id": "run_z3refzcnpg74aad6ytdc",
+      "role": "approval",
+      "text": "Which environment?",
+      "at": "2026-11-15T08:30:05Z",
+      "at_source": "seen",
+      "approval": {
+        "kind": "choice",
+        "open": false,
+        "resolvable": false,
+        "title": "Which environment?",
+        "status": "skipped",
+        "request_id": "a1b2c3d4e5",
+        "details": [
+          {
+            "key": "option",
+            "value": "Staging"
+          },
+          {
+            "key": "option",
+            "value": "Production"
+          },
+          {
+            "key": "expires",
+            "value": "Hermes goes on without an answer after 90 s (its default clarify.timeout)."
+          }
+        ],
+        "options": [
+          {
+            "label": "Staging",
+            "value": "Staging"
+          },
+          {
+            "label": "Production",
+            "value": "Production"
+          }
+        ],
+        "allow_custom": true,
+        "expires_at": "2026-11-15T08:31:35Z",
+        "run_id": "run_0123456789abcdef0123456789abcdef",
+        "generation": 3
+      },
+      "input_seq": 44
+    },
+    {
+      "provider": "hermes",
+      "bot_id": "hermes-agent",
+      "entry_id": "ask:run_0123456789abcdef0123456789abcdef:b2c3d4e5f6",
+      "run_id": "run_z3refzcnpg74aad6ytdc",
+      "role": "approval",
+      "text": "Anything else to check?",
+      "at": "2026-11-15T08:30:05Z",
+      "at_source": "seen",
+      "approval": {
+        "kind": "choice",
+        "open": true,
+        "resolvable": false,
+        "title": "Anything else to check?",
+        "request_id": "b2c3d4e5f6",
+        "details": [
+          {
+            "key": "expires",
+            "value": "Hermes goes on without an answer after 90 s (its default clarify.timeout)."
+          }
+        ],
+        "allow_custom": true,
+        "expires_at": "2026-11-15T08:31:35Z",
+        "run_id": "run_0123456789abcdef0123456789abcdef",
+        "generation": 3
+      },
+      "input_seq": 45
+    },
+    {
+      "provider": "hermes",
+      "bot_id": "hermes-agent",
+      "entry_id": "end:run_0123456789abcdef0123456789abcdef",
+      "run_id": "run_z3refzcnpg74aad6ytdc",
+      "role": "system",
+      "text": "Run failed: The model provider timed out after 3 retries.",
+      "at": "2026-11-15T08:30:09.5Z",
+      "at_source": "entry",
+      "input_seq": 49
+    },
+    {
+      "provider": "hermes",
+      "bot_id": "hermes-agent",
+      "entry_id": "end:run_1123456789abcdef0123456789abcdef",
+      "run_id": "run_z3refzcnpg74aad6ytdc",
+      "role": "system",
+      "text": "Run failed. Semper lost its live view of this run, so it does not know why.",
+      "at": "2026-11-15T08:30:10Z",
+      "at_source": "seen",
+      "input_seq": 53
+    },
+    {
+      "provider": "hermes",
+      "bot_id": "hermes-agent",
+      "entry_id": "end:run_2123456789abcdef0123456789abcdef",
+      "run_id": "run_z3refzcnpg74aad6ytdc",
+      "role": "system",
+      "text": "Run failed. Semper was not following it live, so it does not know why.",
+      "at": "2026-11-15T08:30:10Z",
+      "at_source": "seen",
+      "input_seq": 54
+    },
+    {
+      "provider": "hermes",
+      "bot_id": "hermes-agent",
+      "entry_id": "end:run_3123456789abcdef0123456789abcdef",
+      "run_id": "run_z3refzcnpg74aad6ytdc",
+      "role": "system",
+      "text": "Run stopped in Hermes.",
+      "at": "2026-11-15T08:30:09.5Z",
+      "at_source": "entry",
+      "input_seq": 50
+    },
+    {
+      "provider": "hermes",
+      "bot_id": "hermes-agent",
+      "entry_id": "end:run_4123456789abcdef0123456789abcdef",
+      "run_id": "run_z3refzcnpg74aad6ytdc",
+      "role": "system",
+      "text": "Run interrupted: Gateway shutdown interrupted the run.",
+      "at": "2026-11-15T08:30:09.5Z",
+      "at_source": "entry",
+      "input_seq": 51
+    },
+    {
+      "provider": "hermes",
+      "bot_id": "hermes-agent",
+      "entry_id": "end:run_5123456789abcdef0123456789abcdef",
+      "run_id": "run_z3refzcnpg74aad6ytdc",
+      "role": "system",
+      "text": "Run failed: iteration budget.",
+      "at": "2026-11-15T08:30:09.5Z",
+      "at_source": "entry",
+      "input_seq": 52
+    },
+    {
+      "provider": "hermes",
+      "bot_id": "hermes-agent",
+      "entry_id": "end:run_6123456789abcdef0123456789abcdef",
+      "role": "system",
+      "text": "Run ended in Hermes: exploded.",
+      "at": "2026-11-15T08:30:10Z",
+      "at_source": "seen",
+      "input_seq": 55
+    },
+    {
+      "provider": "hermes",
+      "bot_id": "hermes-agent",
+      "entry_id": "m101",
+      "run_id": "run_uzxxnhnziatalinzqoka",
+      "role": "user",
+      "text": "What is on my calendar today?",
+      "at": "2026-11-15T08:15:00.25Z",
+      "at_source": "entry",
+      "input_seq": 14,
+      "via": "telegram"
+    },
+    {
+      "provider": "hermes",
+      "bot_id": "hermes-agent",
+      "entry_id": "m102",
+      "run_id": "run_uzxxnhnziatalinzqoka",
+      "role": "system",
+      "text": "Used calendar_list",
+      "at": "2026-11-15T08:15:01.25Z",
+      "at_source": "entry",
+      "input_seq": 17,
+      "via": "telegram",
+      "steps": [
+        {
+          "tool": "calendar_list",
+          "call_id": "call_1"
+        }
+      ]
+    },
+    {
+      "provider": "hermes",
+      "bot_id": "hermes-agent",
+      "entry_id": "m103",
+      "run_id": "run_uzxxnhnziatalinzqoka",
+      "role": "system",
+      "text": "calendar_list finished",
+      "at": "2026-11-15T08:15:02.25Z",
+      "at_source": "entry",
+      "input_seq": 19,
+      "via": "telegram",
+      "steps": [
+        {
+          "tool": "calendar_list",
+          "call_id": "call_1",
+          "result": true
+        }
+      ]
+    },
+    {
+      "provider": "hermes",
+      "bot_id": "hermes-agent",
+      "entry_id": "m104",
+      "run_id": "run_uzxxnhnziatalinzqoka",
+      "role": "bot",
+      "text": "You have two meetings: standup at 9 and a 1:1 at 14. Agenda: https://docs.example.com/agenda.",
+      "at": "2026-11-15T08:15:03.25Z",
+      "at_source": "entry",
+      "input_seq": 21,
+      "via": "telegram"
+    },
+    {
+      "provider": "hermes",
+      "bot_id": "hermes-agent",
+      "entry_id": "m110",
+      "run_id": "run_aomjwofcrtmwzi5jfv24",
+      "role": "user",
+      "text": "Write the daily report.",
+      "at": "2026-11-15T08:25:00.25Z",
+      "at_source": "entry",
+      "input_seq": 34,
+      "via": "cron"
+    },
+    {
+      "provider": "hermes",
+      "bot_id": "hermes-agent",
+      "entry_id": "m111",
+      "run_id": "run_aomjwofcrtmwzi5jfv24",
+      "role": "bot",
+      "text": "Posted the report.",
+      "at": "2026-11-15T08:25:40.25Z",
+      "at_source": "entry",
+      "input_seq": 35,
+      "via": "cron"
+    },
+    {
+      "provider": "hermes",
+      "bot_id": "hermes-agent",
+      "entry_id": "m120",
+      "run_id": "run_z3refzcnpg74aad6ytdc",
+      "role": "user",
+      "text": "Clean the build folder and rebuild.",
+      "at": "2026-11-15T08:30:00.25Z",
+      "at_source": "entry",
+      "input_seq": 36
+    },
+    {
+      "provider": "hermes",
+      "bot_id": "hermes-agent",
+      "entry_id": "m121",
+      "run_id": "run_z3refzcnpg74aad6ytdc",
+      "role": "bot",
+      "text": "I will clear ./build first.",
+      "at": "2026-11-15T08:30:05.25Z",
+      "at_source": "entry",
+      "input_seq": 48,
+      "steps": [
+        {
+          "tool": "terminal",
+          "target": "rm -rf ./build \u0026\u0026 npm run build",
+          "call_id": "call_9"
+        }
+      ]
+    },
+    {
+      "provider": "hermes",
+      "bot_id": "hermes-agent",
+      "entry_id": "m122",
+      "run_id": "run_z3refzcnpg74aad6ytdc",
+      "role": "system",
+      "text": "Blocked: No answer within 5 minutes — the command did not run.",
+      "at": "2026-11-15T08:35:05.25Z",
+      "at_source": "entry",
+      "input_seq": 57,
+      "steps": [
+        {
+          "tool": "terminal",
+          "call_id": "call_9",
+          "result": true,
+          "failed": true
+        }
+      ]
+    },
+    {
+      "provider": "hermes",
+      "bot_id": "hermes-agent",
+      "entry_id": "m123",
+      "run_id": "run_z3refzcnpg74aad6ytdc",
+      "role": "system",
+      "text": "Blocked: You denied this command — it did not run.",
+      "at": "2026-11-15T08:36:40.25Z",
+      "at_source": "entry",
+      "input_seq": 58,
+      "steps": [
+        {
+          "tool": "terminal",
+          "call_id": "call_10",
+          "result": true,
+          "failed": true
+        }
+      ]
+    },
+    {
+      "provider": "hermes",
+      "bot_id": "hermes-agent",
+      "entry_id": "m124",
+      "run_id": "run_z3refzcnpg74aad6ytdc",
+      "role": "system",
+      "text": "terminal ran after an approval",
+      "at": "2026-11-15T08:38:20.25Z",
+      "at_source": "entry",
+      "input_seq": 59,
+      "steps": [
+        {
+          "tool": "terminal",
+          "call_id": "call_11",
+          "result": true
+        }
+      ]
+    },
+    {
+      "provider": "hermes",
+      "bot_id": "hermes-agent",
+      "entry_id": "m125",
+      "run_id": "run_z3refzcnpg74aad6ytdc",
+      "role": "system",
+      "text": "terminal failed (exit code 1)",
+      "at": "2026-11-15T08:38:30.25Z",
+      "at_source": "entry",
+      "input_seq": 60,
+      "steps": [
+        {
+          "tool": "terminal",
+          "call_id": "call_12",
+          "result": true,
+          "failed": true
+        }
+      ]
+    },
+    {
+      "provider": "hermes",
+      "bot_id": "hermes-agent",
+      "entry_id": "m126",
+      "run_id": "run_z3refzcnpg74aad6ytdc",
+      "role": "system",
+      "text": "Answered: Which environment? Staging",
+      "at": "2026-11-15T08:40:00.25Z",
+      "at_source": "entry",
+      "input_seq": 61,
+      "steps": [
+        {
+          "tool": "clarify",
+          "call_id": "call_13",
+          "result": true
+        }
+      ]
+    },
+    {
+      "provider": "hermes",
+      "bot_id": "hermes-agent",
+      "entry_id": "m127",
+      "run_id": "run_z3refzcnpg74aad6ytdc",
+      "role": "bot",
+      "text": "Rebuilt on staging. All green.",
+      "at": "2026-11-15T08:40:10.25Z",
+      "at_source": "entry",
+      "input_seq": 62
+    },
+    {
+      "provider": "hermes",
+      "bot_id": "hermes-agent",
+      "entry_id": "m128",
+      "run_id": "run_z3refzcnpg74aad6ytdc",
+      "role": "user",
+      "text": "Check the deploy log.",
+      "at": "2026-11-15T08:31:40.5Z",
+      "at_source": "entry",
+      "input_seq": 56
+    },
+    {
+      "provider": "hermes",
+      "bot_id": "hermes-agent",
+      "entry_id": "m130",
+      "role": "system",
+      "text": "System prompt: You are Hermes.",
+      "at": "2026-11-15T08:48:20.25Z",
+      "at_source": "entry",
+      "input_seq": 63,
+      "via": "cli"
+    },
+    {
+      "provider": "hermes",
+      "bot_id": "hermes-agent",
+      "entry_id": "m131",
+      "role": "system",
+      "text": "Hermes hid this row.",
+      "at": "2026-11-15T08:48:21.25Z",
+      "at_source": "entry",
+      "input_seq": 64,
+      "via": "cli"
+    },
+    {
+      "provider": "hermes",
+      "bot_id": "hermes-agent",
+      "entry_id": "m132",
+      "role": "system",
+      "text": "The model provider timed out. Try again.",
+      "at": "2026-11-15T08:48:22.25Z",
+      "at_source": "entry",
+      "input_seq": 65,
+      "via": "cli"
+    },
+    {
+      "provider": "hermes",
+      "bot_id": "hermes-agent",
+      "entry_id": "m133",
+      "run_id": "run_edmc64fxj37vl7uvpacn",
+      "role": "user",
+      "text": "also check the logs",
+      "at": "2026-11-15T08:48:23.25Z",
+      "at_source": "entry",
+      "input_seq": 66,
+      "via": "cli"
+    },
+    {
+      "provider": "hermes",
+      "bot_id": "hermes-agent",
+      "entry_id": "m134",
+      "run_id": "run_edmc64fxj37vl7uvpacn",
+      "role": "user",
+      "text": "What is in this screenshot?\n[image]",
+      "at": "2026-11-15T08:48:24.25Z",
+      "at_source": "entry",
+      "input_seq": 67,
+      "via": "cli"
+    },
+    {
+      "provider": "hermes",
+      "bot_id": "hermes-agent",
+      "entry_id": "m135",
+      "run_id": "run_edmc64fxj37vl7uvpacn",
+      "role": "system",
+      "text": "Background process finished: tests passed.",
+      "at": "2026-11-15T08:48:25.25Z",
+      "at_source": "entry",
+      "input_seq": 68,
+      "via": "cli"
+    },
+    {
+      "provider": "hermes",
+      "bot_id": "hermes-agent",
+      "entry_id": "m136",
+      "run_id": "run_edmc64fxj37vl7uvpacn",
+      "role": "other",
+      "text": "",
+      "at": "2026-11-15T08:48:26.25Z",
+      "at_source": "entry",
+      "input_seq": 69,
+      "via": "cli"
+    },
+    {
+      "provider": "hermes",
+      "bot_id": "hermes-agent",
+      "entry_id": "m137",
+      "run_id": "run_7zmtmjxplh5skgzustlk",
+      "role": "bot",
+      "text": "done",
+      "at": "2026-11-16T09:00:05Z",
+      "at_source": "seen",
+      "input_seq": 110,
+      "via": "cli"
+    },
+    {
+      "provider": "hermes",
+      "bot_id": "hermes-agent",
+      "entry_id": "x1",
+      "role": "other",
+      "text": "",
+      "at": "2026-11-16T09:00:05Z",
+      "at_source": "seen",
+      "input_seq": 111
+    }
+  ],
+  "runs": [
+    {
+      "id": "run_25p2tedkj7otbchchbaq",
+      "provider": "grokbot-official",
+      "bot_id": "blog",
+      "state": "succeeded",
+      "source": "receipt",
+      "trigger": "unknown",
+      "partial": false,
+      "summary": "Drafted a post on OOMKilled triage and opened a PR",
+      "duty_id": "blog-daily",
+      "receipt": {
+        "v": 1,
+        "status": "ok",
+        "summary": "Drafted a post on OOMKilled triage and opened a PR",
+        "duty": "blog-daily",
+        "artifacts": [
+          {
+            "kind": "link",
+            "url": "https://github.com/org/site/pull/142",
+            "title": "OOMKilled triage"
+          }
+        ],
+        "needs": null
+      },
+      "opened_at": "2026-11-15T08:00:00Z",
+      "last_activity_at": "2026-11-15T08:15:00Z",
+      "closed_at": "2026-11-15T08:15:00Z",
+      "first_entry_id": "c1",
+      "last_entry_id": "r1",
+      "message_count": 3
+    },
+    {
+      "id": "run_6wwbj55yi3crydcocpct",
+      "provider": "grokbot-official",
+      "bot_id": "blog",
+      "state": "succeeded",
+      "source": "receipt",
+      "trigger": "unknown",
+      "partial": false,
+      "summary": "Old clock",
+      "receipt": {
+        "v": 1,
+        "status": "ok",
+        "summary": "Old clock",
+        "duty": null,
+        "artifacts": null,
+        "needs": null
+      },
+      "opened_at": "2026-11-15T08:15:00Z",
+      "last_activity_at": "2026-11-16T09:00:05Z",
+      "closed_at": "2026-11-16T09:00:05Z",
+      "first_entry_id": "r3",
+      "last_entry_id": "r6",
+      "message_count": 6
+    },
+    {
+      "id": "run_7zmtmjxplh5skgzustlk",
+      "provider": "hermes",
+      "bot_id": "hermes-agent",
+      "state": "running",
+      "source": "inferred",
+      "trigger": "unknown",
+      "partial": false,
+      "summary": "done",
+      "opened_at": "2026-11-16T09:00:05Z",
+      "last_activity_at": "2026-11-16T09:00:05Z",
+      "first_entry_id": "m137",
+      "last_entry_id": "m137",
+      "message_count": 1,
+      "chat_id": "20261115_093000_d4e5f6"
+    },
+    {
+      "id": "run_aomjwofcrtmwzi5jfv24",
+      "provider": "hermes",
+      "bot_id": "hermes-agent",
+      "state": "succeeded",
+      "source": "receipt",
+      "trigger": "schedule",
+      "partial": false,
+      "summary": "Daily report posted",
+      "duty_id": "daily-report",
+      "receipt": {
+        "v": 1,
+        "status": "ok",
+        "summary": "Daily report posted",
+        "duty": "daily-report",
+        "artifacts": [
+          {
+            "kind": "doc",
+            "url": "https://docs.example.com/report-1115",
+            "title": "Report"
+          }
+        ],
+        "needs": null
+      },
+      "opened_at": "2026-11-15T08:25:00.25Z",
+      "last_activity_at": "2026-11-15T08:25:40.25Z",
+      "closed_at": "2026-11-15T08:25:40.25Z",
+      "first_entry_id": "m110",
+      "last_entry_id": "m111",
+      "message_count": 2,
+      "started_by": {
+        "kind": "routine",
+        "name": "Daily report"
+      },
+      "chat_id": "job:daily report"
+    },
+    {
+      "id": "run_edmc64fxj37vl7uvpacn",
+      "provider": "hermes",
+      "bot_id": "hermes-agent",
+      "state": "settled",
+      "source": "inferred",
+      "trigger": "user",
+      "partial": false,
+      "summary": "",
+      "opened_at": "2026-11-15T08:48:23.25Z",
+      "last_activity_at": "2026-11-15T08:48:24.25Z",
+      "closed_at": "2026-11-15T08:58:24.25Z",
+      "first_entry_id": "m133",
+      "last_entry_id": "m134",
+      "message_count": 2,
+      "chat_id": "20261115_093000_d4e5f6"
+    },
+    {
+      "id": "run_hmspirwijpv4lv74ugmh",
+      "provider": "claude",
+      "bot_id": "agent_1",
+      "state": "succeeded",
+      "source": "receipt",
+      "trigger": "schedule",
+      "partial": false,
+      "summary": "Daily report written",
+      "receipt": {
+        "v": 1,
+        "status": "ok",
+        "summary": "Daily report written",
+        "duty": null,
+        "artifacts": null,
+        "needs": null
+      },
+      "opened_at": "2026-11-15T09:00:00Z",
+      "last_activity_at": "2026-11-15T09:01:00Z",
+      "closed_at": "2026-11-15T09:01:00Z",
+      "first_entry_id": "sesn_01cron:sevt_110",
+      "last_entry_id": "sesn_01cron:sevt_111",
+      "message_count": 2
+    },
+    {
+      "id": "run_kqqz3ns6kwqlel6vxbz4",
+      "provider": "claude-routines",
+      "bot_id": "trig_01nightly",
+      "state": "running",
+      "source": "inferred",
+      "trigger": "user",
+      "partial": false,
+      "summary": "",
+      "opened_at": "2026-11-16T09:00:05Z",
+      "last_activity_at": "2026-11-16T09:00:05Z",
+      "first_entry_id": "n4:prompt",
+      "last_entry_id": "n4:prompt",
+      "message_count": 1
+    },
+    {
+      "id": "run_kr7y7d66de2xt7y4ms2n",
+      "provider": "claude",
+      "bot_id": "agent_1",
+      "state": "settled",
+      "source": "inferred",
+      "trigger": "user",
+      "partial": false,
+      "summary": "It shipped yesterday. Tracking: https://track.example.com/1234.",
+      "opened_at": "2026-11-15T08:15:00.25Z",
+      "last_activity_at": "2026-11-15T08:15:03.25Z",
+      "closed_at": "2026-11-15T08:25:03.25Z",
+      "first_entry_id": "sesn_01chat:sevt_101",
+      "last_entry_id": "sesn_01chat:sevt_104",
+      "message_count": 2,
+      "usage": {
+        "input": 3571,
+        "output": 727,
+        "cache_read": 6656,
+        "cache_write": 12
+      }
+    },
+    {
+      "id": "run_kubhelaydgsn3p3dorjh",
+      "provider": "hermes",
+      "bot_id": "hermes-agent",
+      "state": "waiting_human",
+      "source": "inferred",
+      "trigger": "unknown",
+      "partial": false,
+      "summary": "",
+      "opened_at": "2026-11-16T09:00:05Z",
+      "last_activity_at": "2026-11-16T09:00:05Z",
+      "first_entry_id": "ask:broken",
+      "last_entry_id": "ask:broken",
+      "message_count": 1
+    },
+    {
+      "id": "run_nlx2bnypgc6ak4mkz5dh",
+      "provider": "grokbot-official",
+      "bot_id": "blog",
+      "state": "failed",
+      "source": "receipt",
+      "trigger": "unknown",
+      "partial": false,
+      "summary": "The deploy key was refused",
+      "receipt": {
+        "v": 1,
+        "status": "failed",
+        "summary": "The deploy key was refused",
+        "duty": null,
+        "artifacts": null,
+        "needs": null
+      },
+      "opened_at": "2026-11-15T08:15:00Z",
+      "last_activity_at": "2026-11-15T08:15:00Z",
+      "closed_at": "2026-11-15T08:15:00Z",
+      "first_entry_id": "r2",
+      "last_entry_id": "r2",
+      "message_count": 1
+    },
+    {
+      "id": "run_owvwf3ia2ueyj7i67rh3",
+      "provider": "claude",
+      "bot_id": "agent_1",
+      "state": "waiting_human",
+      "source": "inferred",
+      "trigger": "user",
+      "partial": false,
+      "summary": "Colors: red and",
+      "opened_at": "2026-11-15T09:13:20Z",
+      "last_activity_at": "2026-11-16T09:00:05Z",
+      "first_entry_id": "sesn_01semper:sevt_120",
+      "last_entry_id": "sesn_01semper:sevt_141",
+      "message_count": 9
+    },
+    {
+      "id": "run_sdfwegfnwgzd52rt3pej",
+      "provider": "claude-routines",
+      "bot_id": "trig_01nightly",
+      "state": "settled",
+      "source": "inferred",
+      "trigger": "user",
+      "partial": false,
+      "summary": "Started a Claude Code session. Semper cannot read its output, so follow it in Claude: Open in Claude",
+      "opened_at": "2026-11-15T08:15:00.25Z",
+      "last_activity_at": "2026-11-15T08:16:42Z",
+      "closed_at": "2026-11-15T08:26:42Z",
+      "first_entry_id": "n1:prompt",
+      "last_entry_id": "n3:fired",
+      "message_count": 5
+    },
+    {
+      "id": "run_uzxxnhnziatalinzqoka",
+      "provider": "hermes",
+      "bot_id": "hermes-agent",
+      "state": "settled",
+      "source": "inferred",
+      "trigger": "user",
+      "partial": false,
+      "summary": "You have two meetings: standup at 9 and a 1:1 at 14. Agenda: https://docs.example.com/agenda.",
+      "opened_at": "2026-11-15T08:15:00.25Z",
+      "last_activity_at": "2026-11-15T08:15:03.25Z",
+      "closed_at": "2026-11-15T08:15:03.25Z",
+      "first_entry_id": "m101",
+      "last_entry_id": "m104",
+      "message_count": 2,
+      "chat_id": "20261115_081500_a1b2c3"
+    },
+    {
+      "id": "run_z3refzcnpg74aad6ytdc",
+      "provider": "hermes",
+      "bot_id": "hermes-agent",
+      "state": "settled",
+      "source": "inferred",
+      "trigger": "user",
+      "partial": false,
+      "summary": "I will clear ./build first.",
+      "opened_at": "2026-11-15T08:30:00.25Z",
+      "last_activity_at": "2026-11-15T08:40:10.25Z",
+      "closed_at": "2026-11-15T08:40:10.25Z",
+      "first_entry_id": "m120",
+      "last_entry_id": "m127",
+      "message_count": 9,
+      "chat_id": "semper-1a2b3c4d"
+    }
+  ],
+  "interrupts": [
+    {
+      "id": "int_2lpscd5pyxpgnjodiouy",
+      "kind": "approval",
+      "state": "open",
+      "provider": "claude",
+      "bot_id": "agent_1",
+      "run_id": "run_owvwf3ia2ueyj7i67rh3",
+      "title": "Use linear: create_issue",
+      "details": [
+        {
+          "key": "tool",
+          "value": "linear: create_issue"
+        },
+        {
+          "key": "input",
+          "value": "{\"title\":\"Build is red\"}"
+        },
+        {
+          "key": "why",
+          "value": "Claude's auto mode could not decide, so it asks you."
+        }
+      ],
+      "resolvable": true,
+      "created_at": "2026-11-15T09:13:32Z",
+      "approval_entry_id": "sesn_01semper:sevt_125",
+      "approval_request_id": "sevt_125",
+      "approval_kind": "permission"
+    },
+    {
+      "id": "int_5jdq66lshy2iei2n54vu",
+      "kind": "approval",
+      "state": "expired",
+      "provider": "hermes",
+      "bot_id": "hermes-agent",
+      "run_id": "run_z3refzcnpg74aad6ytdc",
+      "title": "Run: git push --force",
+      "details": [
+        {
+          "key": "command",
+          "value": "git push --force"
+        },
+        {
+          "key": "why",
+          "value": "force push"
+        },
+        {
+          "key": "expires",
+          "value": "Hermes denies it if nobody answers within 10 min (approvals.timeout, as you told Semper)."
+        }
+      ],
+      "resolvable": true,
+      "created_at": "2026-11-15T08:30:05Z",
+      "deadline_at": "2026-11-15T08:40:05Z",
+      "resolved_at": "2026-11-15T08:40:05Z",
+      "resolution": "expired",
+      "approval_entry_id": "ask:run_0123456789abcdef0123456789abcdef:2f1e2d3c4b5a69788796a5b4c3d2e1f0",
+      "approval_request_id": "2f1e2d3c4b5a69788796a5b4c3d2e1f0",
+      "approval_kind": "permission"
+    },
+    {
+      "id": "int_af5pjaqai3z5x7i72srz",
+      "kind": "approval",
+      "state": "open",
+      "provider": "hermes",
+      "bot_id": "hermes-agent",
+      "run_id": "run_kubhelaydgsn3p3dorjh",
+      "title": "Needs your approval.",
+      "details": [
+        {
+          "key": "expires",
+          "value": "Hermes denies it if nobody answers within 5 min (its default approvals.timeout)."
+        }
+      ],
+      "resolvable": false,
+      "created_at": "2026-11-16T09:00:05Z",
+      "deadline_at": "2026-11-16T09:05:05Z",
+      "approval_entry_id": "ask:broken",
+      "approval_kind": "permission"
+    },
+    {
+      "id": "int_cucylei4t5x6mj2fwwou",
+      "kind": "approval",
+      "state": "open",
+      "provider": "claude",
+      "bot_id": "agent_1",
+      "run_id": "run_owvwf3ia2ueyj7i67rh3",
+      "title": "Run: ls",
+      "details": [
+        {
+          "key": "tool",
+          "value": "bash"
+        },
+        {
+          "key": "command",
+          "value": "ls"
+        }
+      ],
+      "resolvable": false,
+      "created_at": "2026-11-15T09:13:48Z",
+      "approval_entry_id": "broken",
+      "approval_kind": "permission"
+    },
+    {
+      "id": "int_d5iwto7ywzt2hgakyevh",
+      "kind": "approval",
+      "state": "resolved",
+      "provider": "claude",
+      "bot_id": "agent_1",
+      "run_id": "run_owvwf3ia2ueyj7i67rh3",
+      "title": "Run: rm -rf ./build \u0026\u0026 npm run build",
+      "details": [
+        {
+          "key": "tool",
+          "value": "bash"
+        },
+        {
+          "key": "command",
+          "value": "rm -rf ./build \u0026\u0026 npm run build"
+        }
+      ],
+      "resolvable": true,
+      "created_at": "2026-11-15T09:13:21Z",
+      "resolved_at": "2026-11-15T09:13:26Z",
+      "resolution": "approved",
+      "approval_entry_id": "sesn_01semper:sevt_121",
+      "approval_request_id": "sevt_121",
+      "approval_kind": "permission"
+    },
+    {
+      "id": "int_e7o2ftgmqz2hk5ghxniu",
+      "kind": "approval",
+      "state": "open",
+      "provider": "grokbot-official",
+      "bot_id": "blog",
+      "run_id": "run_6wwbj55yi3crydcocpct",
+      "title": "Publish the weekly changelog post?",
+      "details": [
+        {
+          "key": "urgency",
+          "value": "high"
+        }
+      ],
+      "resolvable": true,
+      "created_at": "2026-11-15T08:16:40Z",
+      "approval_entry_id": "a1",
+      "approval_request_id": "a1",
+      "approval_kind": "choice"
+    },
+    {
+      "id": "int_gunbuu2dhkiacxsita4e",
+      "kind": "approval",
+      "state": "expired",
+      "provider": "hermes",
+      "bot_id": "hermes-agent",
+      "run_id": "run_z3refzcnpg74aad6ytdc",
+      "title": "Anything else to check?",
+      "details": [
+        {
+          "key": "expires",
+          "value": "Hermes goes on without an answer after 90 s (its default clarify.timeout)."
+        }
+      ],
+      "resolvable": false,
+      "created_at": "2026-11-15T08:30:05Z",
+      "deadline_at": "2026-11-15T08:31:35Z",
+      "resolved_at": "2026-11-15T08:31:35Z",
+      "resolution": "expired",
+      "approval_entry_id": "ask:run_0123456789abcdef0123456789abcdef:b2c3d4e5f6",
+      "approval_request_id": "b2c3d4e5f6",
+      "approval_kind": "choice"
+    },
+    {
+      "id": "int_hdbcopgfqzbezj7xh5ie",
+      "kind": "approval",
+      "state": "open",
+      "provider": "grokbot-official",
+      "bot_id": "blog",
+      "run_id": "run_6wwbj55yi3crydcocpct",
+      "title": "\u003cimg src=x onerror=alert(1)\u003e red what next?",
+      "details": [],
+      "resolvable": true,
+      "created_at": "2026-11-15T08:16:40Z",
+      "approval_entry_id": "a2",
+      "approval_request_id": "a2",
+      "approval_kind": "choice"
+    },
+    {
+      "id": "int_izdfaagmidfxmbexpuve",
+      "kind": "approval",
+      "state": "resolved",
+      "provider": "hermes",
+      "bot_id": "hermes-agent",
+      "run_id": "run_z3refzcnpg74aad6ytdc",
+      "title": "Run: rm -rf ./build \u0026\u0026 npm run build",
+      "details": [
+        {
+          "key": "command",
+          "value": "rm -rf ./build \u0026\u0026 npm run build"
+        },
+        {
+          "key": "why",
+          "value": "recursive delete"
+        },
+        {
+          "key": "expires",
+          "value": "Hermes denies it if nobody answers within 5 min (its default approvals.timeout)."
+        }
+      ],
+      "resolvable": true,
+      "created_at": "2026-11-15T08:30:05Z",
+      "deadline_at": "2026-11-15T08:35:05Z",
+      "resolved_at": "2026-11-15T08:30:10Z",
+      "resolution": "approved",
+      "approval_entry_id": "ask:run_0123456789abcdef0123456789abcdef:0f1e2d3c4b5a69788796a5b4c3d2e1f0",
+      "approval_request_id": "0f1e2d3c4b5a69788796a5b4c3d2e1f0",
+      "approval_kind": "permission"
+    },
+    {
+      "id": "int_sp25qh2zv3jcgo5swaun",
+      "kind": "failed_run",
+      "state": "resolved",
+      "provider": "grokbot-official",
+      "bot_id": "blog",
+      "run_id": "run_nlx2bnypgc6ak4mkz5dh",
+      "title": "The deploy key was refused",
+      "details": [],
+      "resolvable": false,
+      "created_at": "2026-11-15T08:15:00Z",
+      "resolved_at": "2026-11-16T09:00:05Z",
+      "resolution": "next_run_succeeded"
+    },
+    {
+      "id": "int_tkmncas4nm2anq6kdgaf",
+      "kind": "question",
+      "state": "open",
+      "provider": "grokbot-official",
+      "bot_id": "blog",
+      "run_id": "run_6wwbj55yi3crydcocpct",
+      "title": "Which repo should the post go to?",
+      "details": [
+        {
+          "key": "summary",
+          "value": "Which repo should the post go to?"
+        }
+      ],
+      "resolvable": false,
+      "created_at": "2026-11-15T08:15:00Z"
+    },
+    {
+      "id": "int_x6pdvfmqemoia7tkz2d3",
+      "kind": "approval",
+      "state": "expired",
+      "provider": "hermes",
+      "bot_id": "hermes-agent",
+      "run_id": "run_z3refzcnpg74aad6ytdc",
+      "title": "Run: rm -rf ./build \u0026\u0026 npm run build",
+      "details": [
+        {
+          "key": "command",
+          "value": "rm -rf ./build \u0026\u0026 npm run build"
+        },
+        {
+          "key": "why",
+          "value": "recursive delete"
+        },
+        {
+          "key": "expires",
+          "value": "Hermes denies it if nobody answers within 5 min (its default approvals.timeout)."
+        }
+      ],
+      "resolvable": true,
+      "created_at": "2026-11-15T08:30:05Z",
+      "deadline_at": "2026-11-15T08:35:05Z",
+      "resolved_at": "2026-11-15T08:35:05Z",
+      "resolution": "expired",
+      "approval_entry_id": "ask:run_0123456789abcdef0123456789abcdef:1f1e2d3c4b5a69788796a5b4c3d2e1f0",
+      "approval_request_id": "1f1e2d3c4b5a69788796a5b4c3d2e1f0",
+      "approval_kind": "permission"
+    },
+    {
+      "id": "int_ykgrtg5dsyh43uxo2ntz",
+      "kind": "approval",
+      "state": "resolved",
+      "provider": "hermes",
+      "bot_id": "hermes-agent",
+      "run_id": "run_z3refzcnpg74aad6ytdc",
+      "title": "Which environment?",
+      "details": [
+        {
+          "key": "option",
+          "value": "Staging"
+        },
+        {
+          "key": "option",
+          "value": "Production"
+        },
+        {
+          "key": "expires",
+          "value": "Hermes goes on without an answer after 90 s (its default clarify.timeout)."
+        }
+      ],
+      "resolvable": false,
+      "created_at": "2026-11-15T08:30:05Z",
+      "deadline_at": "2026-11-15T08:31:35Z",
+      "resolved_at": "2026-11-15T08:30:10Z",
+      "resolution": "by_provider",
+      "approval_entry_id": "ask:run_0123456789abcdef0123456789abcdef:a1b2c3d4e5",
+      "approval_request_id": "a1b2c3d4e5",
+      "approval_kind": "choice"
+    }
+  ],
+  "artifacts": [
+    {
+      "id": "art_3fud7aitn4te3c4mehlg",
+      "run_id": "run_uzxxnhnziatalinzqoka",
+      "kind": "link",
+      "url": "https://docs.example.com/agenda",
+      "title": "",
+      "context": "You have two meetings: standup at 9 and a 1:1 at 14. Agenda: docs.example.com/agenda.",
+      "source": "message",
+      "at": "2026-11-15T08:15:03.25Z"
+    },
+    {
+      "id": "art_jhofnqw5mg5rvhiwzx5j",
+      "run_id": "run_25p2tedkj7otbchchbaq",
+      "kind": "link",
+      "url": "https://github.com/org/site/pull/142",
+      "title": "OOMKilled triage",
+      "source": "receipt",
+      "at": "2026-11-15T08:15:00Z"
+    },
+    {
+      "id": "art_t4vj6k2n724pn5rrygua",
+      "run_id": "run_aomjwofcrtmwzi5jfv24",
+      "kind": "doc",
+      "url": "https://docs.example.com/report-1115",
+      "title": "Report",
+      "source": "receipt",
+      "at": "2026-11-15T08:25:40.25Z"
+    },
+    {
+      "id": "art_tjoeia2una35gvifbz2t",
+      "run_id": "run_kr7y7d66de2xt7y4ms2n",
+      "kind": "link",
+      "url": "https://track.example.com/1234",
+      "title": "",
+      "context": "It shipped yesterday. Tracking: track.example.com/1234.",
+      "source": "message",
+      "at": "2026-11-15T08:15:03.25Z"
+    },
+    {
+      "id": "art_xkny6wscrba5gqpdq5ba",
+      "run_id": "run_sdfwegfnwgzd52rt3pej",
+      "kind": "link",
+      "url": "https://claude.ai/code/session_01HJKLMNOPQRSTUVWXYZ",
+      "title": "Claude Code session",
+      "source": "message",
+      "at": "2026-11-15T08:15:01.25Z"
+    }
+  ],
+  "providers": null,
+  "suggestions": [
+    {
+      "id": "sug_3fwghmyfwsxzx2fo7kro",
+      "provider": "grokbot-official",
+      "bot_id": "blog",
+      "title": "Three",
+      "source": "tool",
+      "entry_id": "s2",
+      "run_id": "run_6wwbj55yi3crydcocpct",
+      "state": "open",
+      "at": "2026-11-15T08:20:00Z",
+      "input_seq": 33,
+      "place": 3,
+      "updated_at": "2026-11-15T08:20:05Z"
+    },
+    {
+      "id": "sug_akaqmzhbpdwjdovhnzd7",
+      "provider": "grokbot-official",
+      "bot_id": "blog",
+      "title": "Fix the flaky test",
+      "source": "tool",
+      "entry_id": "s1",
+      "run_id": "run_6wwbj55yi3crydcocpct",
+      "state": "open",
+      "at": "2026-11-15T08:20:00Z",
+      "input_seq": 32,
+      "place": 1,
+      "updated_at": "2026-11-15T08:20:05Z"
+    },
+    {
+      "id": "sug_b663nt7326gwof6ixa6m",
+      "provider": "grokbot-official",
+      "bot_id": "blog",
+      "title": "One",
+      "source": "tool",
+      "entry_id": "s2",
+      "run_id": "run_6wwbj55yi3crydcocpct",
+      "state": "open",
+      "at": "2026-11-15T08:20:00Z",
+      "input_seq": 33,
+      "place": 1,
+      "updated_at": "2026-11-15T08:20:05Z"
+    },
+    {
+      "id": "sug_fiewkp44nmpras3a22db",
+      "provider": "grokbot-official",
+      "bot_id": "blog",
+      "title": "Four",
+      "source": "tool",
+      "entry_id": "s2",
+      "run_id": "run_6wwbj55yi3crydcocpct",
+      "state": "open",
+      "at": "2026-11-15T08:20:00Z",
+      "input_seq": 33,
+      "place": 4,
+      "updated_at": "2026-11-15T08:20:05Z"
+    },
+    {
+      "id": "sug_jiakoc2bbo4w5lmhczii",
+      "provider": "grokbot-official",
+      "bot_id": "blog",
+      "title": "\u003cb\u003eBold\u003c/b\u003e red",
+      "why": "text only",
+      "source": "tool",
+      "entry_id": "s2",
+      "run_id": "run_6wwbj55yi3crydcocpct",
+      "state": "open",
+      "at": "2026-11-15T08:20:00Z",
+      "input_seq": 33,
+      "place": 0,
+      "updated_at": "2026-11-15T08:20:05Z"
+    },
+    {
+      "id": "sug_l43h7zmuxppdyk2yc2rm",
+      "provider": "grokbot-official",
+      "bot_id": "blog",
+      "title": "Two",
+      "source": "tool",
+      "entry_id": "s2",
+      "run_id": "run_6wwbj55yi3crydcocpct",
+      "state": "open",
+      "at": "2026-11-15T08:20:00Z",
+      "input_seq": 33,
+      "place": 2,
+      "updated_at": "2026-11-15T08:20:05Z"
+    },
+    {
+      "id": "sug_xv6ge5xiyoiuqr2qqehg",
+      "provider": "grokbot-official",
+      "bot_id": "blog",
+      "title": "Write the launch post",
+      "why": "The draft is half done",
+      "source": "tool",
+      "entry_id": "s1",
+      "run_id": "run_6wwbj55yi3crydcocpct",
+      "state": "open",
+      "at": "2026-11-15T08:20:00Z",
+      "input_seq": 32,
+      "place": 0,
+      "updated_at": "2026-11-15T08:20:05Z"
+    }
+  ],
+  "chats": [
+    {
+      "provider": "hermes",
+      "bot_id": "hermes-agent",
+      "chat_id": "20261115_081500_a1b2c3",
+      "kind": "chat",
+      "title": "Morning chat",
+      "opened_at": "2026-11-15T08:15:00.25Z",
+      "last_activity_at": "2026-11-15T08:15:03.25Z"
+    },
+    {
+      "provider": "hermes",
+      "bot_id": "hermes-agent",
+      "chat_id": "20261115_093000_d4e5f6",
+      "kind": "chat",
+      "title": "also check the logs",
+      "opened_at": "2026-11-15T08:48:20.25Z",
+      "last_activity_at": "2026-11-16T09:00:05Z"
+    },
+    {
+      "provider": "hermes",
+      "bot_id": "hermes-agent",
+      "chat_id": "job:daily report",
+      "kind": "job",
+      "title": "Daily report",
+      "opened_at": "2026-11-15T08:25:00.25Z",
+      "last_activity_at": "2026-11-15T08:25:40.25Z"
+    },
+    {
+      "provider": "hermes",
+      "bot_id": "hermes-agent",
+      "chat_id": "semper-1a2b3c4d",
+      "kind": "chat",
+      "title": "Clean the build folder and rebuild.",
+      "writable": true,
+      "opened_at": "2026-11-15T08:30:00.25Z",
+      "last_activity_at": "2026-11-15T08:40:10.25Z"
+    }
+  ]
+}

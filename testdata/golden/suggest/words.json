@@ -1,0 +1,9 @@
+{
+  "ask": "Look at what we've been working on in this channel and suggest a few tasks you could take on next. Add them to Suggested.",
+  "formatLine": "Write each task on its own line as: Suggested: \u003ctitle\u003e - \u003cwhy\u003e",
+  "promptFormat": "Look at what we've been working on in this channel and suggest a few tasks you could take on next. Add them to Suggested.\nWrite each task on its own line as: Suggested: \u003ctitle\u003e - \u003cwhy\u003e",
+  "promptTool": "Look at what we've been working on in this channel and suggest a few tasks you could take on next. Add them to Suggested.\nCall semper_suggest with them.",
+  "startExample": "Go ahead with this task: Write the post. The draft is half done",
+  "startPrefix": "Go ahead with this task: ",
+  "toolLine": "Call semper_suggest with them."
+}

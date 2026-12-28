@@ -1,0 +1,120 @@
+[
+  {
+    "text": "draft the changelog for Friday",
+    "result": {
+      "suggestions": [
+        {
+          "key": "claude:blog",
+          "reasons": [
+            "Its description: Drafts posts and opens pull requests on the site.",
+            "Runs the routine Weekly changelog"
+          ],
+          "score": 7.5
+        },
+        {
+          "key": "claude:inbox",
+          "reasons": [
+            "Its description: Sorts email and drafts replies.",
+            "Yesterday: Sorted 31 emails, drafted 3 replies"
+          ],
+          "score": 4
+        }
+      ]
+    }
+  },
+  {
+    "text": "who can post the launch on linkedin?",
+    "result": {
+      "suggestions": [
+        {
+          "key": "claude:social",
+          "reasons": [
+            "Its description: Prepares and publishes posts on the company page.",
+            "Works on linkedin.com"
+          ],
+          "score": 6
+        },
+        {
+          "key": "claude:blog",
+          "reasons": [
+            "Its description: Drafts posts and opens pull requests on the site."
+          ],
+          "score": 3
+        },
+        {
+          "key": "claude:standup",
+          "reasons": [
+            "Its description: Posts the team notes in Slack before the 09:00 call."
+          ],
+          "score": 3
+        }
+      ]
+    }
+  },
+  {
+    "text": "tell the Launch team the date moved",
+    "result": {
+      "suggestions": [
+        {
+          "group_id": "grp_launch",
+          "reasons": [
+            "You named Launch team"
+          ],
+          "score": 100
+        }
+      ]
+    }
+  },
+  {
+    "text": "file the alert from last night",
+    "result": {
+      "suggestions": [
+        {
+          "key": "claude:triage",
+          "reasons": [
+            "Its description: Checks alerts every hour and files what matters.",
+            "Runs the routine Hourly alert check"
+          ],
+          "score": 9
+        }
+      ]
+    }
+  },
+  {
+    "text": "reply to the email from Dana",
+    "result": {
+      "suggestions": [
+        {
+          "key": "claude:inbox",
+          "reasons": [
+            "Its description: Sorts email and drafts replies.",
+            "Yesterday: Sorted 31 emails, drafted 3 replies"
+          ],
+          "score": 7
+        }
+      ]
+    }
+  },
+  {
+    "text": "close the duplicate issues on GitHub",
+    "result": {
+      "suggestions": [
+        {
+          "key": "claude:muninn",
+          "reasons": [
+            "Its description: Watches Linear and GitHub and keeps issues tidy.",
+            "Today: Closed 4 stale issues and asked about 2 duplicates"
+          ],
+          "score": 7
+        }
+      ]
+    }
+  },
+  {
+    "text": "what is the weather",
+    "result": {
+      "suggestions": [],
+      "note": "No clear match. Pick agents yourself."
+    }
+  }
+]

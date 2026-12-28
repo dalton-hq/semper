@@ -1,0 +1,41 @@
+{
+  "why": "Third-party logos Semper showed before DECISIONS 173, and the start of each one's path. None may come back into the app, the site or a build but through testdata/logos/permitted.json (then: take it out of this list in the same change, with a DECISIONS line). The one-color Simple Icons drawings of Gmail, Google Docs, Google Drive, Notion and X came back here when full-color files took their place (DECISIONS 188).",
+  "files": [
+    "claude.svg",
+    "claudecode.svg",
+    "claude-color.svg",
+    "claudecode-color.svg",
+    "grokbot.svg",
+    "hermesagent.svg",
+    "openai.svg",
+    "openclaw.svg",
+    "github.svg",
+    "slack.svg"
+  ],
+  "paths": [
+    "M4.709 15.955l4.72-2.647",
+    "M20.998 10.949H24v3.102",
+    "M 21.675 8.364 C 22.181",
+    "M5.938 12.835c.127-.039",
+    "M9.205 8.658v-2.26c0-.19",
+    "M12 2.568c-6.33 0-9.495",
+    "M20.317 4.3698a19.7913",
+    "M15.852 8.981h-4.588V0h",
+    "M12 .297c-6.63 0-12 5.3",
+    "m23.6004 9.5927-.0337-.0862",
+    "M18.316 5.684H24v12.632",
+    "M11.318 12.545H7.91v-1.",
+    "M11.571 11.513H0a5.218",
+    "M2.886 4.18A11.982 11.9",
+    "M12 0C5.373 0 0 5.373 0",
+    "M5.048,15.124 C5.048,16",
+    "M13.976 9.15c-2.172-.80",
+    "M11.944 0A12 12 0 0 0 0",
+    "M23.498 6.186a3.016 3.0",
+    "M24 5.457v13.909c0 .904",
+    "M14.727 6.727H14V0H4.91",
+    "M12.01 1.485c-2.082 0-3",
+    "M4.459 4.208c.746.606 1",
+    "M14.234 10.162 22.977 0"
+  ]
+}

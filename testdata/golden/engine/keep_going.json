@@ -1,0 +1,342 @@
+{
+  "bots": [
+    {
+      "provider": "testbot",
+      "bot_id": "b1",
+      "name": "blog",
+      "title": "",
+      "description": "",
+      "avatar_shape": "",
+      "avatar_color": "",
+      "is_group": false,
+      "member_ids": [],
+      "hidden": false,
+      "gone": false,
+      "running": false,
+      "health": "needs_you",
+      "last_activity_at": "2026-11-13T08:05:06Z",
+      "open_run_id": "run_y2yq5czhzg25w7u7qcj6"
+    }
+  ],
+  "messages": [
+    {
+      "provider": "testbot",
+      "bot_id": "b1",
+      "entry_id": "t1s",
+      "run_id": "run_ucxlre5rbicl4nk5rvr7",
+      "role": "bot",
+      "text": "Done.",
+      "at": "2026-11-13T06:01:00Z",
+      "at_source": "entry",
+      "input_seq": 4
+    },
+    {
+      "provider": "testbot",
+      "bot_id": "b1",
+      "entry_id": "t1u",
+      "run_id": "run_ucxlre5rbicl4nk5rvr7",
+      "role": "user",
+      "text": "Write the post",
+      "at": "2026-11-13T06:00:00Z",
+      "at_source": "entry",
+      "input_seq": 2
+    },
+    {
+      "provider": "testbot",
+      "bot_id": "b1",
+      "entry_id": "t2r",
+      "run_id": "run_y3wyckyo73fxir6fqsgz",
+      "role": "bot",
+      "text": "Listed.",
+      "at": "2026-11-13T06:03:30Z",
+      "at_source": "entry",
+      "input_seq": 8
+    },
+    {
+      "provider": "testbot",
+      "bot_id": "b1",
+      "entry_id": "t2s",
+      "run_id": "run_y3wyckyo73fxir6fqsgz",
+      "role": "bot",
+      "text": "Here is what I would take on.\n- Suggested: Write the launch post - The draft is half done\n- Suggested: Fix the flaky test - It failed twice today",
+      "at": "2026-11-13T06:03:01Z",
+      "at_source": "entry",
+      "input_seq": 7
+    },
+    {
+      "provider": "testbot",
+      "bot_id": "b1",
+      "entry_id": "t2u",
+      "run_id": "run_y3wyckyo73fxir6fqsgz",
+      "role": "user",
+      "text": "Look at what we've been working on in this channel and suggest a few tasks you could take on next. Add them to Suggested.\nWrite each task on its own line as: Suggested: \u003ctitle\u003e - \u003cwhy\u003e",
+      "at": "2026-11-13T06:03:00Z",
+      "at_source": "entry",
+      "input_seq": 6,
+      "keep_going": "suggest"
+    },
+    {
+      "provider": "testbot",
+      "bot_id": "b1",
+      "entry_id": "t3s",
+      "run_id": "run_y2yq5czhzg25w7u7qcj6",
+      "role": "bot",
+      "text": "Need you.",
+      "at": "2026-11-13T06:05:01Z",
+      "at_source": "entry",
+      "input_seq": 12
+    },
+    {
+      "provider": "testbot",
+      "bot_id": "b1",
+      "entry_id": "t3u",
+      "run_id": "run_y2yq5czhzg25w7u7qcj6",
+      "role": "user",
+      "text": "Go ahead with this task: Write the launch post. The draft is half done",
+      "at": "2026-11-13T06:05:00Z",
+      "at_source": "entry",
+      "input_seq": 11,
+      "keep_going": "start"
+    },
+    {
+      "provider": "testbot",
+      "bot_id": "b1",
+      "entry_id": "t4u",
+      "run_id": "run_y2yq5czhzg25w7u7qcj6",
+      "role": "user",
+      "text": "No answer yet. Leave this question open and go on with your next task; you get the answer when the person replies.",
+      "at": "2026-11-13T08:05:06Z",
+      "at_source": "entry",
+      "input_seq": 15,
+      "keep_going": "unanswered"
+    }
+  ],
+  "runs": [
+    {
+      "id": "run_ucxlre5rbicl4nk5rvr7",
+      "provider": "testbot",
+      "bot_id": "b1",
+      "state": "succeeded",
+      "source": "receipt",
+      "trigger": "user",
+      "partial": false,
+      "summary": "Wrote it",
+      "receipt": {
+        "v": 1,
+        "status": "ok",
+        "summary": "Wrote it",
+        "duty": null,
+        "artifacts": null,
+        "needs": null
+      },
+      "opened_at": "2026-11-13T06:00:00Z",
+      "last_activity_at": "2026-11-13T06:01:00Z",
+      "closed_at": "2026-11-13T06:01:00Z",
+      "first_entry_id": "t1u",
+      "last_entry_id": "t1s",
+      "message_count": 2
+    },
+    {
+      "id": "run_y2yq5czhzg25w7u7qcj6",
+      "provider": "testbot",
+      "bot_id": "b1",
+      "state": "waiting_human",
+      "source": "receipt",
+      "trigger": "orus",
+      "partial": false,
+      "summary": "Half done",
+      "receipt": {
+        "v": 1,
+        "status": "blocked",
+        "summary": "Half done",
+        "duty": null,
+        "artifacts": null,
+        "needs": "Which title?"
+      },
+      "opened_at": "2026-11-13T06:05:00Z",
+      "last_activity_at": "2026-11-13T08:05:06Z",
+      "first_entry_id": "t3u",
+      "last_entry_id": "t4u",
+      "message_count": 3
+    },
+    {
+      "id": "run_y3wyckyo73fxir6fqsgz",
+      "provider": "testbot",
+      "bot_id": "b1",
+      "state": "succeeded",
+      "source": "receipt",
+      "trigger": "orus",
+      "partial": false,
+      "summary": "Listed two",
+      "receipt": {
+        "v": 1,
+        "status": "ok",
+        "summary": "Listed two",
+        "duty": null,
+        "artifacts": null,
+        "needs": null
+      },
+      "opened_at": "2026-11-13T06:03:00Z",
+      "last_activity_at": "2026-11-13T06:03:30Z",
+      "closed_at": "2026-11-13T06:03:30Z",
+      "first_entry_id": "t2u",
+      "last_entry_id": "t2r",
+      "message_count": 3
+    }
+  ],
+  "interrupts": [
+    {
+      "id": "int_7mzowfgc4rydv5k7zzcg",
+      "kind": "question",
+      "state": "open",
+      "provider": "testbot",
+      "bot_id": "b1",
+      "run_id": "run_y2yq5czhzg25w7u7qcj6",
+      "title": "Which title?",
+      "details": [
+        {
+          "key": "summary",
+          "value": "Half done"
+        }
+      ],
+      "resolvable": false,
+      "created_at": "2026-11-13T06:05:01Z",
+      "reminded_at": "2026-11-13T08:05:01Z"
+    }
+  ],
+  "artifacts": null,
+  "providers": null,
+  "sends": [
+    {
+      "nonce": "5fe0393f-c682-4098-92a2-8f65e6348433",
+      "client_request_id": "kg_jarpxehf5zjv25iq3w6x",
+      "provider": "testbot",
+      "bot_id": "b1",
+      "state": "queued",
+      "run_id": "run_y2yq5czhzg25w7u7qcj6",
+      "text": "No answer yet. Leave this question open and go on with your next task; you get the answer when the person replies.",
+      "at": "2026-11-13T08:05:05Z",
+      "keep_going": "unanswered"
+    },
+    {
+      "nonce": "69dd086d-7804-4da3-83b0-9020dfd13a64",
+      "client_request_id": "kg_asuamiuyon6gxy7qscum",
+      "provider": "testbot",
+      "bot_id": "b1",
+      "state": "queued",
+      "run_id": "run_y3wyckyo73fxir6fqsgz",
+      "text": "Look at what we've been working on in this channel and suggest a few tasks you could take on next. Add them to Suggested.\nWrite each task on its own line as: Suggested: \u003ctitle\u003e - \u003cwhy\u003e",
+      "at": "2026-11-13T06:02:00Z",
+      "suggest": true,
+      "keep_going": "suggest"
+    },
+    {
+      "nonce": "9a580fc4-12f3-41c5-a7bf-5a404e3de2e3",
+      "client_request_id": "kg_5mcdhtdofwmdtfofnq7e",
+      "provider": "testbot",
+      "bot_id": "b1",
+      "state": "queued",
+      "run_id": "run_y2yq5czhzg25w7u7qcj6",
+      "text": "Go ahead with this task: Write the launch post. The draft is half done",
+      "at": "2026-11-13T06:04:01Z",
+      "suggestion_id": "sug_ggxogpn7mpnn4oju4o2g",
+      "keep_going": "start"
+    }
+  ],
+  "suggestions": [
+    {
+      "id": "sug_ggxogpn7mpnn4oju4o2g",
+      "provider": "testbot",
+      "bot_id": "b1",
+      "title": "Write the launch post",
+      "why": "The draft is half done",
+      "source": "reply",
+      "entry_id": "t2s",
+      "run_id": "run_y3wyckyo73fxir6fqsgz",
+      "state": "started",
+      "at": "2026-11-13T06:03:01Z",
+      "input_seq": 7,
+      "place": 0,
+      "started_at": "2026-11-13T06:04:01Z",
+      "start_nonce": "9a580fc4-12f3-41c5-a7bf-5a404e3de2e3",
+      "start_run_id": "run_y2yq5czhzg25w7u7qcj6",
+      "updated_at": "2026-11-13T06:05:01Z"
+    },
+    {
+      "id": "sug_twdxxvjm6eakmxednoh4",
+      "provider": "testbot",
+      "bot_id": "b1",
+      "title": "Fix the flaky test",
+      "why": "It failed twice today",
+      "source": "reply",
+      "entry_id": "t2s",
+      "run_id": "run_y3wyckyo73fxir6fqsgz",
+      "state": "open",
+      "at": "2026-11-13T06:03:01Z",
+      "input_seq": 7,
+      "place": 1,
+      "updated_at": "2026-11-13T06:03:02Z"
+    }
+  ],
+  "suggest_asks": [
+    {
+      "nonce": "69dd086d-7804-4da3-83b0-9020dfd13a64",
+      "provider": "testbot",
+      "bot_id": "b1",
+      "run_id": "run_y3wyckyo73fxir6fqsgz",
+      "state": "read",
+      "found": 2,
+      "reading": true,
+      "asked_at": "2026-11-13T06:02:00Z",
+      "updated_at": "2026-11-13T06:03:02Z"
+    }
+  ],
+  "keep_going": [
+    {
+      "provider": "testbot",
+      "bot_id": "b1",
+      "on": false,
+      "cap": 3,
+      "time_zone": "Asia/Jerusalem",
+      "changed_at": "2026-11-13T09:00:00Z",
+      "off": "stop",
+      "day": "2026-11-13",
+      "starts": 2,
+      "last_start_at": "2026-11-13T06:04:01Z",
+      "errors": 0,
+      "step": {
+        "id": "kg_5mcdhtdofwmdtfofnq7e",
+        "kind": "start",
+        "state": "sent",
+        "at": "2026-11-13T06:03:31Z",
+        "due_at": "2026-11-13T06:04:00Z",
+        "text": "Go ahead with this task: Write the launch post. The draft is half done",
+        "suggestion_id": "sug_ggxogpn7mpnn4oju4o2g",
+        "title": "Write the launch post",
+        "nonce": "9a580fc4-12f3-41c5-a7bf-5a404e3de2e3",
+        "sent_at": "2026-11-13T06:04:01Z",
+        "run_id": "run_y2yq5czhzg25w7u7qcj6"
+      },
+      "poke": {
+        "id": "kg_jarpxehf5zjv25iq3w6x",
+        "kind": "unanswered",
+        "state": "sent",
+        "at": "2026-11-13T08:05:01Z",
+        "due_at": "2026-11-13T08:05:01Z",
+        "text": "No answer yet. Leave this question open and go on with your next task; you get the answer when the person replies.",
+        "for_run": "run_y2yq5czhzg25w7u7qcj6",
+        "interrupt_id": "int_7mzowfgc4rydv5k7zzcg",
+        "nonce": "5fe0393f-c682-4098-92a2-8f65e6348433",
+        "sent_at": "2026-11-13T08:05:05Z",
+        "run_id": "run_y2yq5czhzg25w7u7qcj6"
+      },
+      "ended": {
+        "run_id": "run_y3wyckyo73fxir6fqsgz",
+        "state": "succeeded",
+        "at": "2026-11-13T06:03:30Z"
+      },
+      "progress_at": "2026-11-13T06:05:01Z",
+      "updated_at": "2026-11-13T09:00:00Z"
+    }
+  ]
+}

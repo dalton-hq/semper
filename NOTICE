@@ -1,0 +1,13 @@
+Semper
+Copyright 2026 Dalton AI and the Semper authors.
+
+This product includes software developed by Dalton AI (https://github.com/dalton-hq).
+Licensed under the Apache License, Version 2.0. See LICENSE.
+
+Semper is not affiliated with, endorsed by, or sponsored by Anthropic, OpenAI,
+Meta, Nous Research, Rakazo, xAI, SpaceXAI, SpaceX Super Intelligence (SpaceXSI),
+Cursor, Anysphere, or the maker of any other agent platform it connects to. Their names
+and logos belong to their owners.
+
+Files from others, under their own licenses, are listed in THIRD_PARTY_NOTICES.md.
+The code from others in each release, with its licenses, is in THIRD_PARTY_LICENSES.txt.

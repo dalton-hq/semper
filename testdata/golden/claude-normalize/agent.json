@@ -1,0 +1,636 @@
+{
+  "kind": "user_message",
+  "entry_id": "sesn_01chat:sevt_101",
+  "seq": 1794730500250,
+  "at": "2026-11-15T08:15:00.25Z",
+  "at_source": "entry",
+  "role": "user",
+  "text": "Where is my order #1234?",
+  "trigger": "user"
+}
+{
+  "kind": "system_note",
+  "entry_id": "sesn_01chat:sevt_102",
+  "seq": 1794730501250,
+  "at": "2026-11-15T08:15:01.25Z",
+  "at_source": "entry",
+  "role": "system",
+  "text": "Used web_fetch. Allowed by this agent's rule in Claude.",
+  "tool_steps": [
+    {
+      "tool": "web_fetch",
+      "target": "https://shop.example.com/orders/1234",
+      "call_id": "sevt_102"
+    }
+  ]
+}
+{
+  "kind": "system_note",
+  "entry_id": "sesn_01chat:sevt_103",
+  "seq": 1794730502250,
+  "at": "2026-11-15T08:15:02.25Z",
+  "at_source": "entry",
+  "role": "system",
+  "text": "web_fetch finished",
+  "tool_steps": [
+    {
+      "tool": "web_fetch",
+      "call_id": "sevt_102",
+      "result": true
+    }
+  ]
+}
+{
+  "kind": "bot_message",
+  "entry_id": "sesn_01chat:sevt_104",
+  "seq": 1794730503250,
+  "at": "2026-11-15T08:15:03.25Z",
+  "at_source": "entry",
+  "role": "bot",
+  "text": "It shipped yesterday. Tracking: https://track.example.com/1234.",
+  "links": [
+    {
+      "url": "https://track.example.com/1234",
+      "context": "It shipped yesterday. Tracking: track.example.com/1234."
+    }
+  ]
+}
+{
+  "kind": "user_message",
+  "entry_id": "sesn_01cron:sevt_110",
+  "seq": 1794733200000,
+  "at": "2026-11-15T09:00:00Z",
+  "at_source": "entry",
+  "role": "user",
+  "text": "Compile yesterday's orders into report.md.",
+  "trigger": "schedule",
+  "routine_id": "depl_01daily"
+}
+{
+  "kind": "bot_message",
+  "entry_id": "sesn_01cron:sevt_111",
+  "seq": 1794733260000,
+  "at": "2026-11-15T09:01:00Z",
+  "at_source": "entry",
+  "role": "bot",
+  "text": "Wrote report.md.",
+  "receipt": {
+    "v": 1,
+    "status": "ok",
+    "summary": "Daily report written",
+    "duty": null,
+    "artifacts": null,
+    "needs": null
+  },
+  "routine_id": "depl_01daily"
+}
+{
+  "kind": "user_message",
+  "entry_id": "sesn_01semper:sevt_120",
+  "seq": 1794734000000,
+  "at": "2026-11-15T09:13:20Z",
+  "at_source": "entry",
+  "role": "user",
+  "text": "Clean the build folder and rebuild.",
+  "trigger": "user",
+  "from_semper": true
+}
+{
+  "kind": "bot_message",
+  "entry_id": "sesn_01semper:sevt_121",
+  "seq": 1794734001000,
+  "at": "2026-11-15T09:13:21Z",
+  "at_source": "entry",
+  "role": "approval",
+  "text": "Run: rm -rf ./build \u0026\u0026 npm run build",
+  "ask": {
+    "kind": "permission",
+    "open": true,
+    "resolvable": true,
+    "title": "Run: rm -rf ./build \u0026\u0026 npm run build",
+    "request_id": "sevt_121",
+    "details": [
+      {
+        "key": "tool",
+        "value": "bash"
+      },
+      {
+        "key": "command",
+        "value": "rm -rf ./build \u0026\u0026 npm run build"
+      }
+    ],
+    "run_id": "sesn_01semper"
+  }
+}
+{
+  "kind": "bot_message",
+  "entry_id": "sesn_01semper:sevt_121",
+  "seq": 1794734001000,
+  "at": "2026-11-15T09:13:21Z",
+  "at_source": "entry",
+  "role": "approval",
+  "text": "Run: rm -rf ./build \u0026\u0026 npm run build",
+  "ask": {
+    "kind": "permission",
+    "open": false,
+    "resolvable": false,
+    "title": "Run: rm -rf ./build \u0026\u0026 npm run build",
+    "status": "approved",
+    "request_id": "sevt_121",
+    "details": [
+      {
+        "key": "tool",
+        "value": "bash"
+      },
+      {
+        "key": "command",
+        "value": "rm -rf ./build \u0026\u0026 npm run build"
+      }
+    ],
+    "answer": "Allowed once",
+    "run_id": "sesn_01semper"
+  }
+}
+{
+  "kind": "bot_message",
+  "entry_id": "sesn_01semper:sevt_121",
+  "seq": 1794734001000,
+  "at": "2026-11-15T09:13:21Z",
+  "at_source": "entry",
+  "role": "approval",
+  "text": "Run: rm -rf ./build \u0026\u0026 npm run build",
+  "ask": {
+    "kind": "permission",
+    "open": false,
+    "resolvable": false,
+    "title": "Run: rm -rf ./build \u0026\u0026 npm run build",
+    "status": "denied",
+    "request_id": "sevt_121",
+    "details": [
+      {
+        "key": "tool",
+        "value": "bash"
+      },
+      {
+        "key": "command",
+        "value": "rm -rf ./build \u0026\u0026 npm run build"
+      }
+    ],
+    "answer": "Denied",
+    "run_id": "sesn_01semper"
+  }
+}
+{
+  "kind": "bot_message",
+  "entry_id": "sesn_01semper:sevt_121",
+  "seq": 1794734001000,
+  "at": "2026-11-15T09:13:21Z",
+  "at_source": "entry",
+  "role": "approval",
+  "text": "Run: rm -rf ./build \u0026\u0026 npm run build",
+  "ask": {
+    "kind": "permission",
+    "open": false,
+    "resolvable": false,
+    "title": "Run: rm -rf ./build \u0026\u0026 npm run build",
+    "status": "ended",
+    "request_id": "sevt_121",
+    "details": [
+      {
+        "key": "tool",
+        "value": "bash"
+      },
+      {
+        "key": "command",
+        "value": "rm -rf ./build \u0026\u0026 npm run build"
+      }
+    ],
+    "run_id": "sesn_01semper"
+  }
+}
+{
+  "kind": "system_note",
+  "entry_id": "sesn_01semper:sevt_122",
+  "seq": 1794734005000,
+  "at": "2026-11-15T09:13:25Z",
+  "at_source": "entry",
+  "role": "system",
+  "text": "Allowed bash once"
+}
+{
+  "kind": "system_note",
+  "entry_id": "sesn_01semper:sevt_123",
+  "seq": 1794734010000,
+  "at": "2026-11-15T09:13:30Z",
+  "at_source": "entry",
+  "role": "system",
+  "text": "bash failed",
+  "tool_steps": [
+    {
+      "tool": "bash",
+      "call_id": "sevt_121",
+      "result": true,
+      "failed": true
+    }
+  ]
+}
+{
+  "kind": "system_note",
+  "entry_id": "sesn_01semper:sevt_124",
+  "seq": 1794734011000,
+  "at": "2026-11-15T09:13:31Z",
+  "at_source": "entry",
+  "role": "system",
+  "text": "Denied bash: Not on main"
+}
+{
+  "kind": "bot_message",
+  "entry_id": "sesn_01semper:sevt_125",
+  "seq": 1794734012000,
+  "at": "2026-11-15T09:13:32Z",
+  "at_source": "entry",
+  "role": "approval",
+  "text": "Use linear: create_issue",
+  "ask": {
+    "kind": "permission",
+    "open": true,
+    "resolvable": true,
+    "title": "Use linear: create_issue",
+    "request_id": "sevt_125",
+    "details": [
+      {
+        "key": "tool",
+        "value": "linear: create_issue"
+      },
+      {
+        "key": "input",
+        "value": "{\"title\":\"Build is red\"}"
+      },
+      {
+        "key": "why",
+        "value": "Claude's auto mode could not decide, so it asks you."
+      }
+    ],
+    "run_id": "sesn_01semper"
+  }
+}
+{
+  "kind": "system_note",
+  "entry_id": "sesn_01semper:sevt_126",
+  "seq": 1794734013000,
+  "at": "2026-11-15T09:13:33Z",
+  "at_source": "entry",
+  "role": "system",
+  "text": "Claude's auto mode blocked bash as high risk. It did not run."
+}
+{
+  "kind": "system_note",
+  "entry_id": "sesn_01semper:sevt_127",
+  "seq": 1794734014000,
+  "at": "2026-11-15T09:13:34Z",
+  "at_source": "entry",
+  "role": "system",
+  "text": "Used read. Approved by Claude's auto mode.",
+  "tool_steps": [
+    {
+      "tool": "read",
+      "target": "/workspace/README.md",
+      "call_id": "sevt_127"
+    }
+  ]
+}
+{
+  "kind": "system_note",
+  "entry_id": "sesn_01semper:sevt_128",
+  "seq": 1794734015000,
+  "at": "2026-11-15T09:13:35Z",
+  "at_source": "entry",
+  "role": "system",
+  "text": "Claude did not run write: the tool is not turned on for this agent."
+}
+{
+  "kind": "system_note",
+  "entry_id": "sesn_01semper:sevt_129",
+  "seq": 1794734016000,
+  "at": "2026-11-15T09:13:36Z",
+  "at_source": "entry",
+  "role": "system",
+  "text": "Waits for the app that runs the custom tool lookup_customer.",
+  "tool_steps": [
+    {
+      "tool": "lookup_customer",
+      "call_id": "sevt_129"
+    }
+  ]
+}
+{
+  "kind": "system_note",
+  "entry_id": "sesn_01semper:sevt_130",
+  "seq": 1794734017000,
+  "at": "2026-11-15T09:13:37Z",
+  "at_source": "entry",
+  "role": "system",
+  "text": "The app answered lookup_customer.",
+  "tool_steps": [
+    {
+      "tool": "lookup_customer",
+      "call_id": "sevt_129",
+      "result": true
+    }
+  ]
+}
+{
+  "kind": "system_note",
+  "entry_id": "sesn_01semper:sevt_131",
+  "seq": 1794734018000,
+  "at": "2026-11-15T09:13:38Z",
+  "at_source": "entry",
+  "role": "system",
+  "text": "Stopped.",
+  "turn_ended": true
+}
+{
+  "kind": "system_note",
+  "entry_id": "sesn_01semper:sevt_132",
+  "seq": 1794734019000,
+  "at": "2026-11-15T09:13:39Z",
+  "at_source": "entry",
+  "role": "system",
+  "text": "Stopped after its retries ran out.",
+  "turn_ended": true,
+  "turn_failed": true,
+  "failed_why": "Stopped after its retries ran out"
+}
+{
+  "kind": "system_note",
+  "entry_id": "sesn_01semper:sevt_133",
+  "seq": 1794734020000,
+  "at": "2026-11-15T09:13:40Z",
+  "at_source": "entry",
+  "role": "system",
+  "text": "Stopped: this session reached its budget. Raise it in Claude to go on.",
+  "turn_ended": true,
+  "turn_failed": true,
+  "failed_why": "This session reached its budget. Raise it in Claude to go on"
+}
+{
+  "kind": "system_note",
+  "entry_id": "sesn_01semper:sevt_134",
+  "seq": 1794734021000,
+  "at": "2026-11-15T09:13:41Z",
+  "at_source": "entry",
+  "role": "system",
+  "text": "Error: The model is overloaded. Retrying."
+}
+{
+  "kind": "system_note",
+  "entry_id": "sesn_01semper:sevt_135",
+  "seq": 1794734022000,
+  "at": "2026-11-15T09:13:42Z",
+  "at_source": "entry",
+  "role": "system",
+  "text": "The session ended."
+}
+{
+  "kind": "user_message",
+  "entry_id": "sesn_01semper:sevt_136",
+  "seq": 1794734023000,
+  "at": "2026-11-15T09:13:43Z",
+  "at_source": "entry",
+  "role": "user",
+  "text": "What is in this?\n[redacted]",
+  "trigger": "user",
+  "from_semper": true,
+  "attachments": [
+    {
+      "mime": "image"
+    },
+    {
+      "id": "2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881",
+      "name": "notes.txt",
+      "mime": "text/plain",
+      "size": 1
+    }
+  ]
+}
+{
+  "kind": "system_note",
+  "entry_id": "sesn_01semper:sevt_137",
+  "seq": 1794734024000,
+  "at": "2026-11-15T09:13:44Z",
+  "at_source": "entry",
+  "role": "system",
+  "text": "System message: The user's timezone is Asia/Jerusalem."
+}
+{
+  "kind": "user_message",
+  "entry_id": "sesn_01semper:sevt_138",
+  "seq": 1794734025000,
+  "at": "2026-11-15T09:13:45Z",
+  "at_source": "entry",
+  "role": "user",
+  "text": "Outcome: Build a DCF model in model.xlsx",
+  "trigger": "user"
+}
+{
+  "kind": "bot_message",
+  "entry_id": "sesn_01semper:sevt_139",
+  "seq": 1794734026000,
+  "at": "2026-11-15T09:13:46Z",
+  "at_source": "entry",
+  "role": "bot",
+  "text": "Colors: red and \n[redacted]"
+}
+{
+  "kind": "unknown",
+  "entry_id": "sesn_01semper:sevt_140",
+  "seq": 1794734027000,
+  "at": "2026-11-15T09:13:47Z",
+  "at_source": "entry",
+  "role": "other"
+}
+{
+  "kind": "user_message",
+  "entry_id": "sesn_01semper:sevt_141",
+  "seq": 1794734028000,
+  "at": "2026-11-15T09:30:00Z",
+  "at_source": "seen",
+  "role": "user",
+  "text": "old clock",
+  "trigger": "user",
+  "from_semper": true
+}
+{
+  "kind": "system_note",
+  "entry_id": "sesn_01semper:sevt_142",
+  "seq": 1794734029000,
+  "at": "2026-11-15T09:30:00Z",
+  "at_source": "seen",
+  "role": "system",
+  "text": "Claude wrote an empty reply."
+}
+{
+  "kind": "bot_message",
+  "entry_id": "broken",
+  "at": "2026-11-15T09:13:48Z",
+  "at_source": "entry",
+  "role": "approval",
+  "text": "Run: ls",
+  "ask": {
+    "kind": "permission",
+    "open": true,
+    "resolvable": false,
+    "title": "Run: ls",
+    "details": [
+      {
+        "key": "tool",
+        "value": "bash"
+      },
+      {
+        "key": "command",
+        "value": "ls"
+      }
+    ]
+  }
+}
+{
+  "kind": "unknown",
+  "entry_id": "x1",
+  "at": "2026-11-15T09:30:00Z",
+  "at_source": "seen",
+  "role": "other"
+}
+{
+  "kind": "user_message",
+  "entry_id": "sesn_01semper:sevt_143",
+  "seq": 1794734029000,
+  "at": "2026-11-15T09:13:49Z",
+  "at_source": "entry",
+  "role": "user",
+  "text": "Why does this fail?",
+  "trigger": "user",
+  "from_semper": true,
+  "attachments": [
+    {
+      "id": "9f2c0a5b7d3e4f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8",
+      "mime": "image/png",
+      "size": 48213
+    },
+    {
+      "name": "Q3 plan.pdf",
+      "mime": "application/pdf"
+    }
+  ]
+}
+{
+  "kind": "usage",
+  "entry_id": "sesn_01chat:sevt_105",
+  "seq": 1794730503300,
+  "at": "2026-11-15T08:15:03.3Z",
+  "at_source": "entry",
+  "role": "system",
+  "tokens": {
+    "input": 3571,
+    "output": 727,
+    "cache_read": 6656,
+    "cache_write": 12
+  }
+}
+{
+  "kind": "usage",
+  "entry_id": "sesn_01chat:sevt_106",
+  "seq": 1794730503400,
+  "at": "2026-11-15T08:15:03.4Z",
+  "at_source": "entry",
+  "role": "system"
+}
+{
+  "kind": "system_note",
+  "entry_id": "sesn_01semper:sevt_144",
+  "seq": 1794734030000,
+  "at": "2026-11-15T09:13:50Z",
+  "at_source": "entry",
+  "role": "system",
+  "text": "Used linear: get_issue",
+  "tool_steps": [
+    {
+      "tool": "linear: get_issue",
+      "target": "build is red",
+      "call_id": "sevt_144"
+    }
+  ]
+}
+{
+  "kind": "system_note",
+  "entry_id": "sesn_01semper:sevt_145",
+  "seq": 1794734031000,
+  "at": "2026-11-15T09:13:51Z",
+  "at_source": "entry",
+  "role": "system",
+  "text": "linear: get_issue failed",
+  "tool_steps": [
+    {
+      "tool": "linear: get_issue",
+      "call_id": "sevt_144",
+      "result": true,
+      "failed": true
+    }
+  ]
+}
+{
+  "kind": "system_note",
+  "entry_id": "sesn_01semper:sevt_163",
+  "seq": 1794734040000,
+  "at": "2026-11-15T09:14:00Z",
+  "at_source": "entry",
+  "role": "system",
+  "text": "Error: Your credit balance is too low.",
+  "turn_ended": true,
+  "turn_failed": true,
+  "failed_why": "Your credit balance is too low"
+}
+{
+  "kind": "system_note",
+  "entry_id": "sesn_01semper:sevt_164",
+  "seq": 1794734041000,
+  "at": "2026-11-15T09:14:01Z",
+  "at_source": "entry",
+  "role": "system",
+  "text": "Error: something went wrong in the session.",
+  "turn_ended": true,
+  "turn_failed": true,
+  "failed_why": "Something went wrong in the session"
+}
+{
+  "kind": "system_note",
+  "entry_id": "sesn_01semper:sevt_165",
+  "seq": 1794734042000,
+  "at": "2026-11-15T09:14:02Z",
+  "at_source": "entry",
+  "role": "system",
+  "text": "Claude refused this: This request may help someone attack a system.",
+  "turn_ended": true,
+  "turn_failed": true,
+  "failed_why": "Claude refused this: This request may help someone attack a system"
+}
+{
+  "kind": "system_note",
+  "entry_id": "sesn_01semper:sevt_166",
+  "seq": 1794734043000,
+  "at": "2026-11-15T09:14:03Z",
+  "at_source": "entry",
+  "role": "system",
+  "text": "Claude refused this and did not say why.",
+  "turn_ended": true,
+  "turn_failed": true,
+  "failed_why": "Claude refused this and did not say why"
+}
+{
+  "kind": "system_note",
+  "entry_id": "sesn_01semper:sevt_167",
+  "seq": 1794734044000,
+  "at": "2026-11-15T09:14:04Z",
+  "at_source": "entry",
+  "role": "system",
+  "text": "Stopped: something new."
+}

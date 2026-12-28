@@ -1,0 +1,13 @@
+# The phone shell. Its own package, like apps/desktop.
+packages:
+  - "."
+
+# Only install versions published at least 14 days ago (DECISIONS 022).
+minimumReleaseAge: 20160
+
+# Capacitor 9.0.0 turns 14 days old at 2026-12-14 16:24 UTC; this lockfile was
+# made that morning (DECISIONS 241). Drop these lines once it has.
+minimumReleaseAgeExclude:
+  - "@capacitor/android@9.0.0"
+  - "@capacitor/cli@9.0.0"
+  - "@capacitor/core@9.0.0"

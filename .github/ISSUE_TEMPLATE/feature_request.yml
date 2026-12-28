@@ -1,0 +1,43 @@
+name: Feature request
+description: Something Semper should do that it does not do yet.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Search the open issues first: someone may have asked already. For an open-ended idea, start a thread in Discussions instead.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What you are trying to do
+      description: The situation, in your own words. What do your agents do, and where does Semper get in the way or fall short?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help
+      description: What Semper could do about it. A sketch or a sentence is enough.
+    validations:
+      required: true
+  - type: dropdown
+    id: provider
+    attributes:
+      label: Which platform
+      multiple: true
+      options:
+        - Grok Bot
+        - Hermes Agent
+        - Claude Managed Agents
+        - Claude Code routines
+        - Claude Desktop local tasks
+        - A platform Semper does not read yet
+        - Any platform
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: Semper's rules
+      description: Semper never approves anything by itself and never sends without your click (README, What Semper never does).
+      options:
+        - label: This keeps every send and answer behind a click with Undo.
+          required: true

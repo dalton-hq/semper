@@ -1,0 +1,228 @@
+{
+  "kind": "bot_message",
+  "entry_id": "c1",
+  "at": "2026-11-15T08:00:00Z",
+  "at_source": "entry",
+  "role": "bot",
+  "text": "Checked in: Daily post"
+}
+{
+  "kind": "bot_message",
+  "entry_id": "c2",
+  "at": "2026-11-15T08:00:00Z",
+  "at_source": "entry",
+  "role": "bot",
+  "text": "Checked in."
+}
+{
+  "kind": "bot_message",
+  "entry_id": "r1",
+  "at": "2026-11-15T08:15:00Z",
+  "at_source": "entry",
+  "role": "bot",
+  "text": "Drafted a post on OOMKilled triage and opened a PR",
+  "receipt": {
+    "v": 1,
+    "status": "ok",
+    "summary": "Drafted a post on OOMKilled triage and opened a PR",
+    "duty": "blog-daily",
+    "artifacts": [
+      {
+        "kind": "link",
+        "url": "https://github.com/org/site/pull/142",
+        "title": "OOMKilled triage"
+      }
+    ],
+    "needs": null
+  }
+}
+{
+  "kind": "bot_message",
+  "entry_id": "r2",
+  "at": "2026-11-15T08:15:00Z",
+  "at_source": "entry",
+  "role": "bot",
+  "text": "The deploy key was refused",
+  "receipt": {
+    "v": 1,
+    "status": "failed",
+    "summary": "The deploy key was refused",
+    "duty": null,
+    "artifacts": null,
+    "needs": null
+  }
+}
+{
+  "kind": "bot_message",
+  "entry_id": "r3",
+  "at": "2026-11-15T08:15:00Z",
+  "at_source": "entry",
+  "role": "bot",
+  "text": "Which repo should the post go to?",
+  "receipt": {
+    "v": 1,
+    "status": "blocked",
+    "summary": "Which repo should the post go to?",
+    "duty": null,
+    "artifacts": null,
+    "needs": "Which repo should the post go to?"
+  }
+}
+{
+  "kind": "bot_message",
+  "entry_id": "r4",
+  "at": "2026-11-15T08:15:00Z",
+  "at_source": "entry",
+  "role": "bot",
+  "text": "Half way: outline done",
+  "links": [
+    {
+      "url": "https://docs.example.com/outline"
+    }
+  ]
+}
+{
+  "kind": "bot_message",
+  "entry_id": "r5",
+  "at": "2026-11-15T08:15:00Z",
+  "at_source": "entry",
+  "role": "bot",
+  "text": "Odd status"
+}
+{
+  "kind": "bot_message",
+  "entry_id": "a1",
+  "at": "2026-11-15T08:16:40Z",
+  "at_source": "entry",
+  "role": "bot",
+  "text": "Publish the weekly changelog post?",
+  "ask": {
+    "kind": "choice",
+    "open": true,
+    "resolvable": true,
+    "title": "Publish the weekly changelog post?",
+    "request_id": "a1",
+    "details": [
+      {
+        "key": "urgency",
+        "value": "high"
+      }
+    ],
+    "options": [
+      {
+        "label": "Publish",
+        "value": "Publish"
+      },
+      {
+        "label": "Hold until Monday",
+        "value": "Hold until Monday"
+      }
+    ],
+    "allow_custom": true
+  }
+}
+{
+  "kind": "bot_message",
+  "entry_id": "a2",
+  "at": "2026-11-15T08:16:40Z",
+  "at_source": "entry",
+  "role": "bot",
+  "text": "\u003cimg src=x onerror=alert(1)\u003e red what next?",
+  "ask": {
+    "kind": "choice",
+    "open": true,
+    "resolvable": true,
+    "title": "\u003cimg src=x onerror=alert(1)\u003e red what next?",
+    "request_id": "a2",
+    "allow_custom": true
+  }
+}
+{
+  "kind": "system_note",
+  "entry_id": "p1",
+  "at": "2026-11-15T08:18:20Z",
+  "at_source": "entry",
+  "role": "system",
+  "text": "Picked up 2 messages from Semper.",
+  "delivered": [
+    "n1:sent",
+    "n2:answer"
+  ]
+}
+{
+  "kind": "system_note",
+  "entry_id": "p2",
+  "at": "2026-11-15T08:18:20Z",
+  "at_source": "entry",
+  "role": "system",
+  "text": "Picked up 1 message from Semper.",
+  "delivered": [
+    "n3:sent"
+  ]
+}
+{
+  "kind": "bot_message",
+  "entry_id": "r6",
+  "at": "2026-11-17T09:30:00Z",
+  "at_source": "seen",
+  "role": "bot",
+  "text": "Old clock",
+  "receipt": {
+    "v": 1,
+    "status": "ok",
+    "summary": "Old clock",
+    "duty": null,
+    "artifacts": null,
+    "needs": null
+  }
+}
+{
+  "kind": "unknown",
+  "entry_id": "x1",
+  "at": "2026-11-15T08:18:20Z",
+  "at_source": "entry",
+  "role": "other"
+}
+{
+  "kind": "system_note",
+  "entry_id": "s1",
+  "at": "2026-11-15T08:20:00Z",
+  "at_source": "entry",
+  "role": "system",
+  "text": "Suggested 2 tasks.",
+  "suggestions": [
+    {
+      "title": "Write the launch post",
+      "why": "The draft is half done"
+    },
+    {
+      "title": "Fix the flaky test"
+    }
+  ]
+}
+{
+  "kind": "system_note",
+  "entry_id": "s2",
+  "at": "2026-11-15T08:20:00Z",
+  "at_source": "entry",
+  "role": "system",
+  "text": "Suggested 5 tasks.",
+  "suggestions": [
+    {
+      "title": "\u003cb\u003eBold\u003c/b\u003e red",
+      "why": "text only"
+    },
+    {
+      "title": "One"
+    },
+    {
+      "title": "Two"
+    },
+    {
+      "title": "Three"
+    },
+    {
+      "title": "Four"
+    }
+  ]
+}

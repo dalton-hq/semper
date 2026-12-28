@@ -1,0 +1,678 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Semper: all your bots in one place</title>
+  <meta name="description" content="Semper is an open-source, local-first app that keeps all your bots in one place. What needs you comes to you, you answer it there, and nothing goes out without your click. Supported now: Hermes Agent and Grok Bot. Soon: Claude Duet, OpenAI dots and Meta Muse.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#111113" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f9f9fb" media="(prefers-color-scheme: light)">
+  <meta name="referrer" content="no-referrer">
+  <link rel="canonical" href="https://dalton-hq.github.io/semper/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://dalton-hq.github.io/semper/">
+  <meta property="og:site_name" content="Semper">
+  <meta property="og:title" content="Semper: all your bots in one place">
+  <meta property="og:description" content="Open source and local first. Every bot you run, on every platform, in one place. What needs you comes to you, and nothing goes out without your click.">
+  <meta property="og:image" content="https://dalton-hq.github.io/semper/assets/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="All your bots. One place. Semper: open source, local first.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to the content</a>
+
+<header class="top" id="top">
+  <div class="wrap bar">
+    <a class="brand" href="#top">
+      <picture>
+        <source srcset="assets/semper-wordmark.svg" media="(prefers-color-scheme: light)">
+        <img src="assets/semper-wordmark-white.svg" alt="Semper" width="112" height="33">
+      </picture>
+    </a>
+    <nav class="bar-nav" aria-label="On this page">
+      <a href="#lights">Lights</a>
+      <a href="#click">Your click</a>
+      <a href="#ask">Ask</a>
+      <a href="#providers">Providers</a>
+    </nav>
+    <a class="bar-code tool" href="https://github.com/dalton-hq/semper"><span class="ti" data-icon="code" data-name="GitHub" aria-hidden="true"></span><span class="bar-code-name">GitHub</span><span class="gh-stars" hidden><span class="ti" data-icon="star" aria-hidden="true"></span><span class="gh-stars-n"></span></span></a>
+    <a class="bar-dl" href="#download">Get it</a>
+  </div>
+
+  <div class="wrap hero">
+    <h1 class="hero-title">All your bots.<br>One&nbsp;place<span class="hero-light" aria-hidden="true"><span class="pond"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span><span class="light-shape" data-shape="dot-ring"></span></span></h1>
+    <div class="hero-side">
+      <p class="lead">Semper watches your bots. When one has a question, needs a choice or misses a deadline, it lands in one Inbox, and you answer it right there, whoever makes it.</p>
+      <p class="lead-2">Local first and open source. It connects bots on seven platforms, and <a href="#providers">says which are proven</a> and which are not yet.</p>
+      <div class="actions">
+        <a class="btn btn-main btn-dl" href="https://github.com/dalton-hq/semper/releases/latest/download/Semper-mac-arm64.dmg">Download for Mac<span class="btn-ico" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M8 2.75v10.5M3.5 8.75 8 13.25l4.5-4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+        <a class="btn" href="#download">All downloads</a>
+      </div>
+      <div class="hero-notes">
+        <p>For Apple silicon. It opens with no warning.</p>
+      </div>
+      <div class="cmd" data-status>
+        <p>Or in a terminal, on a Mac or on Linux:</p>
+        <code>curl -fsSL https://github.com/dalton-hq/semper/releases/latest/download/install.sh | sh</code>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+  <section class="show" aria-labelledby="show-title">
+    <h2 class="sr-only" id="show-title">The Inbox, with demo bots</h2>
+    <figure class="wrap show-fig">
+      <div class="bezel">
+        <div class="win">
+          <div class="app">
+
+            <div class="sb" aria-hidden="true">
+              <div class="sb-head">
+                <span class="dots"><span></span><span></span><span></span></span>
+                <picture class="sb-mark">
+                  <source srcset="assets/semper-wordmark.svg" media="(prefers-color-scheme: light)">
+                  <img src="assets/semper-wordmark-white.svg" alt="" width="78" height="23">
+                </picture>
+                <span class="glyph">
+                  <svg viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="4.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="m10.5 10.5 3.5 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </span>
+                <span class="glyph">
+                  <svg viewBox="0 0 16 16" fill="none"><rect x="1.625" y="2.625" width="12.75" height="10.75" rx="2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 3v10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </span>
+              </div>
+              <div class="sb-nav">
+                <div class="sb-new">New chat <span class="kbd">⇧⌘O</span></div>
+                <div class="sb-link" data-current>Inbox
+                  <span class="count swap"><span class="was">3</span><span class="now">2</span></span>
+                </div>
+              </div>
+              <p class="sb-label">Favorites</p>
+              <div class="sb-list">
+                <div class="sb-agent" data-needs data-starred>
+                  <span class="light-slot swap"><span class="was"><span class="light-shape" data-shape="dot-ring"></span></span><span class="now"><span class="light-shape" data-shape="streak-dot"></span></span></span>
+                  <span class="sb-name"><span class="monogram" data-letters="H"></span>Hermes</span>
+                  <span class="sb-when">just now</span>
+                  <span class="sb-star"><svg viewBox="0 0 16 16" fill="none"><path d="M8 1.9l1.83 3.71 4.1.6-2.97 2.89.7 4.08L8 11.25l-3.66 1.93.7-4.08-2.97-2.89 4.1-.6z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                  <span class="sb-preview swap"><span class="was">Which environment?</span><span class="now">Going with Staging.</span></span>
+                </div>
+                <div class="sb-agent" data-starred>
+                  <span class="light-slot"><span class="light-shape" data-shape="streak"></span></span>
+                  <span class="sb-name"><span class="monogram" data-letters="G"></span>planner</span>
+                  <span class="sb-when">50 min</span>
+                  <span class="sb-star"><svg viewBox="0 0 16 16" fill="none"><path d="M8 1.9l1.83 3.71 4.1.6-2.97 2.89.7 4.08L8 11.25l-3.66 1.93.7-4.08-2.97-2.89 4.1-.6z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                  <span class="sb-preview">Your brief is ready: 5 meetings</span>
+                </div>
+              </div>
+              <p class="sb-new-group">New group</p>
+              <p class="sb-label">Agents</p>
+              <div class="sb-list">
+                <div class="sb-agent" data-needs>
+                  <span class="light-slot"><span class="light-shape" data-shape="dot-ring"></span></span>
+                  <span class="sb-name"><span class="monogram" data-letters="G"></span>travel</span>
+                  <span class="sb-when">4 min</span>
+                  <span class="sb-preview">Which flight should I hold for Lisbon?</span>
+                </div>
+                <div class="sb-agent" data-needs>
+                  <span class="light-slot"><span class="light-shape" data-shape="ring"></span></span>
+                  <span class="sb-name"><span class="monogram" data-letters="H"></span>daily-review</span>
+                  <span class="sb-when">07:30</span>
+                  <span class="sb-preview">Missed a deadline: Yesterday's notes</span>
+                </div>
+                <div class="sb-agent">
+                  <span class="light-slot"><span class="light-shape" data-shape="streak-dot"></span></span>
+                  <span class="sb-name"><span class="monogram" data-letters="G"></span>studio</span>
+                  <span class="sb-when">just now</span>
+                  <span class="sb-preview">Drafting the spring post</span>
+                </div>
+                <div class="sb-agent">
+                  <span class="light-slot"><span class="light-shape" data-shape="streak"></span></span>
+                  <span class="sb-name"><span class="monogram" data-letters="H"></span>builder</span>
+                  <span class="sb-when">28 min</span>
+                  <span class="sb-preview">Compared three build caches and opened a PR</span>
+                </div>
+                <div class="sb-agent">
+                  <span class="light-slot"><span class="light-shape" data-shape="streak-broken"></span></span>
+                  <span class="sb-name"><span class="monogram" data-letters="H"></span>triage</span>
+                  <span class="sb-when">43 min</span>
+                  <span class="sb-preview">Could not read alerts: the API timed out</span>
+                </div>
+                <div class="sb-agent">
+                  <span class="light-slot"><span class="light-shape" data-shape="streak-hollow"></span></span>
+                  <span class="sb-name"><span class="monogram" data-letters="G"></span>scout</span>
+                  <span class="sb-when">08:10</span>
+                  <span class="sb-preview">Read 14 release notes</span>
+                </div>
+              </div>
+              <div class="sb-foot">
+                <p class="sb-providers"><span class="sb-prov"><span class="monogram" data-letters="H"></span>Hermes</span><span class="sb-prov"><span class="monogram" data-letters="G"></span>Grok Bot</span></p>
+                <div class="sb-link">Settings <span class="kbd">⌘,</span></div>
+              </div>
+            </div>
+
+            <div class="mn">
+              <div class="tb" aria-hidden="true">
+                <span class="dots"><span></span><span></span><span></span></span>
+                <span class="glyph tb-toggle">
+                  <svg viewBox="0 0 16 16" fill="none"><rect x="1.625" y="2.625" width="12.75" height="10.75" rx="2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 3v10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </span>
+                <strong>Inbox</strong>
+                <span class="tb-needs swap"><span class="was">3 need you</span><span class="now">2 need you</span></span>
+              </div>
+              <div class="pg">
+                <div class="col">
+                  <div class="box" aria-hidden="true">
+                    <div class="composer">
+                      <p class="composer-text">Ask Semper what agents did, or type @ to pick an agent</p>
+                      <div class="composer-bar">
+                        <span class="mode">
+                          <svg viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.6 5.25 6.4 10.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </span>
+                        <span class="chip chip-plain">Everyone</span>
+                        <span class="send">
+                          <svg viewBox="0 0 16 16" fill="none"><path d="M8 13.25V2.75M3.5 7.25 8 2.75l4.5 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </span>
+                      </div>
+                    </div>
+                    <p class="composer-hint">Semper answers from what it has seen. No agent is woken.</p>
+                  </div>
+
+                  <p class="ib-label" id="ib-label">Needs you</p>
+                  <ol class="ib" aria-labelledby="ib-label">
+                    <li>
+                      <div class="ib-card try-card">
+                        <div class="ib-head">
+                          <span class="light-slot swap" aria-hidden="true"><span class="was"><span class="light-shape" data-shape="dot-ring"></span></span><span class="now"><span class="light-shape" data-shape="streak"></span></span></span>
+                          <span class="ib-agent">Hermes</span>
+                          <span class="ib-when">expires in 2 min</span>
+                        </div>
+                        <p class="ib-what">Which environment?</p>
+                        <div class="try-body">
+                          <details class="try">
+                            <summary>
+                              <span class="try-ask">
+                                <span class="opt-mark" aria-hidden="true"><span class="radio"></span></span>
+                                <span class="opt-label">Staging</span>
+                                <span class="opt-key" aria-hidden="true">1</span>
+                              </span>
+                              <span class="try-hold">
+                                <span class="try-left" aria-hidden="true">Answering in <span class="try-count"></span>&nbsp;s</span>
+                                <span class="try-undo"><span aria-hidden="true">Undo</span><span class="sr-only">Undo your answer</span></span>
+                              </span>
+                              <span class="try-done">
+                                <span class="light-slot" aria-hidden="true"><span class="light-shape" data-shape="streak"></span></span>
+                                <span class="try-said">You answered Staging</span>
+                                <span class="try-again">Show the question again</span>
+                              </span>
+                            </summary>
+                          </details>
+                          <div class="opt opt-picked" aria-hidden="true">
+                            <span class="opt-mark"><span class="radio"></span></span>
+                            <span class="opt-label">Staging</span>
+                            <span class="opt-key">1</span>
+                          </div>
+                          <div class="opt opt-no" aria-hidden="true">
+                            <span class="opt-mark"><span class="radio"></span></span>
+                            <span class="opt-label">Production</span>
+                            <span class="opt-key">2</span>
+                          </div>
+                          <p class="ib-acts try-foot" aria-hidden="true"><span>Skip</span><span>Not now (1 h)</span><span>Dismiss</span></p>
+                        </div>
+                      </div>
+                    </li>
+
+                    <li>
+                      <div class="ib-card">
+                        <div class="ib-head">
+                          <span class="light-slot" aria-hidden="true"><span class="light-shape" data-shape="dot-ring"></span></span>
+                          <span class="ib-agent">travel</span>
+                          <span class="ib-when">waiting 4 min</span>
+                        </div>
+                        <p class="ib-what">Which flight should I hold for Lisbon?</p>
+                        <div class="opts" aria-hidden="true">
+                          <div class="opt">
+                            <span class="opt-mark"><span class="radio"></span></span>
+                            <span class="opt-label">08:10, direct</span>
+                            <span class="opt-key">1</span>
+                          </div>
+                          <div class="opt">
+                            <span class="opt-mark"><span class="radio"></span></span>
+                            <span class="opt-label">11:45, one stop</span>
+                            <span class="opt-key">2</span>
+                          </div>
+                        </div>
+                        <p class="ib-acts" aria-hidden="true"><span>Not now (1 h)</span><span>Dismiss</span></p>
+                      </div>
+                    </li>
+
+                    <li>
+                      <div class="ib-card">
+                        <div class="ib-head">
+                          <span class="light-slot" aria-hidden="true"><span class="light-shape" data-shape="ring"></span></span>
+                          <span class="ib-agent">daily-review</span>
+                          <span class="ib-when">missed 07:30</span>
+                        </div>
+                        <p class="ib-what">Missed a deadline: Yesterday's notes, reviewed.</p>
+                        <p class="ib-how">No run reported back in time. It was due 07:30.</p>
+                        <p class="ib-acts" aria-hidden="true"><span>Not now (1 h)</span><span>Mark as done</span><span>Dismiss</span></p>
+                      </div>
+                    </li>
+                  </ol>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+      <figcaption class="show-cap">
+        <span class="show-try">Try it: answer Hermes's question.</span>
+        This is the Inbox with made-up bots from Semper's demos. Nothing is sent.
+      </figcaption>
+    </figure>
+  </section>
+
+  <section class="band" id="lights" aria-labelledby="lights-title">
+    <div class="wrap">
+      <div class="head">
+        <h2 id="lights-title">Read every bot at a glance</h2>
+        <p>Every state in Semper is a light, and every light has its words next to it. Each one has its own shape, so color is never the only signal.</p>
+      </div>
+      <ul class="specimen">
+        <li>
+          <span class="spec-light" aria-hidden="true"><span class="light-shape" data-shape="streak"></span></span>
+          <strong>Reported back</strong>
+          <span class="spec-note">It ran and told you what it did.</span>
+        </li>
+        <li>
+          <span class="spec-light" aria-hidden="true"><span class="light-shape" data-shape="streak-dot"></span></span>
+          <strong>Working</strong>
+          <span class="spec-note">It is running now. The dot breathes.</span>
+        </li>
+        <li>
+          <span class="spec-light" aria-hidden="true"><span class="light-shape" data-shape="streak-hollow"></span></span>
+          <strong>Ended without a report</strong>
+          <span class="spec-note">So Semper inferred the run, and says so.</span>
+        </li>
+        <li>
+          <span class="spec-light" aria-hidden="true"><span class="light-shape" data-shape="streak-broken"></span></span>
+          <strong>Failed</strong>
+          <span class="spec-note">Something broke. Its thread says what.</span>
+        </li>
+        <li>
+          <span class="spec-light" aria-hidden="true"><span class="light-shape" data-shape="ring"></span></span>
+          <strong>Missed a deadline</strong>
+          <span class="spec-note">A job you count on did not happen in time.</span>
+        </li>
+        <li data-needs>
+          <span class="spec-light" aria-hidden="true"><span class="light-shape" data-shape="dot-ring"></span></span>
+          <strong>Needs you</strong>
+          <span class="spec-note">It waits for your answer, in the Inbox.</span>
+        </li>
+      </ul>
+      <p class="coda">Gray until something needs you, or breaks.</p>
+    </div>
+  </section>
+
+  <section class="band" id="click" aria-labelledby="click-title">
+    <div class="wrap split">
+      <div class="split-text">
+        <h2 id="click-title">Nothing goes out without your click</h2>
+        <p class="split-lead">Semper never approves anything by itself. Every answer, message and approval waits a few seconds with Undo, 5 by default, and only then goes out.</p>
+        <dl class="rules">
+          <div>
+            <dt>It never asks for a password</dt>
+            <dd>Semper uses a key you paste, or a connector you add yourself in the platform's own app. It never reads another app's sign-in. Keys stay in your keychain.</dd>
+          </div>
+          <div>
+            <dt>Your phone keeps its alerts</dt>
+            <dd>Each platform keeps sending you its own notifications. Semper turns none of them off.</dd>
+          </div>
+          <div>
+            <dt>It says what it does not know</dt>
+            <dd>When Semper cannot read a provider, or infers a run that sent no report, it tells you.</dd>
+          </div>
+        </dl>
+      </div>
+      <div class="stage" role="img" aria-label="Hermes's thread. You asked it to rebuild the site, and it needs you: it wants to run rm -rf ./build and npm run build. You picked Approve once, and the answer waits: Approving once in 4 s, with Undo.">
+        <div class="th">
+          <div class="run-line">
+            <span class="light-slot"><span class="light-shape" data-shape="dot-ring"></span></span>
+            <strong>You</strong>
+            <span>17:43</span>
+            <span class="rule"></span>
+            <span class="needs">needs you</span>
+          </div>
+          <div class="msg">
+            <p class="bubble bubble-sent">Please rebuild the site</p>
+          </div>
+          <p class="th-bot">I will clear ./build first, then rebuild.</p>
+          <div class="ask">
+            <p class="ask-title"><span class="light-shape" data-shape="dot-ring"></span>Run: rm -rf ./build &amp;&amp; npm run build</p>
+            <div class="opt opt-picked">
+              <span class="opt-mark"><span class="radio"></span></span>
+              <span class="opt-label">Approve once</span>
+              <span class="opt-key">1</span>
+            </div>
+            <div class="opt opt-dim">
+              <span class="opt-mark"><span class="radio"></span></span>
+              <span class="opt-label">Deny</span>
+              <span class="opt-key">2</span>
+            </div>
+            <p class="ask-hold">Approving once in 4 s <span class="ask-undo">Undo</span></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="ask" aria-labelledby="ask-title">
+    <div class="wrap split split-flip">
+      <div class="split-text">
+        <h2 id="ask-title">Ask what happened while you were away</h2>
+        <p class="split-lead">Type a question in the box above the Inbox. Semper answers from what it has already read, so no bot is woken and nothing is sent. It also says how fresh its answer is.</p>
+        <p class="split-more">To message a bot instead, type @ and pick one.</p>
+      </div>
+      <div class="stage ask-stage" role="img" aria-label="Ask Semper: What did triage do overnight? The answer, from what Semper read: triage waits for you, disk is at 96% on the build runner. It checked alerts and found nothing new, 14 times. Once it could not read alerts: the API timed out. From 1 agent. Hermes read 11 s ago.">
+        <div class="composer composer-on">
+          <p class="composer-text composer-typed">What did triage do overnight?</p>
+          <div class="composer-bar">
+            <span class="mode">
+              <svg viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.6 5.25 6.4 10.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <span class="chip chip-plain">Everyone</span>
+            <span class="send send-on">
+              <svg viewBox="0 0 16 16" fill="none"><path d="M8 13.25V2.75M3.5 7.25 8 2.75l4.5 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+          </div>
+        </div>
+        <div class="answer">
+          <p class="answer-title">triage, since you last looked</p>
+          <div class="answer-row">
+            <span class="light-slot"><span class="light-shape" data-shape="dot-ring"></span></span>
+            <span class="answer-text">Waits for you: Disk is at 96% on the build runner. I can clear the old build cache.</span>
+          </div>
+          <div class="answer-row">
+            <span class="light-slot"><span class="light-shape" data-shape="streak"></span></span>
+            <span class="answer-text">Checked alerts, nothing new <span class="answer-more">14 like this</span></span>
+          </div>
+          <div class="answer-row">
+            <span class="light-slot"><span class="light-shape" data-shape="streak-broken"></span></span>
+            <span class="answer-text">Could not read alerts: the API timed out</span>
+          </div>
+          <p class="answer-cov">From 1 agent. Hermes read 11 s ago.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="app" aria-labelledby="app-title">
+    <div class="wrap">
+      <div class="head">
+        <h2 id="app-title">Built for many bots at once</h2>
+        <p>Each bot keeps its own thread. Message one or ten, keep a record of the jobs you count on, and do all of it from the keyboard.</p>
+      </div>
+      <div class="more">
+        <article class="more-item">
+          <div class="more-art" role="img" aria-label="A run in builder's thread: you started it at 12:56 and it reported back in 12 minutes. It opened a pull request and wrote notes, shown as two cards.">
+            <div class="run-line">
+              <span class="light-slot"><span class="light-shape" data-shape="streak"></span></span>
+              <strong>You</strong>
+              <span>12:56</span>
+              <span class="rule"></span>
+              <span>reported back</span>
+              <span>12 min</span>
+            </div>
+            <p class="run-sum">Compared three build caches, opened a PR and kept notes</p>
+            <div class="artifacts">
+              <div class="artifact">
+                <span class="artifact-tile"><span class="ti" data-icon="code"></span></span>
+                <span class="artifact-text"><strong>Use the shared build cache</strong><span>Pull request on github.com</span></span>
+              </div>
+              <div class="artifact">
+                <span class="artifact-tile"><svg viewBox="0 0 16 16" fill="none"><path d="M4.5 1.75h4.75l3.25 3.25v7.25a2 2 0 0 1-2 2h-6a2 2 0 0 1-2-2v-8.5a2 2 0 0 1 2-2z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.25 1.75V4a1 1 0 0 0 1 1h2.25M5.25 8h5.5M5.25 10.75h3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                <span class="artifact-text"><strong>Build cache notes</strong><span>Doc on docs.example.com</span></span>
+              </div>
+            </div>
+          </div>
+          <h3>One thread per bot</h3>
+          <p>Runs are grouped and marked by who started them, with their report and what they made as cards: pull requests, docs and links.</p>
+        </article>
+
+        <article class="more-item">
+          <div class="more-art" role="img" aria-label="New chat with three agents picked, planner, Hermes and studio, and a button that says Send to 3 agents.">
+            <p class="launch-text">What did you finish overnight? One line each.</p>
+            <div class="launch-bar">
+              <span class="chip"><span class="light-slot"><span class="light-shape" data-shape="streak"></span></span><span class="monogram" data-letters="G"></span>planner</span>
+              <span class="chip"><span class="light-slot"><span class="light-shape" data-shape="dot-ring"></span></span><span class="monogram" data-letters="H"></span>Hermes</span>
+              <span class="chip"><span class="light-slot"><span class="light-shape" data-shape="streak"></span></span><span class="monogram" data-letters="G"></span>studio</span>
+              <span class="send send-many">Send to 3 agents
+                <svg viewBox="0 0 16 16" fill="none"><path d="M8 13.25V2.75M3.5 7.25 8 2.75l4.5 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+            </div>
+          </div>
+          <h3>Start a chat with any bot</h3>
+          <p>One box, and @ to pick bots, up to ten, on any platform. Their answers come in side by side. Send what one bot wrote to another, or save them as a group.</p>
+        </article>
+
+        <article class="more-item">
+          <div class="more-art" role="img" aria-label="The deadline Daily post drafted: 19 of 20 on time, every day by 13:28. Its last 20 days as a row of lights: one missed day, the rest on time.">
+            <p class="dl-head"><strong>Daily post drafted</strong><span>19 of 20 on time</span></p>
+            <p class="dl-due">Every day by 13:28</p>
+            <div class="dl-record">
+              <span class="light-shape" data-shape="streak"></span><span class="light-shape" data-shape="streak"></span><span class="light-shape" data-shape="streak"></span><span class="light-shape" data-shape="streak"></span><span class="light-shape" data-shape="streak"></span><span class="light-shape" data-shape="streak"></span><span class="light-shape" data-shape="streak"></span><span class="light-shape" data-shape="streak"></span><span class="light-shape" data-shape="streak"></span><span class="light-shape" data-shape="streak"></span><span class="light-shape" data-shape="streak"></span><span class="light-shape" data-shape="streak"></span><span class="light-shape" data-shape="streak"></span><span class="light-shape" data-shape="streak"></span><span class="light-shape" data-shape="ring"></span><span class="light-shape" data-shape="streak"></span><span class="light-shape" data-shape="streak"></span><span class="light-shape" data-shape="streak"></span><span class="light-shape" data-shape="streak"></span><span class="light-shape" data-shape="streak"></span>
+            </div>
+            <p class="dl-next">Next due 13:28 tomorrow</p>
+          </div>
+          <h3>Deadlines with a record</h3>
+          <p>Say what must happen by when. Each deadline shows how often it was on time, as a row of lights, and a miss lands in the Inbox.</p>
+        </article>
+
+        <article class="more-item">
+          <div class="more-art keys" role="img" aria-label="Keys: Command K jumps to an agent, Shift Command O starts a new chat, 1 to 9 answer a choice, S is Not now and X is Dismiss.">
+            <p><span class="kbd">⌘K</span><span>Jump to an agent</span></p>
+            <p><span class="kbd">⇧⌘O</span><span>New chat</span></p>
+            <p><span class="kbd">1</span><span class="kbd-to">to</span><span class="kbd">9</span><span>Answer a choice</span></p>
+            <p><span class="kbd">S</span><span>Not now</span></p>
+            <p><span class="kbd">X</span><span>Dismiss</span></p>
+          </div>
+          <h3>Keyboard first</h3>
+          <p>Jump, answer, set aside and send without the mouse. The Mac app keeps watching from the menu bar, with a count on the Dock.</p>
+        </article>
+
+        <article class="more-item" id="make">
+          <div class="more-art" role="img" aria-label="New bot, with the name triage and its job: every weekday at 09:00, read the new issues and tell me which need me. It thinks with a model on this computer. A button says Make the bot.">
+            <p class="dl-head"><strong>triage</strong><span>Every weekday at 09:00</span></p>
+            <p class="launch-text make-job">Read the new issues and tell me which ones need me.</p>
+            <div class="launch-bar">
+              <span class="chip">A model on this computer</span>
+              <span class="send send-many">Make the bot</span>
+            </div>
+          </div>
+          <h3>No bot yet? Make one here</h3>
+          <p>A name, a job and, if you like, a schedule. It runs on your computer and thinks with the Codex you are signed in to, a model there or your own Anthropic key. It asks you before any tool that is not marked read-only. It cannot touch your files, and it stops while the computer sleeps.</p>
+        </article>
+
+        <article class="more-item" id="own">
+          <div class="more-art" role="img" aria-label="A command, semper bot run backup and then the script. Under it the run in Semper: it started at 03:00 and worked, in 4 seconds.">
+            <p class="own-line"><code>semper bot run backup -- ./backup.sh</code></p>
+            <div class="run-line">
+              <span class="light-slot"><span class="light-shape" data-shape="streak"></span></span>
+              <strong>backup</strong>
+              <span>03:00</span>
+              <span class="rule"></span>
+              <span>worked</span>
+              <span>4 s</span>
+            </div>
+          </div>
+          <h3>Your own scripts, one line</h3>
+          <p>Put it in front of a cron job, and a failure lands in the Inbox with the reason. A script can ask you something and wait for the answer. No key and no address: it talks to Semper on the same computer.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="providers" aria-labelledby="providers-title">
+    <div class="wrap">
+      <div class="head">
+        <h2 id="providers-title">Every provider, the same way</h2>
+        <p>Supported now: Hermes Agent and Grok Bot. Soon: Claude Duet, OpenAI dots and Meta Muse. Here is what has run for real and what has not, in the words of the README. None of their makers made or approved Semper.</p>
+      </div>
+      <ul class="providers">
+        <li class="provider" data-status>
+          <span class="provider-id"><span class="monogram logo" data-letters="H" data-name="Hermes Agent" aria-hidden="true"></span><span class="provider-name">Hermes Agent</span></span>
+          <span class="provider-about">By Nous Research. Through its official API. Sessions from Telegram, the CLI and cron in one thread, sends and approvals.</span>
+          <span class="provider-state">Built. Tested live on one Mac: reads, sends, approvals</span>
+        </li>
+        <li class="provider" data-status>
+          <span class="provider-id"><span class="monogram logo" data-letters="G" data-name="Grok Bot" aria-hidden="true"></span><span class="provider-name">Grok Bot</span></span>
+          <span class="provider-about">Through a custom connector you add in its app. Your agents report to Semper, and your answers go back through each agent's own routine.</span>
+          <span class="provider-state">Built, tested against stand-ins only. Never run against a real account</span>
+        </li>
+        <li class="provider" data-status>
+          <span class="provider-id"><span class="monogram logo" data-letters="CU" data-two data-name="Claude Duet" aria-hidden="true"></span><span class="provider-name">Claude Duet</span></span>
+          <span class="provider-about">By Anthropic. Through the Semper connector, which you add in its app. Its agent reports to Semper, and your answers wait until it picks them up. Its approvals stay in Duet.</span>
+          <span class="provider-state">Soon. Tried live on one account: check-in, question, report, answer</span>
+        </li>
+        <li class="provider" data-status>
+          <span class="provider-id"><span class="monogram logo" data-letters="OD" data-two data-name="OpenAI dots" aria-hidden="true"></span><span class="provider-name">OpenAI dots</span></span>
+          <span class="provider-about">By OpenAI. Through the Semper connector, which you add in ChatGPT. Its dots report to Semper, and one signed event wakes a dot when your answer waits. Its approvals stay in ChatGPT.</span>
+          <span class="provider-state">Soon. Tested against stand-ins only</span>
+        </li>
+        <li class="provider" data-status>
+          <span class="provider-id"><span class="monogram logo" data-letters="M" data-name="Meta Muse" aria-hidden="true"></span><span class="provider-name">Meta Muse</span></span>
+          <span class="provider-about">By Meta. Through the Semper connector, which you add in its app. Its agent reports to Semper, and your answers wait until it picks them up. Its approvals stay in Muse. Meta has not reviewed Semper.</span>
+          <span class="provider-state">Soon. Tested against stand-ins only</span>
+        </li>
+        <li class="provider" data-status>
+          <span class="provider-id"><span class="monogram logo" data-letters="R" data-name="Rakazo" aria-hidden="true"></span><span class="provider-name">Rakazo</span></span>
+          <span class="provider-about">Open source, by Elie Steinbock. Through the Semper connector, which you add in its app. Its bots report to Semper, and your answers wait until a bot picks them up. Its approvals stay in Rakazo.</span>
+          <span class="provider-state">Later. Tested against stand-ins only</span>
+        </li>
+        <li class="provider" data-status>
+          <span class="provider-id"><span class="monogram logo" data-letters="CM" data-two data-name="Claude Managed Agents" aria-hidden="true"></span><span class="provider-name">Claude Managed Agents</span></span>
+          <span class="provider-about">By Anthropic. Through its official API. Every session in one thread, approvals with your click, and Stop.</span>
+          <span class="provider-state">Later. Tested against stand-ins only</span>
+        </li>
+        <li class="provider" data-status>
+          <span class="provider-id"><span class="monogram logo" data-letters="CC" data-two data-name="Claude Code routines" aria-hidden="true"></span><span class="provider-name">Claude Code routines</span></span>
+          <span class="provider-about">By Anthropic. Through its official API. Start a routine and read what it did.</span>
+          <span class="provider-state">Later. Tested against stand-ins only</span>
+        </li>
+        <li class="provider" data-status>
+          <span class="provider-id"><span class="monogram logo" data-letters="CD" data-two data-name="Claude Desktop local tasks" aria-hidden="true"></span><span class="provider-name">Claude Desktop local tasks</span></span>
+          <span class="provider-about">By Anthropic. Scheduled tasks on your Mac, read from their files.</span>
+          <span class="provider-state">Later. Tested against stand-ins only</span>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="band" id="local" aria-labelledby="local-title">
+    <div class="wrap split">
+      <div class="split-text">
+        <h2 id="local-title">It runs on your machine</h2>
+        <p class="split-lead">Semper is an app and a CLI on your computer. Your bots' messages stay in a SQLite file on your disk, and nothing goes to a server of ours. There isn't one.</p>
+      </div>
+      <div class="facts">
+        <p class="facts-title">Where things live</p>
+        <dl>
+          <div><dt>Your bots' history</dt><dd><code>~/.semper</code>, on this computer</dd></div>
+          <div><dt>Semper account</dt><dd>None</dd></div>
+          <div><dt>Semper server</dt><dd>None</dd></div>
+          <div><dt>Keys you paste</dt><dd>In your keychain</dd></div>
+          <div><dt>Keys and tokens</dt><dd>Never logged or printed</dd></div>
+          <div><dt>Credentials</dt><dd>Sent only to the provider's own hosts, never after a redirect</dd></div>
+          <div><dt>Reachable from</dt><dd>This computer only, unless you turn the connector on: then its door alone gets a public address</dd></div>
+          <div><dt>Source</dt><dd>Open, under Apache-2.0</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="band get" id="download" aria-labelledby="download-title">
+    <div class="wrap get-wrap">
+      <div class="get-head">
+        <h2 id="download-title">Download Semper<span class="pond pond-get" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></h2>
+        <p>Free and open source. The app starts Semper and keeps watching from the menu bar, even with its window closed.</p>
+      </div>
+
+      <div class="bezel get-mac">
+        <div class="get-mac-in">
+          <div class="get-id">
+            <h3>Mac</h3>
+            <p>Apple silicon</p>
+          </div>
+          <a class="btn btn-main btn-dl btn-lg" href="https://github.com/dalton-hq/semper/releases/latest/download/Semper-mac-arm64.dmg">Download for Mac<span class="btn-ico" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M8 2.75v10.5M3.5 8.75 8 13.25l4.5-4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+          <p class="get-note" data-status>The Mac app works. It is signed and notarized by Apple, so it opens with no warning.</p>
+        </div>
+      </div>
+
+      <div class="cmd get-cmd" data-status>
+        <p>Or in a terminal: the app and the semper command on a Mac, the command on Linux. The same line updates it later.</p>
+        <code>curl -fsSL https://github.com/dalton-hq/semper/releases/latest/download/install.sh | sh</code>
+      </div>
+
+      <div class="get-pc" data-status>
+        <div class="get-os">
+          <div class="get-id">
+            <h3>Windows</h3>
+            <p>Windows 10 and 11, x64</p>
+          </div>
+          <div class="get-links">
+            <a class="btn" href="https://github.com/dalton-hq/semper/releases/latest/download/Semper-win-x64.exe">Installer</a>
+          </div>
+        </div>
+        <div class="get-os">
+          <div class="get-id">
+            <h3>Linux</h3>
+            <p>x64</p>
+          </div>
+          <div class="get-links">
+            <a class="btn" href="https://github.com/dalton-hq/semper/releases/latest/download/Semper-linux-x86_64.AppImage">AppImage</a>
+            <a class="btn" href="https://github.com/dalton-hq/semper/releases/latest/download/Semper-linux-amd64.deb">.deb</a>
+          </div>
+          <p class="get-fine">On arm64: <a href="https://github.com/dalton-hq/semper/releases/latest/download/Semper-linux-arm64.AppImage">AppImage</a> or <a href="https://github.com/dalton-hq/semper/releases/latest/download/Semper-linux-arm64.deb">.deb</a>.</p>
+        </div>
+        <p class="get-state">Windows and Linux apps: built, not opened on a real PC yet. Tell us how it goes on <a href="https://github.com/dalton-hq/semper/issues">GitHub</a>.</p>
+      </div>
+      <p class="get-state get-phones" data-status>iPhone and Android apps: Planned.</p>
+
+      <div class="get-more">
+        <p>The command line tool, every file and their checksums are on <a href="https://github.com/dalton-hq/semper/releases/latest">GitHub Releases</a>. To connect your bots, see the <a href="https://github.com/dalton-hq/semper#connect-your-bots">README</a>.</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-inner">
+    <div class="foot-brand">
+      <a class="foot-mark" href="#top" aria-label="Semper, back to the top">
+        <picture>
+          <source srcset="assets/semper-wordmark.svg" media="(prefers-color-scheme: light)">
+          <img src="assets/semper-wordmark-white.svg" alt="" width="150" height="44">
+        </picture>
+      </a>
+      <p class="foot-latin">Latin for always.</p>
+    </div>
+    <div class="foot-text">
+      <p>Open source under Apache-2.0, by Dalton AI.</p>
+      <p><a class="tool" href="https://github.com/dalton-hq"><span class="ti" data-icon="code" data-name="GitHub" aria-hidden="true"></span>Dalton AI on GitHub</a></p>
+      <p class="foot-fine">All product names, logos and brands are property of their respective owners. Semper is not affiliated with or endorsed by them. That includes Anthropic, OpenAI, Meta, Nous Research, Rakazo, xAI, SpaceXAI, SpaceXSI, Cursor and Anysphere.</p>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

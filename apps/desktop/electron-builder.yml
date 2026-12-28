@@ -1,0 +1,57 @@
+# The Windows and Linux packages of the Semper desktop app (DECISIONS 075).
+# Built by `make desktop-dist`, which first puts each target's release daemon
+# in bin/desktop/<os>-<arch> (tools/release/release.py desktop). The Mac app is
+# still scripts/package-mac.sh (`make desktop-app`, DECISIONS 053).
+appId: ai.daltonhq.semper
+productName: Semper
+copyright: Semper by Dalton AI. Apache License 2.0.
+directories:
+  output: out
+  buildResources: build
+files:
+  - package.json
+  - dist/**
+  - assets/**
+# The daemon, next to the app as resources/bin/semper (semper.exe on Windows).
+extraResources:
+  - from: ../../bin/desktop/${os}-${arch}
+    to: bin
+# The licenses (DECISIONS 161), next to the executable, where electron-builder
+# keeps Electron's own: LICENSE.electron.txt and LICENSES.chromium.html.
+extraFiles:
+  - from: ../../internal/licenses/THIRD_PARTY_LICENSES.txt
+    to: THIRD_PARTY_LICENSES.txt
+  - from: ../../LICENSE
+    to: LICENSE
+  - from: ../../NOTICE
+    to: NOTICE
+# Nothing is published from here: a release is a draft on GitHub (docs/RELEASING.md).
+publish: null
+
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+  icon: build/icons/1024x1024.png
+  artifactName: Semper-${version}-win-${arch}.${ext}
+nsis:
+  # Installs for this user only, with no administrator prompt, and opens Semper.
+  oneClick: true
+  perMachine: false
+  runAfterFinish: true
+  deleteAppDataOnUninstall: false
+
+linux:
+  target: [AppImage, deb]
+  # By size, drawn by tools/brand: desktops look up 256 and 512.
+  icon: build/icons
+  # Not "semper": that is the command line tool's name.
+  executableName: semper-desktop
+  # The .desktop file is named after package.json's desktopName, which is
+  # also the window's app id, so the desktop links the window to it.
+  syncDesktopName: true
+  category: Utility
+  synopsis: One place for all your bots
+  description: Semper watches your bots, shows which one needs you, and lets you answer them. Local first.
+  maintainer: Dalton AI <dalton-hq@users.noreply.github.com>
+  artifactName: Semper-${version}-linux-${arch}.${ext}

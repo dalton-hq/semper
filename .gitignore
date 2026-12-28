@@ -1,0 +1,33 @@
+# Build output
+/bin/
+/dist/
+/internal/web/dist/app/
+
+# Web
+/web/node_modules/
+/web/dist/
+/web/test-results/
+/web/playwright-report/
+*.tsbuildinfo
+
+# Local Semper data and discovery output: never commit these
+/deploy/relay/.env
+/.semper/
+/dump/
+/catalog.txt
+*.db
+*.db-shm
+*.db-wal
+
+# Editors and OS
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Agent worktrees
+/.claude/worktrees/
+
+# Python
+__pycache__/
+

@@ -1,0 +1,32 @@
+semper-answer-v1
+daemon 2
+d1
+device 5
+dev_x
+interrupt 5
+int_1
+entry 2
+h1
+action 17
+ASK_ACTION_CHOOSE
+values 1
+2
+values[] 1
+a
+values[] 3
+b
+c
+text 6
+héllo
+steps 1
+1
+step.values 1
+1
+step.values[] 2
+s1
+step.text 1
+t
+request 5
+req-1
+signed_at 13
+1765600000000

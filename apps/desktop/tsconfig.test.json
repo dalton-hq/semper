@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": "dist-test",
+    "noEmit": false
+  },
+  "include": ["src/notes.ts", "src/carry.ts", "src/platform.ts", "src/start.ts", "src/login.ts", "test"]
+}

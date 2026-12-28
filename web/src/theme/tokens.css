@@ -1,0 +1,256 @@
+/*
+ * Design tokens (DESIGN 8.3, DECISIONS 038). Every color in the app lives here
+ * and nowhere else. Dark first; light when the OS asks for it.
+ *
+ * The palette is Semper's own, derived from Radix Colors 3.0.0 (MIT,
+ * THIRD_PARTY_NOTICES; DECISIONS 176): the grays from its slate scale, the
+ * accents and the alert from its step 11 of each hue. Where a Radix step fails
+ * AA on one of Semper's surfaces, it is mixed toward its neighbor until it
+ * passes; tokens.test.ts holds each rule.
+ *
+ * Surfaces step up in lightness: sidebar, canvas, raised (cards, the composer,
+ * your messages), hover, active. 1 px hairlines between them, no shadows, no
+ * gradients. One hue, the accent, means "needs you"; one means failed or
+ * missed. Everything else is a neutral gray. All text colors
+ * pass WCAG AA (4.5:1) on every surface they sit on; tokens.test.ts checks
+ * every accent palette in both themes.
+ */
+
+:root {
+  /* Slate, dark: steps 1 to 5 for the sidebar, canvas, raised, hover and
+     active; the scrim is black at 60%. */
+  --bg-sidebar: #111113;
+  --bg: #18191b;
+  --bg-raised: #212225;
+  --bg-hover: #272a2d;
+  --bg-active: #2e3135;
+  --bg-overlay: rgba(0, 0, 0, 0.6);
+  /* Cards, the composer, what a run made: raised in dark; in light the
+     canvas itself, edged by a hairline, so a card never reads as a gray hole
+     (DECISIONS 190). A role, never a color of its own. */
+  --bg-card: var(--bg-raised);
+
+  /* Steps 4 and 5. */
+  --line: #272a2d;
+  --line-strong: #2e3135;
+
+  /* Steps 12 and 11, then halfway between 11 and 10 (10 itself fails AA on
+     the selected row). */
+  --fg: #edeef0;
+  --fg-2: #b0b4ba;
+  --fg-3: #94989f;
+  /* Text on a solid --fg surface (the send button): step 1. */
+  --fg-inverse: #111113;
+
+  /*
+   * The accent: the one highlight. It marks what needs you (lights, counts,
+   * open asks), focus rings, the primary button and selected text. Its
+   * palette comes from data-accent (below, chosen in Settings); the theme
+   * picks the dark or the light half.
+   */
+  --accent: var(--accent-dark);
+  --accent-on: var(--accent-on-dark);
+  --accent-wash: color-mix(in srgb, var(--accent) 9%, transparent);
+  --accent-line: color-mix(in srgb, var(--accent) 42%, transparent);
+
+  /* Needs you is always the accent. */
+  --needs: var(--accent);
+  --needs-on: var(--accent-on);
+  --needs-wash: var(--accent-wash);
+  --needs-line: var(--accent-line);
+
+  /* Failed and missed: red, step 11. */
+  --alert: #ff9592;
+  --alert-wash: rgba(255, 149, 146, 0.08);
+  --alert-line: rgba(255, 149, 146, 0.38);
+
+  /* States (DESIGN 8.2): working is bright, history is quieter. */
+  --state-working: var(--fg);
+  --state-ran: var(--fg-3);
+  --state-quiet: var(--fg-3);
+  --state-needs: var(--needs);
+  --state-alert: var(--alert);
+
+  --focus: var(--accent);
+
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-md: 14px;
+  --text-lg: 15px;
+  --leading: 1.45;
+  --leading-prose: 1.6;
+
+  --radius-sm: 6px;
+  --radius: 8px;
+  --radius-lg: 10px;
+
+  --sidebar-width: 264px;
+  --topbar-height: 56px;
+  /* The thread and Inbox column grows with wide windows, so it never floats in
+     an empty canvas; messages keep a reading width inside it (--measure). */
+  --column: clamp(760px, 56vw, 980px);
+  --measure: 720px;
+
+  color-scheme: dark;
+}
+
+/*
+ * Light. It follows prefers-color-scheme unless the theme is set in
+ * Settings (data-theme on the root, lib/theme.ts). The two blocks below hold
+ * the same values: CSS cannot share one block between a media query and a
+ * selector. Change both.
+ *
+ * Slate, light: the canvas is step 1 and the sidebar step 2 (the lightest
+ * surface is the canvas, as the darkest is the sidebar in dark), then 3 to 5
+ * for raised, hover and active, and 4 and 5 for the hairlines; the scrim is
+ * black at 40%. Text: step 12, then 11 a quarter of the way to 12, then 11
+ * (the lightest text that passes AA on the selected row). The alert is red 11
+ * moved 15% toward red 12, for AA on the selected row.
+ */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg-sidebar: #f9f9fb;
+    --bg: #fcfcfd;
+    --bg-raised: #f0f0f3;
+    --bg-hover: #e8e8ec;
+    --bg-active: #e0e1e6;
+    --bg-overlay: rgba(0, 0, 0, 0.4);
+    --bg-card: var(--bg);
+
+    --line: #e8e8ec;
+    --line-strong: #e0e1e6;
+
+    --fg: #1c2024;
+    --fg-2: #4f535a;
+    --fg-3: #60646c;
+    --fg-inverse: #fcfcfd;
+
+    --accent: var(--accent-light);
+    --accent-on: var(--accent-on-light);
+    --accent-wash: color-mix(in srgb, var(--accent) 6%, transparent);
+    --accent-line: color-mix(in srgb, var(--accent) 40%, transparent);
+
+    --alert: #be292f;
+    --alert-wash: rgba(190, 41, 47, 0.05);
+    --alert-line: rgba(190, 41, 47, 0.35);
+
+    color-scheme: light;
+  }
+}
+
+:root[data-theme="light"] {
+  --bg-sidebar: #f9f9fb;
+  --bg: #fcfcfd;
+  --bg-raised: #f0f0f3;
+  --bg-hover: #e8e8ec;
+  --bg-active: #e0e1e6;
+  --bg-overlay: rgba(0, 0, 0, 0.4);
+  --bg-card: var(--bg);
+
+  --line: #e8e8ec;
+  --line-strong: #e0e1e6;
+
+  --fg: #1c2024;
+  --fg-2: #4f535a;
+  --fg-3: #60646c;
+  --fg-inverse: #fcfcfd;
+
+  --accent: var(--accent-light);
+  --accent-on: var(--accent-on-light);
+  --accent-wash: color-mix(in srgb, var(--accent) 6%, transparent);
+  --accent-line: color-mix(in srgb, var(--accent) 40%, transparent);
+
+  --alert: #be292f;
+  --alert-wash: rgba(190, 41, 47, 0.05);
+  --alert-line: rgba(190, 41, 47, 0.35);
+
+  color-scheme: light;
+}
+
+/*
+ * Accent palettes (Settings, Appearance; lib/theme.ts sets data-accent on the
+ * root before the first paint). Each has a dark and a light half: the color,
+ * and the text that sits on it. Each color is its Radix hue's step 11; in
+ * light, where step 11 fails AA, it moves toward step 12 in 5% steps, the
+ * fewest that pass. The text on each is slate 1 of its theme. Every half
+ * passes 4.5:1 as text on every surface of its theme and on an open ask's
+ * wash, and stays at least 30 degrees of hue from the alert red
+ * (tokens.test.ts). Swatches in Settings carry data-accent too, so each shows
+ * its own palette.
+ */
+:root,
+[data-accent="semper"] {
+  /* Indigo: a blue nudged toward violet, so it never reads as a link (and
+     Semper's links are underlined text, never blue). */
+  --accent-dark: #9eb1ff;
+  --accent-on-dark: #111113;
+  --accent-light: #3a5bc7;
+  --accent-on-light: #fcfcfd;
+}
+
+[data-accent="teal"] {
+  /* Teal; light 30% toward teal 12. */
+  --accent-dark: #0bd8b6;
+  --accent-on-dark: #111113;
+  --accent-light: #046f61;
+  --accent-on-light: #fcfcfd;
+}
+
+[data-accent="green"] {
+  /* Green; light 25% toward green 12. */
+  --accent-dark: #3dd68c;
+  --accent-on-dark: #111113;
+  --accent-light: #1f714d;
+  --accent-on-light: #fcfcfd;
+}
+
+[data-accent="amber"] {
+  /* Amber; light 30% toward amber 12. */
+  --accent-dark: #ffca16;
+  --accent-on-dark: #111113;
+  --accent-light: #8f560a;
+  --accent-on-light: #fcfcfd;
+}
+
+/* Pink, well away from the alert red; failed and missed also differ by shape and words (DESIGN 8.2). */
+[data-accent="rose"] {
+  /* Pink; light 15% toward pink 12. */
+  --accent-dark: #ff8dcc;
+  --accent-on-dark: #111113;
+  --accent-light: #b42680;
+  --accent-on-light: #fcfcfd;
+}
+
+[data-accent="graphite"] {
+  /* Halfway between slate 11 and slate 12. */
+  --accent-dark: #ced1d5;
+  --accent-on-dark: #111113;
+  --accent-light: #3e4248;
+  --accent-on-light: #fcfcfd;
+}
+
+html {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  line-height: var(--leading);
+  /* Tabular figures for every time and count. */
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+code,
+pre {
+  font-family: var(--font-mono);
+}

@@ -1,0 +1,70 @@
+name: pages
+
+# Publishes the website (site/) to GitHub Pages (site/README.md, "Publish" and
+# "Address"), once a maintainer has turned Pages on in the repository's
+# settings. The site's checks run first. Only the page and the files it needs
+# go up, never the checks, the site's own scripts or the README.
+# The job that runs the repository's code has no Pages or OIDC permission: only
+# the deploy job, which runs GitHub's own actions, has them.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "site/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One deploy at a time; a running one finishes rather than being cut off.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    # Nothing to publish to until Pages is on; a run by hand always tries.
+    if: github.event_name == 'workflow_dispatch' || github.event.repository.has_pages
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: make site-check
+        run: make site-check
+
+      # The page makes no request of its own, so the count is written in here
+      # (DECISIONS 119). It stays hidden while the repository is not public.
+      - name: The star count
+        run: python3 site/stars.py
+
+      # site/check.py fails when the page loads a file this list leaves out.
+      - name: The site's files
+        run: |
+          mkdir _site
+          cp -R site/index.html site/styles.css site/assets site/robots.txt site/sitemap.xml _site/
+
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write # to deploy
+      id-token: write # to prove the deploy comes from this workflow
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      # Fails with a clear message when Pages is not set to deploy from GitHub Actions.
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

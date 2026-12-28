@@ -1,0 +1,15 @@
+{"kind":"checkin","id":"c1","agent":"blog","at_ms":1794729600000,"run_title":"Daily post"}
+{"kind":"checkin","id":"c2","agent":"blog","at_ms":1794729600000}
+{"kind":"report","id":"r1","agent":"blog","at_ms":1794730500000,"status":"done","summary":"Drafted a post on OOMKilled triage and opened a PR","deadline":"blog-daily","links":[{"url":"https://github.com/org/site/pull/142","title":"OOMKilled triage"},{"url":"javascript:alert(1)","title":"bad"},{"url":"https://user:pw@evil.example/x"}]}
+{"kind":"report","id":"r2","agent":"blog","at_ms":1794730500000,"status":"failed","summary":"The deploy key was refused"}
+{"kind":"report","id":"r3","agent":"blog","at_ms":1794730500000,"status":"blocked","summary":"Which repo should the post go to?"}
+{"kind":"report","id":"r4","agent":"blog","at_ms":1794730500000,"status":"working","summary":"Half way: outline done","links":[{"url":"https://docs.example.com/outline"}]}
+{"kind":"report","id":"r5","agent":"blog","at_ms":1794730500000,"status":"maybe","summary":"Odd status"}
+{"kind":"ask","id":"a1","agent":"blog","at_ms":1794730600000,"question":"Publish the weekly changelog post?","options":["Publish","Hold until Monday"],"urgency":"high"}
+{"kind":"ask","id":"a2","agent":"blog","at_ms":1794730600000,"question":"<img src=x onerror=alert(1)> \u001b[31mred\u001b[0m what next?"}
+{"kind":"answers","id":"p1","agent":"blog","at_ms":1794730700000,"delivered":["n1:sent","n2:answer"]}
+{"kind":"answers","id":"p2","agent":"blog","at_ms":1794730700000,"delivered":["n3:sent"]}
+{"kind":"report","id":"r6","agent":"blog","at_ms":100,"status":"done","summary":"Old clock"}
+{"kind":"teleport","id":"x1","agent":"blog","at_ms":1794730700000}
+{"kind":"suggest","id":"s1","agent":"blog","at_ms":1794730800000,"tasks":[{"title":"Write the launch post","why":"The draft is half done"},{"title":"Fix the flaky test"}]}
+{"kind":"suggest","id":"s2","agent":"blog","at_ms":1794730800000,"tasks":[{"title":"<b>Bold</b> \u001b[31mred\u001b[0m","why":"text\u0007 only"},{"title":"   "},{"title":"One"},{"title":"Two"},{"title":"Three"},{"title":"Four"},{"title":"Five"},{"title":"Six"}]}

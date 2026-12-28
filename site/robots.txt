@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://dalton-hq.github.io/semper/sitemap.xml

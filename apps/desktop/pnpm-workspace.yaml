@@ -1,0 +1,13 @@
+# The desktop shell. Its own package until the root workspace lands
+#.
+packages:
+  - "."
+
+# Only install versions published at least 14 days ago (DECISIONS 022).
+minimumReleaseAge: 20160
+
+# No install scripts run. Electron has none since 44: it fetches its runtime on
+# first use (make desktop-app fetches it first). electron-winstaller comes with
+# electron-builder, for Squirrel, which Semper does not use (DECISIONS 075).
+allowBuilds:
+  electron-winstaller: false

@@ -1,0 +1,11 @@
+# Settings for the web app. It is the only package.
+packages:
+  - "."
+
+# Only install versions published at least 14 days ago (DECISIONS 022).
+minimumReleaseAge: 20160
+
+# No dependency runs install scripts. buf's script only checks its binary,
+# which comes from its platform package (DECISIONS 020).
+allowBuilds:
+  "@bufbuild/buf": false

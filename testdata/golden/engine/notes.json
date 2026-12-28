@@ -1,0 +1,162 @@
+{
+  "bots": [
+    {
+      "provider": "testbot",
+      "bot_id": "b1",
+      "name": "blog",
+      "title": "",
+      "description": "",
+      "avatar_shape": "",
+      "avatar_color": "",
+      "is_group": false,
+      "member_ids": [],
+      "hidden": false,
+      "gone": false,
+      "running": false,
+      "health": "idle"
+    },
+    {
+      "provider": "testbot",
+      "bot_id": "b2",
+      "name": "research",
+      "title": "",
+      "description": "",
+      "avatar_shape": "",
+      "avatar_color": "",
+      "is_group": false,
+      "member_ids": [],
+      "hidden": false,
+      "gone": false,
+      "running": false,
+      "health": "idle"
+    }
+  ],
+  "messages": null,
+  "runs": null,
+  "interrupts": null,
+  "artifacts": null,
+  "providers": null,
+  "sends": [
+    {
+      "nonce": "n1",
+      "client_request_id": "req-n1",
+      "provider": "testbot",
+      "bot_id": "b1",
+      "state": "accepted",
+      "text": "Check in",
+      "at": "2026-11-13T06:10:00Z"
+    },
+    {
+      "nonce": "n2",
+      "provider": "testbot",
+      "bot_id": "b2",
+      "state": "rejected",
+      "error": "busy",
+      "text": "Hi",
+      "at": "2026-11-13T06:20:00Z"
+    },
+    {
+      "nonce": "n3",
+      "provider": "testbot",
+      "bot_id": "b2",
+      "state": "unknown",
+      "text": "Hi again",
+      "at": "2026-11-13T06:30:00Z"
+    }
+  ],
+  "groups": [
+    {
+      "id": "grp_1",
+      "name": "Launch team",
+      "members": [
+        "testbot:b2"
+      ],
+      "note": "",
+      "version": "634b8164b6c87944",
+      "created_at": "2026-11-13T06:00:00Z",
+      "updated_at": "2026-11-13T06:00:00Z",
+      "archived": false
+    }
+  ],
+  "notes": [
+    {
+      "id": "note_blog",
+      "text": "Answer in one paragraph.",
+      "scope": "agents",
+      "bot_keys": [
+        "testbot:b1"
+      ],
+      "pinned_at": "2026-11-13T06:03:00Z",
+      "removed_at": "2026-11-13T07:00:00Z",
+      "removed_why": "removed"
+    },
+    {
+      "id": "note_freeze",
+      "text": "Freeze deploys until Monday.",
+      "scope": "everyone",
+      "bot_keys": [],
+      "pinned_at": "2026-11-13T06:01:00Z"
+    },
+    {
+      "id": "note_launch",
+      "text": "The launch moved to 21 Nov.",
+      "scope": "group",
+      "group_id": "grp_1",
+      "bot_keys": [],
+      "until": "2026-11-13T12:00:00Z",
+      "pinned_at": "2026-11-13T06:02:00Z",
+      "removed_at": "2026-11-13T12:00:00Z",
+      "removed_why": "until"
+    }
+  ],
+  "note_deliveries": [
+    {
+      "note_id": "note_blog",
+      "nonce": "n1",
+      "provider": "testbot",
+      "bot_id": "b1",
+      "state": "delivered",
+      "at": "2026-11-13T06:10:01Z"
+    },
+    {
+      "note_id": "note_freeze",
+      "nonce": "n1",
+      "provider": "testbot",
+      "bot_id": "b1",
+      "state": "delivered",
+      "at": "2026-11-13T06:10:01Z"
+    },
+    {
+      "note_id": "note_freeze",
+      "nonce": "n2",
+      "provider": "testbot",
+      "bot_id": "b2",
+      "state": "rejected",
+      "at": "2026-11-13T06:20:01Z"
+    },
+    {
+      "note_id": "note_freeze",
+      "nonce": "n3",
+      "provider": "testbot",
+      "bot_id": "b2",
+      "state": "unknown",
+      "at": "2026-11-13T06:30:01Z"
+    },
+    {
+      "note_id": "note_launch",
+      "nonce": "n2",
+      "provider": "testbot",
+      "bot_id": "b2",
+      "state": "rejected",
+      "at": "2026-11-13T06:20:01Z"
+    },
+    {
+      "note_id": "note_launch",
+      "nonce": "n3",
+      "provider": "testbot",
+      "bot_id": "b2",
+      "state": "unknown",
+      "at": "2026-11-13T06:30:01Z"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "appId": "com.daltonhq.semper",
+  "appName": "Semper",
+  "webDir": "../../internal/web/dist/app",
+  "loggingBehavior": "none",
+  "ios": {
+    "contentInset": "never",
+    "limitsNavigationsToAppBoundDomains": true
+  },
+  "android": {
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "SemperLink": {},
+    "SemperKeys": {}
+  }
+}

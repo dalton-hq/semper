@@ -1,0 +1,37 @@
+# The Semper relay on one host. README.md says what it needs first.
+#   cp .env.example .env   # then set the domain and the abuse address
+#   docker compose up -d --build
+services:
+  relay:
+    build:
+      context: ../..
+      dockerfile: deploy/relay/Dockerfile
+    restart: unless-stopped
+    ports:
+      - "443:443"
+      - "80:80"
+    environment:
+      SEMPER_RELAY_DOMAIN: ${SEMPER_RELAY_DOMAIN:?set SEMPER_RELAY_DOMAIN in .env}
+      SEMPER_RELAY_ABUSE: ${SEMPER_RELAY_ABUSE:?set SEMPER_RELAY_ABUSE in .env}
+      SEMPER_RELAY_ACME: ${SEMPER_RELAY_ACME:-https://acme-v02.api.letsencrypt.org/directory}
+    volumes:
+      # connect.<domain>'s certificate. Never a Semper's: those stay on each computer.
+      - certs:/var/lib/semper-relay/certs
+      # The denylist, read again within 30 s of a change. A folder, so an
+      # editor that replaces the file is seen too.
+      - ./conf:/etc/semper-relay:ro
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    sysctls:
+      net.ipv4.ip_unprivileged_port_start: 0 # 443 and 80 without root
+    ulimits:
+      nofile: 65536
+    logging:
+      driver: json-file
+      options:
+        max-size: 20m
+        max-file: "5"
+
+volumes:
+  certs:

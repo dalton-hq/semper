@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  The entitlements of Semper.app and its four helper apps under the hardened
+  runtime (DECISIONS 144). tools/release/macsign.py signs with this file when it
+  signs with a Developer ID; ad hoc builds carry none. Keep it to what Semper
+  needs: every key here has a comment saying why, and tools/release/test_macsign.py
+  fails on a key without one, or one missing from ENTITLEMENT_REASONS.
+
+  Not here, on purpose: allow-unsigned-executable-memory (Electron has used
+  MAP_JIT since version 12), disable-library-validation (every library is signed
+  by the same team), the device entitlements Electron's own tool adds by default
+  (Semper uses no camera, microphone, Bluetooth, USB, location, photos or
+  printer), and get-task-allow (Apple refuses to notarize it). The daemon,
+  bin/semper, needs none: Go compiles ahead of time.
+-->
+<plist version="1.0">
+<dict>
+	<!-- V8 compiles JavaScript to machine code as it runs, in memory mapped with MAP_JIT: without this the hardened runtime kills the main process and the page. -->
+	<key>com.apple.security.cs.allow-jit</key>
+	<true/>
+</dict>
+</plist>

@@ -1,0 +1,4 @@
+# Semper relay ids the relay refuses, one a line: the 20 characters before
+# the domain in https://<id>.<domain>. A refused Semper is cut off within
+# 30 s and told why, with the abuse address. A line with * alone refuses
+# every Semper: the relay's off switch. Lines starting with # are notes.

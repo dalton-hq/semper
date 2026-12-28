@@ -1,0 +1,212 @@
+{
+  "bots": [
+    {
+      "provider": "testbot",
+      "bot_id": "b1",
+      "name": "blog",
+      "title": "",
+      "description": "",
+      "avatar_shape": "",
+      "avatar_color": "",
+      "is_group": false,
+      "member_ids": [],
+      "hidden": false,
+      "gone": false,
+      "running": false,
+      "health": "missed",
+      "last_activity_at": "2026-11-13T09:00:00Z",
+      "raw": {
+        "id": "b1"
+      }
+    },
+    {
+      "provider": "testbot",
+      "bot_id": "b2",
+      "name": "standup",
+      "title": "",
+      "description": "",
+      "avatar_shape": "",
+      "avatar_color": "",
+      "is_group": false,
+      "member_ids": [],
+      "hidden": false,
+      "gone": false,
+      "running": false,
+      "health": "working",
+      "last_activity_at": "2026-11-12T06:00:00Z",
+      "open_run_id": "run_iuimiv2o6w2j7dzzyg2r",
+      "raw": {
+        "id": "b2"
+      }
+    }
+  ],
+  "messages": [
+    {
+      "provider": "testbot",
+      "bot_id": "b1",
+      "entry_id": "t1s1",
+      "run_id": "run_jnizw4n7drsj7xdbvw5v",
+      "role": "bot",
+      "text": "Late.",
+      "at": "2026-11-12T11:00:00Z",
+      "at_source": "entry",
+      "input_seq": 7
+    },
+    {
+      "provider": "testbot",
+      "bot_id": "b1",
+      "entry_id": "t2s1",
+      "run_id": "run_zshxaqcfsha7tu5mmov6",
+      "role": "bot",
+      "text": "Done.",
+      "at": "2026-11-13T09:00:00Z",
+      "at_source": "entry",
+      "input_seq": 9
+    },
+    {
+      "provider": "testbot",
+      "bot_id": "b2",
+      "entry_id": "t1s1",
+      "run_id": "run_iuimiv2o6w2j7dzzyg2r",
+      "role": "bot",
+      "text": "Posting the notes.",
+      "at": "2026-11-12T06:00:00Z",
+      "at_source": "entry",
+      "input_seq": 4
+    }
+  ],
+  "runs": [
+    {
+      "id": "run_iuimiv2o6w2j7dzzyg2r",
+      "provider": "testbot",
+      "bot_id": "b2",
+      "state": "running",
+      "source": "inferred",
+      "trigger": "unknown",
+      "partial": false,
+      "summary": "Posting the notes.",
+      "opened_at": "2026-11-12T06:00:00Z",
+      "last_activity_at": "2026-11-12T06:00:00Z",
+      "first_entry_id": "t1s1",
+      "last_entry_id": "t1s1",
+      "message_count": 1
+    },
+    {
+      "id": "run_jnizw4n7drsj7xdbvw5v",
+      "provider": "testbot",
+      "bot_id": "b1",
+      "state": "succeeded",
+      "source": "receipt",
+      "trigger": "unknown",
+      "partial": false,
+      "summary": "Drafted",
+      "duty_id": "blog-daily",
+      "receipt": {
+        "v": 1,
+        "status": "ok",
+        "summary": "Drafted",
+        "duty": "blog-daily",
+        "artifacts": null,
+        "needs": null
+      },
+      "opened_at": "2026-11-12T11:00:00Z",
+      "last_activity_at": "2026-11-12T11:00:00Z",
+      "closed_at": "2026-11-12T11:00:00Z",
+      "first_entry_id": "t1s1",
+      "last_entry_id": "t1s1",
+      "message_count": 1
+    },
+    {
+      "id": "run_zshxaqcfsha7tu5mmov6",
+      "provider": "testbot",
+      "bot_id": "b1",
+      "state": "succeeded",
+      "source": "receipt",
+      "trigger": "unknown",
+      "partial": false,
+      "summary": "Drafted",
+      "duty_id": "blog-daily",
+      "receipt": {
+        "v": 1,
+        "status": "ok",
+        "summary": "Drafted",
+        "duty": "blog-daily",
+        "artifacts": null,
+        "needs": null
+      },
+      "opened_at": "2026-11-13T09:00:00Z",
+      "last_activity_at": "2026-11-13T09:00:00Z",
+      "closed_at": "2026-11-13T09:00:00Z",
+      "first_entry_id": "t2s1",
+      "last_entry_id": "t2s1",
+      "message_count": 1
+    }
+  ],
+  "interrupts": [
+    {
+      "id": "int_h4nodled4romik5oyj62",
+      "kind": "missed_duty",
+      "state": "dismissed",
+      "provider": "testbot",
+      "bot_id": "b2",
+      "duty_id": "standup-notes",
+      "title": "Team notes in Slack",
+      "details": [],
+      "resolvable": false,
+      "created_at": "2026-11-13T06:40:00Z",
+      "resolved_at": "2026-11-13T16:00:00Z",
+      "resolution": "duty_removed",
+      "duty_due_at": "2026-11-13T06:30:00Z"
+    },
+    {
+      "id": "int_q3u6ovdx7n24a2ppm73u",
+      "kind": "missed_duty",
+      "state": "resolved",
+      "provider": "testbot",
+      "bot_id": "b1",
+      "duty_id": "blog-daily",
+      "title": "Daily post drafted",
+      "details": [],
+      "resolvable": false,
+      "created_at": "2026-11-12T10:15:00Z",
+      "resolved_at": "2026-11-12T11:00:00Z",
+      "resolution": "landed_late",
+      "duty_due_at": "2026-11-12T10:00:00Z"
+    }
+  ],
+  "artifacts": null,
+  "providers": null,
+  "duties": [
+    {
+      "id": "blog-daily",
+      "provider": "testbot",
+      "bot_id": "b1",
+      "name": "Post drafted",
+      "schedule": "0 10 * * *",
+      "time_zone": "UTC",
+      "grace": 900000000000,
+      "lookback": 7200000000000,
+      "expect": "receipt_ok",
+      "paused": false,
+      "created_at": "2026-11-12T01:00:00Z",
+      "updated_at": "2026-11-13T09:30:00Z",
+      "active_from": "2026-11-12T01:00:00Z"
+    }
+  ],
+  "windows": [
+    {
+      "duty_id": "blog-daily",
+      "due_at": "2026-11-12T10:00:00Z",
+      "state": "missed",
+      "run_id": "run_jnizw4n7drsj7xdbvw5v",
+      "decided_at": "2026-11-12T10:15:00Z"
+    },
+    {
+      "duty_id": "blog-daily",
+      "due_at": "2026-11-13T10:00:00Z",
+      "state": "met",
+      "run_id": "run_zshxaqcfsha7tu5mmov6",
+      "decided_at": "2026-11-13T09:00:00Z"
+    }
+  ]
+}

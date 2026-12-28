@@ -1,0 +1,347 @@
+{
+  "bots": [
+    {
+      "provider": "grokbot-official",
+      "bot_id": "b1",
+      "name": "b1",
+      "title": "Grok Bot agent",
+      "description": "Reports to Semper.",
+      "avatar_shape": "",
+      "avatar_color": "",
+      "is_group": false,
+      "member_ids": [],
+      "hidden": false,
+      "gone": false,
+      "running": false,
+      "health": "needs_you",
+      "last_activity_at": "2026-11-13T11:00:00Z",
+      "raw": {
+        "key": "b1",
+        "route": "pickup"
+      }
+    }
+  ],
+  "messages": [
+    {
+      "provider": "grokbot-official",
+      "bot_id": "b1",
+      "entry_id": "ans_1",
+      "run_id": "run_ch2qlms6b6fk7hjmqvqd",
+      "role": "system",
+      "text": "Picked up 2 messages from Semper.",
+      "at": "2026-11-13T07:00:01Z",
+      "at_source": "entry",
+      "input_seq": 10
+    },
+    {
+      "provider": "grokbot-official",
+      "bot_id": "b1",
+      "entry_id": "ask_1",
+      "run_id": "run_ch2qlms6b6fk7hjmqvqd",
+      "role": "bot",
+      "text": "Publish it?",
+      "at": "2026-11-13T06:01:00Z",
+      "at_source": "entry",
+      "approval": {
+        "kind": "choice",
+        "open": true,
+        "resolvable": true,
+        "title": "Publish it?",
+        "request_id": "ask_1",
+        "details": [
+          {
+            "key": "urgency",
+            "value": "high"
+          }
+        ],
+        "options": [
+          {
+            "label": "Publish",
+            "value": "Publish"
+          },
+          {
+            "label": "Hold",
+            "value": "Hold"
+          }
+        ],
+        "allow_custom": true
+      },
+      "input_seq": 3
+    },
+    {
+      "provider": "grokbot-official",
+      "bot_id": "b1",
+      "entry_id": "chk_1",
+      "run_id": "run_ch2qlms6b6fk7hjmqvqd",
+      "role": "bot",
+      "text": "Checked in: Daily post",
+      "at": "2026-11-13T06:00:00Z",
+      "at_source": "entry",
+      "input_seq": 2
+    },
+    {
+      "provider": "grokbot-official",
+      "bot_id": "b1",
+      "entry_id": "chk_2",
+      "run_id": "run_ch2qlms6b6fk7hjmqvqd",
+      "role": "bot",
+      "text": "Checked in.",
+      "at": "2026-11-13T07:00:00Z",
+      "at_source": "entry",
+      "input_seq": 9
+    },
+    {
+      "provider": "grokbot-official",
+      "bot_id": "b1",
+      "entry_id": "chk_3",
+      "run_id": "run_zccqeb6sjtdc7doyxkci",
+      "role": "bot",
+      "text": "Checked in: Weekly digest",
+      "at": "2026-11-13T09:00:00Z",
+      "at_source": "entry",
+      "input_seq": 13
+    },
+    {
+      "provider": "grokbot-official",
+      "bot_id": "b1",
+      "entry_id": "chk_4",
+      "run_id": "run_txscvnigqsqmt5zy2gs2",
+      "role": "bot",
+      "text": "Checked in.",
+      "at": "2026-11-13T11:00:00Z",
+      "at_source": "entry",
+      "input_seq": 15
+    },
+    {
+      "provider": "grokbot-official",
+      "bot_id": "b1",
+      "entry_id": "n1:answer",
+      "run_id": "run_ch2qlms6b6fk7hjmqvqd",
+      "role": "user",
+      "text": "Publish",
+      "at": "2026-11-13T06:03:00Z",
+      "at_source": "seen",
+      "reply_to_id": "ask_1",
+      "input_seq": 5,
+      "handed_at": "2026-11-13T07:00:01Z"
+    },
+    {
+      "provider": "grokbot-official",
+      "bot_id": "b1",
+      "entry_id": "n2:sent",
+      "run_id": "run_ch2qlms6b6fk7hjmqvqd",
+      "role": "user",
+      "text": "Use the photo from Tuesday",
+      "at": "2026-11-13T06:11:00Z",
+      "at_source": "seen",
+      "input_seq": 8,
+      "handed_at": "2026-11-13T07:00:01Z"
+    },
+    {
+      "provider": "grokbot-official",
+      "bot_id": "b1",
+      "entry_id": "rep_1",
+      "run_id": "run_ch2qlms6b6fk7hjmqvqd",
+      "role": "bot",
+      "text": "Needs the cover image",
+      "at": "2026-11-13T06:04:00Z",
+      "at_source": "entry",
+      "input_seq": 6
+    },
+    {
+      "provider": "grokbot-official",
+      "bot_id": "b1",
+      "entry_id": "rep_2",
+      "run_id": "run_ch2qlms6b6fk7hjmqvqd",
+      "role": "bot",
+      "text": "Halfway",
+      "at": "2026-11-13T07:01:00Z",
+      "at_source": "entry",
+      "input_seq": 11
+    },
+    {
+      "provider": "grokbot-official",
+      "bot_id": "b1",
+      "entry_id": "rep_3",
+      "run_id": "run_ch2qlms6b6fk7hjmqvqd",
+      "role": "bot",
+      "text": "Published the post",
+      "at": "2026-11-13T07:02:00Z",
+      "at_source": "entry",
+      "input_seq": 12
+    },
+    {
+      "provider": "grokbot-official",
+      "bot_id": "b1",
+      "entry_id": "rep_4",
+      "run_id": "run_zccqeb6sjtdc7doyxkci",
+      "role": "bot",
+      "text": "The feed was down",
+      "at": "2026-11-13T09:01:00Z",
+      "at_source": "entry",
+      "input_seq": 14
+    },
+    {
+      "provider": "grokbot-official",
+      "bot_id": "b1",
+      "entry_id": "x_1",
+      "role": "other",
+      "text": "",
+      "at": "2026-11-13T14:00:00Z",
+      "at_source": "entry",
+      "input_seq": 17
+    }
+  ],
+  "runs": [
+    {
+      "id": "run_ch2qlms6b6fk7hjmqvqd",
+      "provider": "grokbot-official",
+      "bot_id": "b1",
+      "state": "succeeded",
+      "source": "receipt",
+      "trigger": "unknown",
+      "partial": false,
+      "summary": "Published the post",
+      "duty_id": "blog-daily",
+      "receipt": {
+        "v": 1,
+        "status": "ok",
+        "summary": "Published the post",
+        "duty": "blog-daily",
+        "artifacts": [
+          {
+            "kind": "link",
+            "url": "https://example.com/post",
+            "title": "The post"
+          }
+        ],
+        "needs": null
+      },
+      "opened_at": "2026-11-13T06:00:00Z",
+      "last_activity_at": "2026-11-13T07:02:00Z",
+      "closed_at": "2026-11-13T07:02:00Z",
+      "first_entry_id": "chk_1",
+      "last_entry_id": "rep_3",
+      "message_count": 8
+    },
+    {
+      "id": "run_txscvnigqsqmt5zy2gs2",
+      "provider": "grokbot-official",
+      "bot_id": "b1",
+      "state": "settled",
+      "source": "inferred",
+      "trigger": "unknown",
+      "partial": false,
+      "summary": "Checked in.",
+      "opened_at": "2026-11-13T11:00:00Z",
+      "last_activity_at": "2026-11-13T11:00:00Z",
+      "closed_at": "2026-11-13T12:00:00Z",
+      "first_entry_id": "chk_4",
+      "last_entry_id": "chk_4",
+      "message_count": 1
+    },
+    {
+      "id": "run_zccqeb6sjtdc7doyxkci",
+      "provider": "grokbot-official",
+      "bot_id": "b1",
+      "state": "failed",
+      "source": "receipt",
+      "trigger": "unknown",
+      "partial": false,
+      "summary": "The feed was down",
+      "receipt": {
+        "v": 1,
+        "status": "failed",
+        "summary": "The feed was down",
+        "duty": null,
+        "artifacts": null,
+        "needs": null
+      },
+      "opened_at": "2026-11-13T09:00:00Z",
+      "last_activity_at": "2026-11-13T09:01:00Z",
+      "closed_at": "2026-11-13T09:01:00Z",
+      "first_entry_id": "chk_3",
+      "last_entry_id": "rep_4",
+      "message_count": 2
+    }
+  ],
+  "interrupts": [
+    {
+      "id": "int_hjjpupdf34iwbwp5zkrf",
+      "kind": "question",
+      "state": "resolved",
+      "provider": "grokbot-official",
+      "bot_id": "b1",
+      "run_id": "run_ch2qlms6b6fk7hjmqvqd",
+      "title": "Needs the cover image",
+      "details": [
+        {
+          "key": "summary",
+          "value": "Needs the cover image"
+        }
+      ],
+      "resolvable": false,
+      "created_at": "2026-11-13T06:04:00Z",
+      "resolved_at": "2026-11-13T06:11:00Z",
+      "resolution": "replied"
+    },
+    {
+      "id": "int_oe3qlwzuhxgh3zukma3r",
+      "kind": "approval",
+      "state": "resolved",
+      "provider": "grokbot-official",
+      "bot_id": "b1",
+      "run_id": "run_ch2qlms6b6fk7hjmqvqd",
+      "title": "Publish it?",
+      "details": [
+        {
+          "key": "urgency",
+          "value": "high"
+        }
+      ],
+      "resolvable": true,
+      "created_at": "2026-11-13T06:01:00Z",
+      "resolved_at": "2026-11-13T06:03:00Z",
+      "resolution": "answered",
+      "approval_entry_id": "ask_1",
+      "approval_request_id": "ask_1",
+      "approval_kind": "choice"
+    },
+    {
+      "id": "int_u42hczi7qgydopxdgnb6",
+      "kind": "failed_run",
+      "state": "open",
+      "provider": "grokbot-official",
+      "bot_id": "b1",
+      "run_id": "run_zccqeb6sjtdc7doyxkci",
+      "title": "The feed was down",
+      "details": [],
+      "resolvable": false,
+      "created_at": "2026-11-13T09:01:00Z"
+    }
+  ],
+  "artifacts": [
+    {
+      "id": "art_dyfx54kscusry5q366my",
+      "run_id": "run_ch2qlms6b6fk7hjmqvqd",
+      "kind": "link",
+      "url": "https://example.com/post",
+      "title": "The post",
+      "source": "receipt",
+      "at": "2026-11-13T07:02:00Z"
+    }
+  ],
+  "providers": null,
+  "sends": [
+    {
+      "nonce": "n2",
+      "client_request_id": "req-2",
+      "provider": "grokbot-official",
+      "bot_id": "b1",
+      "state": "accepted",
+      "run_id": "run_ch2qlms6b6fk7hjmqvqd",
+      "text": "Use the photo from Tuesday",
+      "at": "2026-11-13T06:10:00Z"
+    }
+  ]
+}

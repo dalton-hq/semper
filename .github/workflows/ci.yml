@@ -1,0 +1,99 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# make check, in parts side by side: all of it but the Go tests, and the Go
+# tests in parts, the three slow packages by their tests' first letter. The
+# last part of a package takes what the others leave, so a new test always runs
+# in one (tools/release/test_ci.py checks that, and that nothing is left out).
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: |
+            go.sum
+            tools/go.sum
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: web/package.json
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24.22.3
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+
+      - name: make check, without the Go tests
+        run: make check-rest
+
+      - name: Generated code and formatting are committed
+        run: git diff --exit-code
+
+  go:
+    name: go (${{ matrix.part }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { part: api 1, packages: ./internal/api, tests: "-run ^Test[A-G]" }
+          - { part: api 2, packages: ./internal/api, tests: "-run ^Test[H-S]" }
+          - { part: api 3, packages: ./internal/api, tests: "-skip ^Test[A-S]" }
+          - { part: daemon 1, packages: ./internal/daemon, tests: "-run ^Test[A-B]" }
+          - { part: daemon 2, packages: ./internal/daemon, tests: "-run ^Test[C-S]" }
+          - { part: daemon 3, packages: ./internal/daemon, tests: "-skip ^Test[A-S]" }
+          - { part: cli, packages: ./internal/cli, tests: "" }
+          - { part: the rest, packages: "", tests: "" }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: |
+            go.sum
+            tools/go.sum
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: web/package.json
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24.22.3
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+
+      # internal/web's tests read the built app.
+      - run: make web-build
+
+      - name: Go tests
+        env:
+          PACKAGES: ${{ matrix.packages }}
+          TESTS: ${{ matrix.tests }}
+        run: |
+          if [ -z "$PACKAGES" ]; then
+            PACKAGES="$(go list ./... | grep -vE '/internal/(api|daemon|cli)$' | tr '\n' ' ')"
+          fi
+          make test GO_PACKAGES="$PACKAGES" GO_TESTS="$TESTS"

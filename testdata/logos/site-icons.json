@@ -1,0 +1,22 @@
+{
+  "note": "Site icons arrive at runtime (DECISIONS 195): the daemon fetches each from the site itself and serves it at the route below. None is in the repository, the built app or the website. Nothing may ask a third-party favicon service: it would learn every link the person is shown. The web tests, internal/web and site/check.py read this file.",
+  "route": "/siteicons/",
+  "never": [
+    "google.com/s2/favicons",
+    "gstatic.com/favicon",
+    "faviconV2",
+    "icons.duckduckgo.com",
+    "external-content.duckduckgo.com",
+    "favicon.yandex",
+    "icon.horse",
+    "besticon",
+    "faviconkit",
+    "favicongrabber",
+    "favicone.com",
+    "logo.clearbit.com",
+    "unavatar.io",
+    "logo.dev",
+    "api.statvoo.com",
+    "f1.allesedv.com"
+  ]
+}

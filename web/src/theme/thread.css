@@ -1,0 +1,252 @@
+/* A thread's work line, its next run, and its search (DECISIONS 214 to 217).
+   Quiet like the notes they fold: small type, the quiet text colors, no
+   colors of their own. A match is bold, never a highlight color: that one is
+   for "needs you" only. */
+
+/* ---------- Work: one line under a run's divider ---------- */
+
+.run-work {
+  padding-left: 24px;
+  font-size: var(--text-xs);
+  color: var(--fg-3);
+}
+
+.run-work > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 22px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.run-work > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* The same small turn the quiet notes use. */
+.run-work > summary::before,
+.run-step-notes > summary::before {
+  content: "";
+  flex: none;
+  width: 0;
+  height: 0;
+  border-left: 4px solid currentColor;
+  border-top: 3.5px solid transparent;
+  border-bottom: 3.5px solid transparent;
+}
+
+.run-work[open] > summary::before,
+.run-step-notes[open] > summary::before {
+  transform: rotate(90deg);
+}
+
+.run-work > summary:hover {
+  color: var(--fg-2);
+}
+
+.run-work-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Counts with no steps: a line that does not open. */
+.run-work-plain {
+  min-height: 22px;
+  line-height: 22px;
+}
+
+.run-steps {
+  margin: 4px 0 0 2px;
+  padding: 0 0 0 12px;
+  list-style: none;
+  border-left: 1px solid var(--line-strong);
+}
+
+.run-step-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 22px;
+  min-width: 0;
+}
+
+.run-step-notes > summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.run-step-notes > summary::-webkit-details-marker {
+  display: none;
+}
+
+.run-step-notes > summary:hover {
+  color: var(--fg-2);
+}
+
+.run-step-tool {
+  flex: none;
+  font-weight: 600;
+  color: var(--fg-2);
+}
+
+.run-step-target {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.run-step-failed {
+  flex: none;
+  color: var(--alert);
+}
+
+.run-step-time {
+  flex: none;
+  margin-left: auto;
+}
+
+.run-step-anchor {
+  scroll-margin-top: 40px;
+}
+
+.run-step-note {
+  margin: 2px 0 4px 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--fg-2);
+}
+
+.run-work-tokens {
+  margin: 6px 0 2px;
+}
+
+/* ---------- The next scheduled run, at the end ---------- */
+
+.thread-next {
+  padding: 18px 0 4px;
+  font-size: var(--text-xs);
+  color: var(--fg-3);
+  text-align: center;
+}
+
+/* ---------- A found message, marked for a moment ---------- */
+
+[data-found] {
+  border-radius: var(--radius-sm);
+  outline: 1px solid var(--fg-3);
+  outline-offset: 4px;
+}
+
+/* ---------- Search in a thread: the side panel ---------- */
+
+.thread-search {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: 360px;
+  min-height: 0;
+  border-left: 1px solid var(--line);
+  background: var(--bg-sidebar);
+}
+
+.thread-search-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 12px 12px 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.thread-search-input {
+  flex: 1;
+  min-width: 0;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  color: var(--fg);
+  font: inherit;
+  font-size: var(--text-sm);
+}
+
+.thread-search-input:focus {
+  outline: none;
+  border-color: var(--fg-3);
+}
+
+.thread-search-body {
+  flex: 1;
+  min-height: 0;
+  padding: 8px;
+  overflow-y: auto;
+}
+
+.thread-search-status {
+  padding: 8px;
+  font-size: var(--text-xs);
+  color: var(--fg-3);
+}
+
+.thread-search-hits {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.thread-search-hit {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.thread-search-hit:hover,
+.thread-search-hit[aria-selected="true"] {
+  background: var(--bg-hover);
+}
+
+.thread-search-hit-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: var(--text-xs);
+  color: var(--fg-3);
+}
+
+.thread-search-who {
+  font-weight: 600;
+  color: var(--fg-2);
+}
+
+/* Which of the agent's chats a match is in (DECISIONS 334). */
+.thread-search-chat {
+  flex: 1;
+  overflow: hidden;
+  min-width: 0;
+  color: var(--fg-3);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.thread-search-text {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  font-size: var(--text-sm);
+  line-height: var(--leading);
+  color: var(--fg-2);
+  overflow-wrap: anywhere;
+}
+
+.thread-search-text mark {
+  background: none;
+  color: var(--fg);
+  font-weight: 600;
+}

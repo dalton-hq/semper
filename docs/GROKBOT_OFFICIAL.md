@@ -1,0 +1,95 @@
+# Connect Grok Bot
+
+Semper connects Grok Bot in one way, which the app calls official mode (DECISIONS 175): it uses only what Grok Bot offers for this. Semper never reads Grok Bot and never asks for your Grok Bot sign-in. Your agents report to Semper themselves, through a custom connector, and your answers go back to them through a routine, or through a link that opens Grok Bot with your words filled in. It takes about 5 minutes once, and about 2 minutes per agent.
+
+The same door, the Semper connector, also serves other MCP agents, and soon Claude Duet, OpenAI dots and Meta Muse, each on its own path with its own sign-in: [CONNECTOR.md](CONNECTOR.md) (DECISIONS 198). Grok Bot keeps `/mcp`, `tailscale serve` and its key. If you also turn on Funnel for the connector, `/mcp` is reachable from the internet too, and still answers only a request with your key.
+
+**Not tried for real yet.** Official mode is built and tested against stand-ins only. Nobody has run it against a real Grok Bot account, so some steps below may not match what Grok Bot shows you. Tell us how it goes, in an [issue](https://github.com/dalton-hq/semper/issues).
+
+Semper is an independent project. It is not made by, affiliated with or endorsed by the makers of Grok Bot. Grok Bot and the other product names belong to their owners.
+
+## What you get, and what you do not
+
+You get, for every agent that reports:
+- a light that says it is working, from its check-in,
+- each run with its one-line report and what it made,
+- its questions in your Inbox, answered from Semper,
+- missed deadlines, from reports that did not come.
+
+You do not get, because only Grok Bot shows them:
+- transcripts: Semper sees what agents report, not what they said or did,
+- agents that never report,
+- Grok Bot's own approval cards, sign-in and secret forms, and drafts. Those stay in Grok Bot, and its notifications cover them.
+
+Everything an agent reports is its own word. Semper labels it "reported" and shows it as plain text.
+
+## What you need
+
+- Semper running on your Mac.
+- [Tailscale](https://tailscale.com) installed and signed in, with MagicDNS on. Grok Bot's agents run in Grok Bot's cloud, so they reach your Mac through your own tailnet. Nothing goes on the public internet.
+- Grok Bot's Tailscale plugin connected to your tailnet. If the plugin says "Not available yet", your account does not have it yet.
+
+## Once: about 5 minutes
+
+1. **Turn it on.** In Semper, open Settings, Connections, Grok Bot, **Connect**, and click **Turn on**. Semper shows its key once. Copy it now: Semper will not show it again. You can always make a new one, which stops the old one at once.
+2. **Serve Semper on your tailnet.** Click **Look at Tailscale** so Semper checks it, then run the command it shows in Terminal:
+
+   ```
+   tailscale serve --bg 7725
+   ```
+
+   Semper never runs it for you. It serves only Semper's MCP port, 7725, and only on your tailnet. The app on 7724 stays private to your Mac.
+3. **Add the connector in Grok Bot.** Connect apps, Add a custom connector, Remote HTTPS. Name it Semper. The server URL is the one Semper shows, like `https://your-mac.your-tailnet.ts.net/mcp`. Add one HTTP header: `Authorization`, with the value `Bearer ` and the key.
+4. **Add the Auto Review rule.** In Grok Bot's Auto Review settings, add a custom rule: "Allow automatically when calling the Semper connector's tools." Without it, Grok Bot may stop for your approval on each report.
+5. **Save the skill.** Copy the "Report to Semper" skill from Semper and ask any agent to save it as a skill. Grok Bot's private skills are shared by all your agents.
+
+## Per agent: about 2 minutes
+
+1. **Send it one message**, which Semper shows with Copy:
+
+   > Use the Report to Semper skill. Your Semper id is blog.
+
+   Pick a short id per agent: lowercase letters, digits, - or _.
+2. **Give it a way back.** Send it the second message Semper shows: it asks the agent to add a routine named "Semper inbox" that runs when a webhook fires. Open that routine in Grok Bot, choose Webhook, and paste its **POST to** address and its **key** into Semper, next to the agent. The key goes to your keychain and is never shown again.
+3. **Optional: paste its share link.** In Grok Bot, click the agent's name, Share, Copy link. Semper then offers "Send it now in Grok Bot" for a message that waits.
+4. **Test it.** Click **Test it** in Semper and ask the agent to run. Semper says when it checks in.
+
+## How answers reach an agent
+
+- **With its Semper inbox routine:** after the Undo window, Semper sends your answer or message to the routine, once. Each one starts a run and uses some of your Grok Bot usage. Grok Bot allows 300 routine runs an hour across all routines and 200 per routine; Semper keeps its own sends under that. If Semper cannot tell whether a run started, it does not send again: look in Grok Bot.
+- **Without one:** your words wait in Semper. The agent gets them when it calls `semper_answers`, which the skill tells it to do at the start of every run. Semper shows "Waits in Semper until blog checks in." With the share link set, "Send it now in Grok Bot" opens the agent's chat with your words filled in, for you to send.
+
+## The tools agents call
+
+| Tool | When | What it does |
+| --- | --- | --- |
+| `semper_checkin {agent, run_title?}` | the start of every run | shows the agent working; says when answers wait |
+| `semper_answers {agent}` | right after the check-in | hands over your answers and messages, once each |
+| `semper_ask {agent, question, options?, urgency?}` | when you must decide | puts the question in your Inbox; returns an `ask_id` at once and never waits |
+| `semper_report {agent, status, summary, links?, deadline?}` | the end of every run | `done`, `failed`, `blocked` (the summary says what it needs) or `working`; one line, under 280 characters |
+| `semper_suggest {agent, tasks: [{title, why, for?}]}` | when you ask it to suggest tasks, or when the next step is for another of your agents (`for`: its name) | puts 1 to 5 tasks under Suggested on its page; **Start** sends one back to it. Nothing starts on its own |
+
+## Safety
+
+- Semper's MCP server listens only on 127.0.0.1:7725, apart from the app, and answers only `POST /mcp` with the key. It refuses requests from web pages, caps their size and rate, and runs nothing.
+- Your key and each routine's key live only in your keychain. Semper sends a routine's key only to the address you pasted for that routine, and takes the address only when it is https on one of Grok Bot's own domains: `cursor.sh`, `cursor.com` or a name under one. The key goes in a header, never in the address, and never after a redirect. Each request names Semper in its `User-Agent`.
+- What agents report is shown as text, never as HTML or a page. Links become cards only when they are real http or https addresses.
+- When your Mac sleeps, agents cannot reach Semper. Reports made then are lost; the agent's next run reports again.
+- If the people who make Semper must stop official mode for everyone, a line in Semper's newest release does it (`semper-provider-off: grokbot-official`): Semper then sends nothing to a routine and its MCP server stops listening, until a later release drops the line. Semper says so in Settings. You cannot turn it back on yourself before that. Semper asks GitHub for its newest release about once a day; if you turned the version check off in Settings, the line cannot reach your copy, and Settings says so.
+
+## Where requests go
+
+| Address | What goes there |
+| --- | --- |
+| The webhook address you pasted for an agent's routine: https, on `cursor.sh`, `cursor.com` or a name under one | Your answer or message, and that routine's key. One request per answer |
+| `api.github.com`, about once a day | A request for Semper's own newest release, with nothing about you or your agents. It carries the off switch above |
+
+Nothing else goes out for Grok Bot. Semper never polls it. If a routine refuses an answer, Semper says so and does not send that answer again by itself.
+
+## For the Grok Bot team
+
+If you want Semper to stop, to connect differently, or to identify itself another way, open an [issue](https://github.com/dalton-hq/semper/issues) or a private [security advisory](https://github.com/dalton-hq/semper/security/advisories/new). We turn Semper's connection to Grok Bot off within 7 days of your request, through the off switch above and a release. After a "no", we do not look for another way in.
+
+## Turn it off
+
+Settings, Connections, Grok Bot, **Turn off official mode**. Semper stops its MCP server and forgets its key. Your agents and their history stay. Remove the connector in Grok Bot too, and run `tailscale serve --https=443 off` if nothing else uses it.

@@ -1,0 +1,67 @@
+{
+  "kind": "user_message",
+  "entry_id": "n1:prompt",
+  "at": "2026-11-15T08:15:00.25Z",
+  "at_source": "entry",
+  "role": "user",
+  "text": "Sentry alert SEN-4521 fired in prod.",
+  "trigger": "user",
+  "client_nonce": "n1"
+}
+{
+  "kind": "bot_message",
+  "entry_id": "n1:fired",
+  "at": "2026-11-15T08:15:01.25Z",
+  "at_source": "entry",
+  "role": "bot",
+  "text": "Started a Claude Code session. Semper cannot read its output, so follow it in Claude: [Open in Claude](https://claude.ai/code/session_01HJKLMNOPQRSTUVWXYZ)",
+  "links": [
+    {
+      "url": "https://claude.ai/code/session_01HJKLMNOPQRSTUVWXYZ",
+      "title": "Claude Code session"
+    }
+  ]
+}
+{
+  "kind": "user_message",
+  "entry_id": "n2:prompt",
+  "at": "2026-11-15T08:16:40Z",
+  "at_source": "entry",
+  "role": "user",
+  "text": "Started the routine with no text.",
+  "trigger": "user",
+  "client_nonce": "n2"
+}
+{
+  "kind": "bot_message",
+  "entry_id": "n2:fired",
+  "at": "2026-11-15T08:16:41Z",
+  "at_source": "entry",
+  "role": "bot",
+  "text": "Started a Claude Code session (session_02). Semper cannot read its output: open it from your routines at claude.ai/code/routines."
+}
+{
+  "kind": "bot_message",
+  "entry_id": "n3:fired",
+  "at": "2026-11-15T08:16:42Z",
+  "at_source": "entry",
+  "role": "bot",
+  "text": "Started the routine, but Claude did not say which session. Semper cannot read its output: look at claude.ai/code/routines."
+}
+{
+  "kind": "user_message",
+  "entry_id": "n4:prompt",
+  "at": "2026-11-15T09:30:00Z",
+  "at_source": "seen",
+  "role": "user",
+  "text": "old clock",
+  "trigger": "user",
+  "client_nonce": "n4"
+}
+{
+  "kind": "unknown",
+  "entry_id": "x1",
+  "at": "2026-11-15T09:30:00Z",
+  "at_source": "seen",
+  "role": "other"
+}

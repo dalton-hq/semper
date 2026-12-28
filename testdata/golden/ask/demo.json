@@ -1,0 +1,389 @@
+[
+  {
+    "question": "what needs me?",
+    "answer": {
+      "kind": "needs_you",
+      "title": "Needs you now",
+      "rows": [
+        {
+          "bot_key": "testbot:muninn",
+          "text": "Waits for you: Both report pod restarts after the 1.9 upgrade. Merge them?",
+          "run_id": "run_gzwlevylteasu6cc562d",
+          "health": "needs_you",
+          "interrupt_id": "int_ctqil227f2thkfz3oi5l",
+          "at": "2026-11-18T06:32:00Z"
+        },
+        {
+          "bot_key": "testbot:triage",
+          "text": "Waits for you: Run: rm -rf /var/cache/build/*.",
+          "run_id": "run_u4wuad3tnkmpzijwxlyg",
+          "health": "needs_you",
+          "interrupt_id": "int_pe2lnmkcjfanzwb7meog",
+          "at": "2026-11-18T06:54:00Z"
+        },
+        {
+          "bot_key": "testbot:social",
+          "text": "Waits for you: Publish the weekly changelog post to the company page?",
+          "run_id": "run_mw533rx3owkeofxkvr6w",
+          "health": "needs_you",
+          "interrupt_id": "int_mxphr7ti7fbaz6q4rkwq",
+          "at": "2026-11-18T07:01:00Z"
+        },
+        {
+          "bot_key": "testbot:standup",
+          "text": "Missed Team notes at 08:50.",
+          "health": "needs_you",
+          "interrupt_id": "int_xh5zplntwqyqa3d6go43",
+          "at": "2026-11-18T07:00:00Z"
+        },
+        {
+          "bot_key": "testbot:standup",
+          "text": "Asks: Sign in to Slack.",
+          "run_id": "run_7gt6lpsgi3qgqogp5ozq",
+          "health": "needs_you",
+          "interrupt_id": "int_aklnkqeyki2xahuzt66x",
+          "at": "2026-11-18T06:29:00Z"
+        }
+      ],
+      "empty": "Nothing needs you.",
+      "coverage": "From 8 agents. Testbot read 40 s ago.",
+      "understood": true,
+      "start": "0001-01-01T00:00:00Z",
+      "end": "0001-01-01T00:00:00Z"
+    }
+  },
+  {
+    "question": "what did everyone do overnight?",
+    "answer": {
+      "kind": "since",
+      "title": "Since you last looked (23:10 yesterday)",
+      "rows": [
+        {
+          "bot_key": "testbot:blog",
+          "text": "Drafted a post on OOMKilled triage and opened a PR",
+          "run_id": "run_mpigdessxs6fj2fk36no",
+          "run_state": "succeeded",
+          "health": "idle",
+          "at": "2026-11-18T06:37:00Z"
+        },
+        {
+          "bot_key": "testbot:triage",
+          "text": "Checked alerts, nothing new",
+          "run_id": "run_2ztvsazzeca5rsto44hj",
+          "run_state": "succeeded",
+          "health": "needs_you",
+          "at": "2026-11-18T06:20:00Z",
+          "count": 8
+        },
+        {
+          "bot_key": "testbot:triage",
+          "text": "Could not read alerts: the API timed out",
+          "run_id": "run_uad445tpv2ezlhy6x2j7",
+          "run_state": "failed",
+          "health": "needs_you",
+          "at": "2026-11-18T02:20:00Z"
+        },
+        {
+          "bot_key": "testbot:inbox",
+          "text": "Labeled 6 emails and drafted 2 replies",
+          "run_id": "run_kaunmaxkbfiizl6xrngc",
+          "run_state": "succeeded",
+          "health": "idle",
+          "at": "2026-11-18T06:09:00Z",
+          "count": 5
+        },
+        {
+          "bot_key": "testbot:inbox",
+          "text": "Sent Maya's invite.",
+          "run_id": "run_bf2orbjp2sj5a7aef7de",
+          "run_state": "settled",
+          "health": "idle",
+          "inferred": true,
+          "at": "2026-11-18T04:45:00Z"
+        },
+        {
+          "bot_key": "testbot:reliability",
+          "text": "Ended without a report.",
+          "run_id": "run_wd3wcxo6yfegat45b5or",
+          "run_state": "settled",
+          "health": "working",
+          "inferred": true,
+          "at": "2026-11-18T04:15:00Z"
+        },
+        {
+          "bot_key": "testbot:research",
+          "text": "Wrote the weekly reliability tooling brief",
+          "run_id": "run_igal3hw4avwjek3zeohh",
+          "run_state": "succeeded",
+          "health": "idle",
+          "at": "2026-11-18T01:05:00Z"
+        },
+        {
+          "bot_key": "testbot:muninn",
+          "text": "Triaged 4 issues",
+          "run_id": "run_55w6lwf7f7bjhl72de6l",
+          "run_state": "succeeded",
+          "health": "needs_you",
+          "at": "2026-11-17T23:05:00Z"
+        }
+      ],
+      "empty": "No runs ended in this window.",
+      "coverage": "From 8 agents. 2 runs ended without a report, so Semper only has their first line. Testbot read 40 s ago.",
+      "understood": true,
+      "start": "2026-11-17T23:10:00+02:00",
+      "end": "2026-11-18T09:05:00+02:00"
+    }
+  },
+  {
+    "question": "who is stuck?",
+    "answer": {
+      "kind": "stuck",
+      "title": "Stuck now",
+      "rows": [
+        {
+          "bot_key": "testbot:muninn",
+          "text": "Waits for you: Both report pod restarts after the 1.9 upgrade. Merge them?",
+          "run_id": "run_gzwlevylteasu6cc562d",
+          "health": "needs_you",
+          "interrupt_id": "int_ctqil227f2thkfz3oi5l",
+          "at": "2026-11-18T06:32:00Z"
+        },
+        {
+          "bot_key": "testbot:triage",
+          "text": "Waits for you: Run: rm -rf /var/cache/build/*.",
+          "run_id": "run_u4wuad3tnkmpzijwxlyg",
+          "health": "needs_you",
+          "interrupt_id": "int_pe2lnmkcjfanzwb7meog",
+          "at": "2026-11-18T06:54:00Z"
+        },
+        {
+          "bot_key": "testbot:social",
+          "text": "Waits for you: Publish the weekly changelog post to the company page?",
+          "run_id": "run_mw533rx3owkeofxkvr6w",
+          "health": "needs_you",
+          "interrupt_id": "int_mxphr7ti7fbaz6q4rkwq",
+          "at": "2026-11-18T07:01:00Z"
+        },
+        {
+          "bot_key": "testbot:standup",
+          "text": "Asks: Sign in to Slack.",
+          "run_id": "run_7gt6lpsgi3qgqogp5ozq",
+          "health": "needs_you",
+          "interrupt_id": "int_aklnkqeyki2xahuzt66x",
+          "at": "2026-11-18T06:29:00Z"
+        }
+      ],
+      "empty": "Nobody is stuck.",
+      "coverage": "From 8 agents. Testbot read 40 s ago.",
+      "understood": true,
+      "start": "0001-01-01T00:00:00Z",
+      "end": "0001-01-01T00:00:00Z"
+    }
+  },
+  {
+    "question": "who is working now?",
+    "answer": {
+      "kind": "working",
+      "title": "Working now",
+      "rows": [
+        {
+          "bot_key": "testbot:reliability",
+          "text": "Comparing the last two weeks of traces.",
+          "run_id": "run_5aiqgugnqg6b7lesv7hw",
+          "run_state": "running",
+          "health": "working",
+          "inferred": true,
+          "at": "2026-11-18T07:03:00Z"
+        }
+      ],
+      "empty": "No agent is working right now.",
+      "coverage": "From 8 agents. Testbot read 40 s ago.",
+      "understood": true,
+      "start": "0001-01-01T00:00:00Z",
+      "end": "0001-01-01T00:00:00Z"
+    }
+  },
+  {
+    "question": "what did blog do today",
+    "answer": {
+      "kind": "agent",
+      "title": "blog, today",
+      "rows": [
+        {
+          "bot_key": "testbot:blog",
+          "text": "Drafted a post on OOMKilled triage and opened a PR",
+          "run_id": "run_mpigdessxs6fj2fk36no",
+          "run_state": "succeeded",
+          "health": "idle",
+          "at": "2026-11-18T06:37:00Z"
+        }
+      ],
+      "empty": "No runs ended in this window.",
+      "coverage": "From 1 agent. Testbot read 40 s ago.",
+      "understood": true,
+      "start": "2026-11-18T00:00:00+02:00",
+      "end": "2026-11-18T09:05:00+02:00"
+    }
+  },
+  {
+    "question": "how is Launch team?",
+    "answer": {
+      "kind": "group",
+      "title": "Launch team, since you last looked (23:10 yesterday)",
+      "rows": [
+        {
+          "bot_key": "testbot:social",
+          "text": "Waits for you: The weekly changelog post is drafted.",
+          "run_id": "run_mw533rx3owkeofxkvr6w",
+          "run_state": "waiting_human",
+          "health": "needs_you",
+          "inferred": true,
+          "at": "2026-11-18T07:01:00Z"
+        },
+        {
+          "bot_key": "testbot:blog",
+          "text": "Drafted a post on OOMKilled triage and opened a PR",
+          "run_id": "run_mpigdessxs6fj2fk36no",
+          "run_state": "succeeded",
+          "health": "idle",
+          "at": "2026-11-18T06:37:00Z"
+        },
+        {
+          "bot_key": "testbot:research",
+          "text": "Wrote the weekly reliability tooling brief",
+          "run_id": "run_igal3hw4avwjek3zeohh",
+          "run_state": "succeeded",
+          "health": "idle",
+          "at": "2026-11-18T01:05:00Z"
+        }
+      ],
+      "empty": "No runs ended in this window.",
+      "coverage": "From 3 agents. Testbot read 40 s ago.",
+      "understood": true,
+      "start": "2026-11-17T23:10:00+02:00",
+      "end": "2026-11-18T09:05:00+02:00"
+    }
+  },
+  {
+    "question": "which agents missed a deadline this week",
+    "answer": {
+      "kind": "deadlines",
+      "title": "Deadlines, this week",
+      "rows": [
+        {
+          "bot_key": "testbot:blog",
+          "text": "Daily post: on time, done at 08:37 (due 10:00).",
+          "run_id": "run_mpigdessxs6fj2fk36no",
+          "health": "idle",
+          "at": "2026-11-18T08:00:00Z"
+        },
+        {
+          "bot_key": "testbot:standup",
+          "text": "Team notes: missed (due 08:50).",
+          "health": "needs_you",
+          "at": "2026-11-18T06:50:00Z"
+        }
+      ],
+      "empty": "No deadline came due in this window.",
+      "coverage": "From 8 agents. Testbot read 40 s ago. Semper has history from 17 Nov.",
+      "understood": true,
+      "start": "2026-11-16T00:00:00+02:00",
+      "end": "2026-11-18T09:05:00+02:00"
+    }
+  },
+  {
+    "question": "did the daily post go out?",
+    "answer": {
+      "kind": "deadlines",
+      "title": "Deadlines, last 7 days",
+      "rows": [
+        {
+          "bot_key": "testbot:blog",
+          "text": "Daily post: on time, done at 08:37 (due 10:00).",
+          "run_id": "run_mpigdessxs6fj2fk36no",
+          "health": "idle",
+          "at": "2026-11-18T08:00:00Z"
+        }
+      ],
+      "empty": "No deadline came due in this window.",
+      "coverage": "From 8 agents. Testbot read 40 s ago. Semper has history from 17 Nov.",
+      "understood": true,
+      "start": "2026-11-11T09:05:00+02:00",
+      "end": "2026-11-18T09:05:00+02:00"
+    }
+  },
+  {
+    "question": "what did agents ship today?",
+    "answer": {
+      "kind": "made",
+      "title": "Made, today",
+      "rows": [
+        {
+          "bot_key": "testbot:blog",
+          "text": "OOMKilled triage",
+          "run_id": "run_mpigdessxs6fj2fk36no",
+          "run_state": "succeeded",
+          "health": "idle",
+          "url": "https://github.com/example/site/pull/142",
+          "at": "2026-11-18T06:37:00Z"
+        },
+        {
+          "bot_key": "testbot:research",
+          "text": "Weekly reliability tooling brief",
+          "run_id": "run_igal3hw4avwjek3zeohh",
+          "run_state": "succeeded",
+          "health": "idle",
+          "url": "https://docs.example.com/brief",
+          "at": "2026-11-18T01:05:00Z"
+        }
+      ],
+      "empty": "Nothing with a link in this window.",
+      "coverage": "From 8 agents. Testbot read 40 s ago.",
+      "understood": true,
+      "start": "2026-11-18T00:00:00+02:00",
+      "end": "2026-11-18T09:05:00+02:00"
+    }
+  },
+  {
+    "question": "anything about OOMKilled?",
+    "answer": {
+      "kind": "find",
+      "title": "Runs that mention oomkilled, last 7 days",
+      "rows": [
+        {
+          "bot_key": "testbot:blog",
+          "text": "Drafted a post on OOMKilled triage and opened a PR",
+          "run_id": "run_mpigdessxs6fj2fk36no",
+          "run_state": "succeeded",
+          "health": "idle",
+          "at": "2026-11-18T06:37:00Z"
+        },
+        {
+          "bot_key": "testbot:blog",
+          "text": "Scheduled the OOMKilled post for 10:00",
+          "run_id": "run_bxh2wjpnxwmvv6tzl67s",
+          "run_state": "succeeded",
+          "health": "idle",
+          "at": "2026-11-17T16:05:00Z"
+        }
+      ],
+      "empty": "No run mentions that.",
+      "coverage": "From 8 agents. Testbot read 40 s ago. Semper has history from 17 Nov.",
+      "understood": true,
+      "start": "2026-11-11T09:05:00+02:00",
+      "end": "2026-11-18T09:05:00+02:00"
+    }
+  },
+  {
+    "question": "tell me a joke",
+    "answer": {
+      "kind": "unknown",
+      "title": "Semper answers questions about what agents did and what needs you. It cannot answer this from what it has seen.",
+      "rows": [],
+      "coverage": "From 8 agents. Testbot read 40 s ago. Semper has history from 17 Nov.",
+      "understood": false,
+      "start": "0001-01-01T00:00:00Z",
+      "end": "0001-01-01T00:00:00Z"
+    }
+  }
+]

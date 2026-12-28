@@ -1,0 +1,1777 @@
+{
+  "demo": true,
+  "tools": [
+    {
+      "id": "grokbot-official",
+      "name": "Grok Bot, official mode",
+      "section": "USAGE_SECTION_PLATFORM",
+      "provider": "grokbot-official",
+      "connects": "Grok Bot's agents report to Semper through Semper's own MCP server, which your Tailscale carries to Grok Bot's cloud. Your words go back through each agent's webhook routine, or wait in Semper until the agent checks in. Off until you turn it on.",
+      "hosts": [
+        {
+          "host": "<the agent's webhook routine>",
+          "what": "Your words, with the routine's key, to start one run. Only an address under cursor.sh, cursor.com, over https on port 443. Never a redirect."
+        }
+      ],
+      "signIn": "Two keys, both made or pasted in Settings and kept in your keychain: the installation's key, which you paste into Grok Bot's connector once (Semper shows it once), and each webhook routine's key, which you paste from the routine.",
+      "reads": [
+        {
+          "key": "tailscale status --json",
+          "what": "Whether Tailscale runs here, and this computer's name on your tailnet, for the connector's address. It only reads.",
+          "when": "When you open the setup and ask Semper to check.",
+          "uncounted": true
+        }
+      ],
+      "writes": [
+        {
+          "key": "POST <the agent's webhook routine>",
+          "what": "Starts one run of the agent with your words. Sent once: Grok Bot takes no idempotency key, so Semper never sends it again.",
+          "when": "Your Send to an agent with a webhook routine."
+        }
+      ],
+      "writesNote": "Every write waits for your click and the Undo window.",
+      "never": [
+        {
+          "key": "tailscale serve",
+          "why": "Semper shows the command. You run it."
+        },
+        {
+          "key": "Grok Bot's app and account",
+          "why": "Semper reads nothing there and signs in nowhere. Agents tell Semper what they did."
+        }
+      ],
+      "identity": [
+        {
+          "name": "Authorization",
+          "value": "Bearer <the routine's key>"
+        },
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "User-Agent",
+          "value": "Semper/0.1.0 (+https://github.com/dalton-hq/semper)"
+        }
+      ],
+      "identityNote": "Each post names Semper in its User-Agent and in its body (from: Semper).",
+      "inbound": [
+        {
+          "address": "127.0.0.1:7725/mcp",
+          "who": "Grok Bot's agents, through Grok Bot's custom connector and your Tailscale (tailscale serve --bg 7725, which you run). They call semper_checkin, semper_report, semper_ask, semper_answers, semper_suggest. Semper runs nothing they send: each call is kept as text.",
+          "key": "Each call needs the installation's key (Authorization: Bearer semper_mcp_…), and a call a browser makes is refused."
+        }
+      ],
+      "keychain": [
+        {
+          "service": "semper",
+          "item": "grokbot-official-mcp-key",
+          "what": "The installation's key for Semper's MCP server."
+        },
+        {
+          "service": "semper",
+          "item": "grokbot-official-webhook-key:<agent>",
+          "what": "An agent's webhook routine key."
+        }
+      ]
+    },
+    {
+      "id": "hermes",
+      "name": "Hermes Agent",
+      "section": "USAGE_SECTION_PLATFORM",
+      "provider": "hermes",
+      "connects": "Through Hermes Agent's own API server, at the address you set: on this computer, or on another machine over https.",
+      "hosts": [
+        {
+          "host": "The address you set (http://127.0.0.1:8642 by default)",
+          "what": "The profile's API key, with every call. On this computer, http or https to a loopback address; on another machine, https only, its certificate checked. That host, port and path only: never a proxy, never a redirect."
+        }
+      ],
+      "signIn": "The profile's API_SERVER_KEY from ~/.hermes/.env, which you paste in Connect (or semper hermes connect). Semper checks it with GET /v1/models, then keeps it in your keychain. config.toml keeps the address and Semper's session id.",
+      "reads": [
+        {
+          "key": "GET /v1/capabilities",
+          "what": "What this Hermes can do.",
+          "when": "When Semper starts reading it."
+        },
+        {
+          "key": "GET /v1/models",
+          "what": "The profile, and that the key still works.",
+          "when": "every 15 s, and when you connect it."
+        },
+        {
+          "key": "GET /api/sessions",
+          "what": "Its sessions, newest first, to see what changed.",
+          "when": "every 15 s, and up to 10 pages back when an agent is first read."
+        },
+        {
+          "key": "GET /api/sessions/{id}/messages",
+          "what": "A session's messages.",
+          "when": "When it changed: every 2 s while the agent is on your screen, at least every 10 min."
+        },
+        {
+          "key": "GET /v1/runs/{id}",
+          "what": "A run Semper started, until it ends.",
+          "when": "every 15 s while it runs."
+        },
+        {
+          "key": "GET /v1/runs/{id}/events",
+          "what": "The live stream of a run Semper started.",
+          "when": "Open while that run is."
+        },
+        {
+          "key": "GET /api/jobs",
+          "what": "Its cron jobs.",
+          "when": "With the agent list, at most every minute, and right after you act on one."
+        },
+        {
+          "key": "GET /health",
+          "what": "Its version.",
+          "when": "every minute."
+        }
+      ],
+      "writes": [
+        {
+          "key": "POST /v1/runs",
+          "what": "Sends your message as a run in Semper's own session. The send's id is its Idempotency-Key, so a retry never runs twice.",
+          "when": "Your Send."
+        },
+        {
+          "key": "POST /v1/runs/{id}/approval",
+          "what": "Approves once or denies. Never for the session, never always.",
+          "when": "Your Approve or Deny."
+        },
+        {
+          "key": "POST /v1/runs/{id}/clarify",
+          "what": "Answers a question the run asked.",
+          "when": "Your answer."
+        },
+        {
+          "key": "POST /v1/runs/{id}/stop",
+          "what": "Asks a run Semper started to stop. Only runs Semper started: one from Telegram or the CLI is stopped there.",
+          "when": "Your Stop, or Stop all."
+        },
+        {
+          "key": "POST /api/jobs/{id}/run",
+          "what": "Runs a cron job now.",
+          "when": "Your Run now."
+        },
+        {
+          "key": "POST /api/jobs/{id}/pause",
+          "what": "Pauses a cron job.",
+          "when": "Your Pause."
+        },
+        {
+          "key": "POST /api/jobs/{id}/resume",
+          "what": "Resumes a cron job.",
+          "when": "Your Resume."
+        }
+      ],
+      "writesNote": "Every write waits for your click and the Undo window.",
+      "never": [
+        {
+          "key": "approval: session or always",
+          "why": "Every approval is for this one call."
+        },
+        {
+          "key": "HTTP_PROXY, HTTPS_PROXY",
+          "why": "A proxy would see the key."
+        }
+      ],
+      "identity": [
+        {
+          "name": "Authorization",
+          "value": "Bearer <the profile's API_SERVER_KEY>"
+        },
+        {
+          "name": "Idempotency-Key",
+          "value": "<the send's id>, on a send"
+        }
+      ],
+      "identityNote": "Hermes sees Semper as its own session, named semper- and 8 hex digits. No call sets a User-Agent, so Go's default goes out (Go-http-client).",
+      "keychain": [
+        {
+          "service": "semper",
+          "item": "hermes-api-key:<agent id>",
+          "what": "The profile's API key."
+        }
+      ]
+    },
+    {
+      "id": "claude-duet",
+      "name": "Claude Duet",
+      "section": "USAGE_SECTION_PLATFORM",
+      "provider": "claude-duet",
+      "connects": "Claude Duet's agents report to Semper through the Semper connector: Semper's own MCP server, which Semper's own Cloudflare tunnel carries to the internet while the Semper relay is not live, then the Semper relay; or your own Tailscale Funnel or your own address (a tunnel you run, for testing) if you pick one. Claude Duet signs in with OAuth after you approve the connection in Semper. Your words wait in Semper until the agent calls semper_answers. Off until you turn it on.",
+      "hosts": [
+        {
+          "host": "<your address on the Semper relay>",
+          "what": "One check that the door answers there, out through the relay and back, when you ask. No credential, no redirect."
+        },
+        {
+          "host": "<this computer's tailnet name>",
+          "what": "With your own Funnel: one check that the door answers there, when you ask. No credential, no redirect. Tailscale may carry it inside your tailnet."
+        },
+        {
+          "host": "<your own address>",
+          "what": "With your own address: one check that the door answers there, out through whatever runs the address and back, when you ask. No credential, no redirect. TLS ends at whatever runs the address, not on this computer, so it can read the connector's traffic."
+        },
+        {
+          "host": "<your tunnel's address on trycloudflare.com>",
+          "what": "With Semper's tunnel: one check that the door answers there, out through Cloudflare and back, by itself when the tunnel gets an address, and when you ask. No credential, no redirect. Cloudflare ends TLS, so it can read the connector's traffic."
+        },
+        {
+          "host": "<a client's metadata document>",
+          "what": "Its name and return addresses, when Claude Duet names itself by the address of that document. Only under claude.ai, claude.com, anthropic.com, over https on port 443, from public addresses. No credential, no redirect, kept an hour."
+        }
+      ],
+      "signIn": "No key to paste. When Claude Duet connects, Semper's page shows a match word and waits. Semper shows the request in your Inbox and in Settings, Connections, Claude Duet: pick that word there, click Allow, and the page goes on. Semper keeps each token as a hash in its database: access for an hour, refresh for 30 days. Turning Claude Duet off or revoking a connection ends its tokens at once.",
+      "reads": [
+        {
+          "key": "tailscale funnel status --json",
+          "what": "Whether Funnel carries Semper's port to the internet, and this computer's name. It only reads.",
+          "when": "When you open the setup and ask Semper to look.",
+          "uncounted": true
+        },
+        {
+          "key": "GET https://<your address on the Semper relay>/.well-known/oauth-protected-resource/mcp/<platform>",
+          "what": "Whether the door answers at your address on the Semper relay, with a code only this Semper knows.",
+          "when": "When you ask Semper to check the door."
+        },
+        {
+          "key": "GET https://<this computer's tailnet name>/.well-known/oauth-protected-resource/mcp/<platform>",
+          "what": "With your own Funnel: whether the door answers at its public address, with a code only this Semper knows.",
+          "when": "When you ask Semper to check the door."
+        },
+        {
+          "key": "GET https://<your own address>/.well-known/oauth-protected-resource/mcp/<platform>",
+          "what": "With your own address: whether the door answers there, with a code only this Semper knows.",
+          "when": "When you ask Semper to check the door."
+        },
+        {
+          "key": "GET https://<your tunnel's address>/.well-known/oauth-protected-resource/mcp/<platform>",
+          "what": "With Semper's tunnel: whether the door answers at the tunnel's address, with a code only this Semper knows.",
+          "when": "By itself when the tunnel gets an address, every few seconds and then every 30 s until it answers, and when you ask Semper to check the door."
+        },
+        {
+          "key": "GET <a client's metadata document>",
+          "what": "A client's name and return addresses.",
+          "when": "When Claude Duet connects."
+        }
+      ],
+      "never": [
+        {
+          "key": "tailscale funnel",
+          "why": "Semper shows the command. You run it."
+        },
+        {
+          "key": "A tunnel for your own address",
+          "why": "Semper shows an example command. You run it, and you can stop it. Semper's own tunnel is another door: see Cloudflare tunnel."
+        },
+        {
+          "key": "Approve a connection by itself",
+          "why": "Only your click on Allow in Semper, on this computer, approves one."
+        }
+      ],
+      "inbound": [
+        {
+          "address": "127.0.0.1:7725/mcp/duet",
+          "who": "Claude Duet, through Semper's own Cloudflare tunnel (Cloudflare ends TLS and can read the connector's traffic), your address on the Semper relay, your own Tailscale Funnel (tailscale funnel --bg 7725, which you run), or your own address (a tunnel you run, such as cloudflared tunnel --url http://127.0.0.1:7725). With your own address, TLS does not end on this computer: whatever runs the address can read the connector's traffic. They call semper_checkin, semper_report, semper_ask, semper_answers, semper_suggest. Semper runs nothing they send: each call is kept as text.",
+          "key": "Each call needs an access token Semper issued for Claude Duet, and a call a browser makes is refused."
+        },
+        {
+          "address": "127.0.0.1:7725/oauth/duet and 127.0.0.1:7725/.well-known/oauth-*/mcp/duet",
+          "who": "Claude Duet reads how to sign in and registers, and your browser opens Semper's approval page.",
+          "key": "Open, capped and rate limited. Nothing connects until you click Allow in Semper."
+        },
+        {
+          "address": "127.0.0.1:7725/oauth/duet/status",
+          "who": "Semper's approval page in your browser, every 2 s while it waits for you, for at most 10 min.",
+          "key": "Only the request's own random id. It says waiting, allowed, denied, expired or replaced, and nothing else."
+        }
+      ]
+    },
+    {
+      "id": "openai-dots",
+      "name": "OpenAI dots",
+      "section": "USAGE_SECTION_PLATFORM",
+      "provider": "openai-dots",
+      "connects": "OpenAI dots's agents report to Semper through the Semper connector: Semper's own MCP server, which Semper's own Cloudflare tunnel carries to the internet while the Semper relay is not live, then the Semper relay; or your own Tailscale Funnel or your own address (a tunnel you run, for testing) if you pick one. ChatGPT signs in with OAuth after you approve the connection in Semper. Your words wait in Semper, and one signed MCP Event wakes the agent to pick them up. Off until you turn it on.",
+      "hosts": [
+        {
+          "host": "<your address on the Semper relay>",
+          "what": "One check that the door answers there, out through the relay and back, when you ask. No credential, no redirect."
+        },
+        {
+          "host": "<this computer's tailnet name>",
+          "what": "With your own Funnel: one check that the door answers there, when you ask. No credential, no redirect. Tailscale may carry it inside your tailnet."
+        },
+        {
+          "host": "<your own address>",
+          "what": "With your own address: one check that the door answers there, out through whatever runs the address and back, when you ask. No credential, no redirect. TLS ends at whatever runs the address, not on this computer, so it can read the connector's traffic."
+        },
+        {
+          "host": "<your tunnel's address on trycloudflare.com>",
+          "what": "With Semper's tunnel: one check that the door answers there, out through Cloudflare and back, by itself when the tunnel gets an address, and when you ask. No credential, no redirect. Cloudflare ends TLS, so it can read the connector's traffic."
+        },
+        {
+          "host": "<a client's metadata document>",
+          "what": "Its name and return addresses, when ChatGPT names itself by the address of that document. Only under chatgpt.com, openai.com, over https on port 443, from public addresses. No credential, no redirect, kept an hour."
+        },
+        {
+          "host": "<a dot's event address>",
+          "what": "One signed event, answers_waiting, with the agent's name only: never your words. Only under chatgpt.com and openai.com, over https on port 443. Never a redirect."
+        }
+      ],
+      "signIn": "No key to paste. When ChatGPT connects, Semper's page shows a match word and waits. Semper shows the request in your Inbox and in Settings, Connections, OpenAI dots: pick that word there, click Allow, and the page goes on. Semper keeps each token as a hash in its database: access for an hour, refresh for 30 days. Turning OpenAI dots off or revoking a connection ends its tokens at once.",
+      "reads": [
+        {
+          "key": "tailscale funnel status --json",
+          "what": "Whether Funnel carries Semper's port to the internet, and this computer's name. It only reads.",
+          "when": "When you open the setup and ask Semper to look.",
+          "uncounted": true
+        },
+        {
+          "key": "GET https://<your address on the Semper relay>/.well-known/oauth-protected-resource/mcp/<platform>",
+          "what": "Whether the door answers at your address on the Semper relay, with a code only this Semper knows.",
+          "when": "When you ask Semper to check the door."
+        },
+        {
+          "key": "GET https://<this computer's tailnet name>/.well-known/oauth-protected-resource/mcp/<platform>",
+          "what": "With your own Funnel: whether the door answers at its public address, with a code only this Semper knows.",
+          "when": "When you ask Semper to check the door."
+        },
+        {
+          "key": "GET https://<your own address>/.well-known/oauth-protected-resource/mcp/<platform>",
+          "what": "With your own address: whether the door answers there, with a code only this Semper knows.",
+          "when": "When you ask Semper to check the door."
+        },
+        {
+          "key": "GET https://<your tunnel's address>/.well-known/oauth-protected-resource/mcp/<platform>",
+          "what": "With Semper's tunnel: whether the door answers at the tunnel's address, with a code only this Semper knows.",
+          "when": "By itself when the tunnel gets an address, every few seconds and then every 30 s until it answers, and when you ask Semper to check the door."
+        },
+        {
+          "key": "GET <a client's metadata document>",
+          "what": "A client's name and return addresses.",
+          "when": "When ChatGPT connects."
+        }
+      ],
+      "writes": [
+        {
+          "key": "POST <a dot's event address>, to check it",
+          "what": "A signed challenge the address must echo before Semper keeps the subscription.",
+          "when": "When a dot subscribes."
+        },
+        {
+          "key": "POST <a dot's event address>",
+          "what": "Wakes the dot so it calls semper_answers. Sent once: never again when the answer is unclear.",
+          "when": "Your Send or answer to a subscribed dot, at most once every 30 s for each agent and 60 an hour in all."
+        }
+      ],
+      "writesNote": "Every event waits for your Send or answer and the Undo window.",
+      "never": [
+        {
+          "key": "tailscale funnel",
+          "why": "Semper shows the command. You run it."
+        },
+        {
+          "key": "A tunnel for your own address",
+          "why": "Semper shows an example command. You run it, and you can stop it. Semper's own tunnel is another door: see Cloudflare tunnel."
+        },
+        {
+          "key": "Approve a connection by itself",
+          "why": "Only your click on Allow in Semper, on this computer, approves one."
+        },
+        {
+          "key": "Your words in an event",
+          "why": "The dot reads them from semper_answers, over its own connection."
+        }
+      ],
+      "identity": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "webhook-id",
+          "value": "<the event's id>"
+        },
+        {
+          "name": "webhook-timestamp",
+          "value": "<seconds>"
+        },
+        {
+          "name": "webhook-signature",
+          "value": "v1,<HMAC-SHA256 with the subscription's secret>"
+        },
+        {
+          "name": "X-MCP-Subscription-Id",
+          "value": "<the subscription's id>"
+        },
+        {
+          "name": "User-Agent",
+          "value": "Semper/0.1.0 (+https://github.com/dalton-hq/semper)"
+        }
+      ],
+      "identityNote": "Signed as Standard Webhooks says, so ChatGPT can tell it comes from this Semper.",
+      "inbound": [
+        {
+          "address": "127.0.0.1:7725/mcp/dots",
+          "who": "ChatGPT, through Semper's own Cloudflare tunnel (Cloudflare ends TLS and can read the connector's traffic), your address on the Semper relay, your own Tailscale Funnel (tailscale funnel --bg 7725, which you run), or your own address (a tunnel you run, such as cloudflared tunnel --url http://127.0.0.1:7725). With your own address, TLS does not end on this computer: whatever runs the address can read the connector's traffic. They call semper_checkin, semper_report, semper_ask, semper_answers, semper_suggest. Semper runs nothing they send: each call is kept as text.",
+          "key": "Each call needs an access token Semper issued for OpenAI dots, and a call a browser makes is refused."
+        },
+        {
+          "address": "127.0.0.1:7725/oauth/dots and 127.0.0.1:7725/.well-known/oauth-*/mcp/dots",
+          "who": "ChatGPT reads how to sign in and registers, and your browser opens Semper's approval page.",
+          "key": "Open, capped and rate limited. Nothing connects until you click Allow in Semper."
+        },
+        {
+          "address": "127.0.0.1:7725/oauth/dots/status",
+          "who": "Semper's approval page in your browser, every 2 s while it waits for you, for at most 10 min.",
+          "key": "Only the request's own random id. It says waiting, allowed, denied, expired or replaced, and nothing else."
+        }
+      ],
+      "keychain": [
+        {
+          "service": "semper",
+          "item": "connector-event-secret:<subscription>",
+          "what": "A dot's event signing secret, from its subscription."
+        }
+      ]
+    },
+    {
+      "id": "meta-muse",
+      "name": "Meta Muse",
+      "section": "USAGE_SECTION_PLATFORM",
+      "provider": "meta-muse",
+      "connects": "Meta Muse's agents report to Semper through the Semper connector: Semper's own MCP server, which Semper's own Cloudflare tunnel carries to the internet while the Semper relay is not live, then the Semper relay; or your own Tailscale Funnel or your own address (a tunnel you run, for testing) if you pick one. Muse signs in with OAuth after you approve the connection in Semper. Your words wait in Semper until the agent calls semper_answers. Off until you turn it on.",
+      "hosts": [
+        {
+          "host": "<your address on the Semper relay>",
+          "what": "One check that the door answers there, out through the relay and back, when you ask. No credential, no redirect."
+        },
+        {
+          "host": "<this computer's tailnet name>",
+          "what": "With your own Funnel: one check that the door answers there, when you ask. No credential, no redirect. Tailscale may carry it inside your tailnet."
+        },
+        {
+          "host": "<your own address>",
+          "what": "With your own address: one check that the door answers there, out through whatever runs the address and back, when you ask. No credential, no redirect. TLS ends at whatever runs the address, not on this computer, so it can read the connector's traffic."
+        },
+        {
+          "host": "<your tunnel's address on trycloudflare.com>",
+          "what": "With Semper's tunnel: one check that the door answers there, out through Cloudflare and back, by itself when the tunnel gets an address, and when you ask. No credential, no redirect. Cloudflare ends TLS, so it can read the connector's traffic."
+        },
+        {
+          "host": "<a client's metadata document>",
+          "what": "Its name and return addresses, when Muse names itself by the address of that document. Only under muse.ai, over https on port 443, from public addresses. No credential, no redirect, kept an hour."
+        }
+      ],
+      "signIn": "No key to paste. When Muse connects, Semper's page shows a match word and waits. Semper shows the request in your Inbox and in Settings, Connections, Meta Muse: pick that word there, click Allow, and the page goes on. Semper keeps each token as a hash in its database: access for an hour, refresh for 30 days. Turning Meta Muse off or revoking a connection ends its tokens at once.",
+      "reads": [
+        {
+          "key": "tailscale funnel status --json",
+          "what": "Whether Funnel carries Semper's port to the internet, and this computer's name. It only reads.",
+          "when": "When you open the setup and ask Semper to look.",
+          "uncounted": true
+        },
+        {
+          "key": "GET https://<your address on the Semper relay>/.well-known/oauth-protected-resource/mcp/<platform>",
+          "what": "Whether the door answers at your address on the Semper relay, with a code only this Semper knows.",
+          "when": "When you ask Semper to check the door."
+        },
+        {
+          "key": "GET https://<this computer's tailnet name>/.well-known/oauth-protected-resource/mcp/<platform>",
+          "what": "With your own Funnel: whether the door answers at its public address, with a code only this Semper knows.",
+          "when": "When you ask Semper to check the door."
+        },
+        {
+          "key": "GET https://<your own address>/.well-known/oauth-protected-resource/mcp/<platform>",
+          "what": "With your own address: whether the door answers there, with a code only this Semper knows.",
+          "when": "When you ask Semper to check the door."
+        },
+        {
+          "key": "GET https://<your tunnel's address>/.well-known/oauth-protected-resource/mcp/<platform>",
+          "what": "With Semper's tunnel: whether the door answers at the tunnel's address, with a code only this Semper knows.",
+          "when": "By itself when the tunnel gets an address, every few seconds and then every 30 s until it answers, and when you ask Semper to check the door."
+        },
+        {
+          "key": "GET <a client's metadata document>",
+          "what": "A client's name and return addresses.",
+          "when": "When Muse connects."
+        }
+      ],
+      "never": [
+        {
+          "key": "tailscale funnel",
+          "why": "Semper shows the command. You run it."
+        },
+        {
+          "key": "A tunnel for your own address",
+          "why": "Semper shows an example command. You run it, and you can stop it. Semper's own tunnel is another door: see Cloudflare tunnel."
+        },
+        {
+          "key": "Approve a connection by itself",
+          "why": "Only your click on Allow in Semper, on this computer, approves one."
+        }
+      ],
+      "inbound": [
+        {
+          "address": "127.0.0.1:7725/mcp/muse",
+          "who": "Muse, through Semper's own Cloudflare tunnel (Cloudflare ends TLS and can read the connector's traffic), your address on the Semper relay, your own Tailscale Funnel (tailscale funnel --bg 7725, which you run), or your own address (a tunnel you run, such as cloudflared tunnel --url http://127.0.0.1:7725). With your own address, TLS does not end on this computer: whatever runs the address can read the connector's traffic. They call semper_checkin, semper_report, semper_ask, semper_answers, semper_suggest. Semper runs nothing they send: each call is kept as text.",
+          "key": "Each call needs an access token Semper issued for Meta Muse, and a call a browser makes is refused."
+        },
+        {
+          "address": "127.0.0.1:7725/oauth/muse and 127.0.0.1:7725/.well-known/oauth-*/mcp/muse",
+          "who": "Muse reads how to sign in and registers, and your browser opens Semper's approval page.",
+          "key": "Open, capped and rate limited. Nothing connects until you click Allow in Semper."
+        },
+        {
+          "address": "127.0.0.1:7725/oauth/muse/status",
+          "who": "Semper's approval page in your browser, every 2 s while it waits for you, for at most 10 min.",
+          "key": "Only the request's own random id. It says waiting, allowed, denied, expired or replaced, and nothing else."
+        }
+      ]
+    },
+    {
+      "id": "rakazo",
+      "name": "Rakazo",
+      "section": "USAGE_SECTION_PLATFORM",
+      "provider": "rakazo",
+      "connects": "Rakazo's agents report to Semper through the Semper connector: Semper's own MCP server, which Semper's own Cloudflare tunnel carries to the internet while the Semper relay is not live, then the Semper relay; or your own Tailscale Funnel or your own address (a tunnel you run, for testing) if you pick one. Rakazo signs in with OAuth after you approve the connection in Semper. Your words wait in Semper until the agent calls semper_answers. A bot you told to watch Semper runs when something waits. Off until you turn it on.",
+      "hosts": [
+        {
+          "host": "<your address on the Semper relay>",
+          "what": "One check that the door answers there, out through the relay and back, when you ask. No credential, no redirect."
+        },
+        {
+          "host": "<this computer's tailnet name>",
+          "what": "With your own Funnel: one check that the door answers there, when you ask. No credential, no redirect. Tailscale may carry it inside your tailnet."
+        },
+        {
+          "host": "<your own address>",
+          "what": "With your own address: one check that the door answers there, out through whatever runs the address and back, when you ask. No credential, no redirect. TLS ends at whatever runs the address, not on this computer, so it can read the connector's traffic."
+        },
+        {
+          "host": "<your tunnel's address on trycloudflare.com>",
+          "what": "With Semper's tunnel: one check that the door answers there, out through Cloudflare and back, by itself when the tunnel gets an address, and when you ask. No credential, no redirect. Cloudflare ends TLS, so it can read the connector's traffic."
+        }
+      ],
+      "signIn": "No key to paste. When Rakazo connects, Semper's page shows a match word and waits. Semper shows the request in your Inbox and in Settings, Connections, Rakazo: pick that word there, click Allow, and the page goes on. Semper keeps each token as a hash in its database: access for an hour, refresh for 30 days. Turning Rakazo off or revoking a connection ends its tokens at once.",
+      "reads": [
+        {
+          "key": "tailscale funnel status --json",
+          "what": "Whether Funnel carries Semper's port to the internet, and this computer's name. It only reads.",
+          "when": "When you open the setup and ask Semper to look.",
+          "uncounted": true
+        },
+        {
+          "key": "GET https://<your address on the Semper relay>/.well-known/oauth-protected-resource/mcp/<platform>",
+          "what": "Whether the door answers at your address on the Semper relay, with a code only this Semper knows.",
+          "when": "When you ask Semper to check the door."
+        },
+        {
+          "key": "GET https://<this computer's tailnet name>/.well-known/oauth-protected-resource/mcp/<platform>",
+          "what": "With your own Funnel: whether the door answers at its public address, with a code only this Semper knows.",
+          "when": "When you ask Semper to check the door."
+        },
+        {
+          "key": "GET https://<your own address>/.well-known/oauth-protected-resource/mcp/<platform>",
+          "what": "With your own address: whether the door answers there, with a code only this Semper knows.",
+          "when": "When you ask Semper to check the door."
+        },
+        {
+          "key": "GET https://<your tunnel's address>/.well-known/oauth-protected-resource/mcp/<platform>",
+          "what": "With Semper's tunnel: whether the door answers at the tunnel's address, with a code only this Semper knows.",
+          "when": "By itself when the tunnel gets an address, every few seconds and then every 30 s until it answers, and when you ask Semper to check the door."
+        }
+      ],
+      "never": [
+        {
+          "key": "tailscale funnel",
+          "why": "Semper shows the command. You run it."
+        },
+        {
+          "key": "A tunnel for your own address",
+          "why": "Semper shows an example command. You run it, and you can stop it. Semper's own tunnel is another door: see Cloudflare tunnel."
+        },
+        {
+          "key": "Approve a connection by itself",
+          "why": "Only your click on Allow in Semper, on this computer, approves one."
+        }
+      ],
+      "inbound": [
+        {
+          "address": "127.0.0.1:7725/mcp/rakazo",
+          "who": "Rakazo, through Semper's own Cloudflare tunnel (Cloudflare ends TLS and can read the connector's traffic), your address on the Semper relay, your own Tailscale Funnel (tailscale funnel --bg 7725, which you run), or your own address (a tunnel you run, such as cloudflared tunnel --url http://127.0.0.1:7725). With your own address, TLS does not end on this computer: whatever runs the address can read the connector's traffic. They call semper_checkin, semper_report, semper_ask, semper_answers, semper_suggest. Semper runs nothing they send: each call is kept as text. Rakazo also asks whether something waits for a bot you told to watch Semper (events/poll), as often as you picked there. Semper answers yes or no, never with your words.",
+          "key": "Each call needs an access token Semper issued for Rakazo, and a call a browser makes is refused."
+        },
+        {
+          "address": "127.0.0.1:7725/oauth/rakazo and 127.0.0.1:7725/.well-known/oauth-*/mcp/rakazo",
+          "who": "Rakazo reads how to sign in and registers, and your browser opens Semper's approval page.",
+          "key": "Open, capped and rate limited. Nothing connects until you click Allow in Semper."
+        },
+        {
+          "address": "127.0.0.1:7725/oauth/rakazo/status",
+          "who": "Semper's approval page in your browser, every 2 s while it waits for you, for at most 10 min.",
+          "key": "Only the request's own random id. It says waiting, allowed, denied, expired or replaced, and nothing else."
+        }
+      ]
+    },
+    {
+      "id": "claude",
+      "name": "Claude Managed Agents",
+      "section": "USAGE_SECTION_PLATFORM",
+      "provider": "claude",
+      "connects": "Through Anthropic's public API for Managed Agents, a beta.",
+      "hosts": [
+        {
+          "host": "api.anthropic.com",
+          "what": "Your Claude API key, with every call. https on port 443 to this host only, checked before each request; never a redirect. A proxy you set (HTTPS_PROXY) is used."
+        }
+      ],
+      "signIn": "A Claude Console API key, which you paste in Connect (or semper claude connect). Semper checks it with GET /v1/agents, then keeps it in your keychain. config.toml keeps that Claude is connected and the environment and workspace you set.",
+      "reads": [
+        {
+          "key": "GET /v1/agents",
+          "what": "Every agent in the workspace.",
+          "when": "every 15 s, and once to check the key when you connect."
+        },
+        {
+          "key": "GET /v1/sessions",
+          "what": "Sessions, newest first: what each agent did, and which ones run.",
+          "when": "every 15 s, and before a Stop."
+        },
+        {
+          "key": "GET /v1/sessions/{id}",
+          "what": "One session.",
+          "when": "When an agent's thread is read."
+        },
+        {
+          "key": "GET /v1/sessions/{id}/events",
+          "what": "A session's events: messages, tool calls and what it asks you.",
+          "when": "every 2 s while the agent is on your screen, every 15 s while it works or waits on you, at least every 10 min."
+        },
+        {
+          "key": "GET /v1/deployments",
+          "what": "Scheduled deployments: each agent's routines.",
+          "when": "every 15 s, with the agent list."
+        },
+        {
+          "key": "GET /v1/deployment_runs",
+          "what": "When each routine ran.",
+          "when": "At most every minute."
+        },
+        {
+          "key": "GET /v1/environments",
+          "what": "Your environments, to start a session in one.",
+          "when": "Only when you send to an agent with no environment set or seen."
+        }
+      ],
+      "writes": [
+        {
+          "key": "POST /v1/sessions",
+          "what": "Starts a session titled Semper with your first message to an agent.",
+          "when": "Your Send, when Semper has no session with that agent."
+        },
+        {
+          "key": "POST /v1/sessions/{id}/events",
+          "what": "Your message, an allow or deny for one tool call, or an interrupt. Stop interrupts every session of the agent that runs, not only Semper's.",
+          "when": "Your Send, answer or Stop."
+        },
+        {
+          "key": "POST /v1/deployments/{id}/run",
+          "what": "Runs a routine now.",
+          "when": "Your Run now."
+        },
+        {
+          "key": "POST /v1/deployments/{id}/pause",
+          "what": "Pauses a routine.",
+          "when": "Your Pause."
+        },
+        {
+          "key": "POST /v1/deployments/{id}/unpause",
+          "what": "Resumes a routine.",
+          "when": "Your Resume."
+        }
+      ],
+      "writesNote": "Every write waits for your click and the Undo window.",
+      "never": [
+        {
+          "key": "A model of its own",
+          "why": "Semper chooses no model: each agent runs its own."
+        },
+        {
+          "key": "Any host but api.anthropic.com",
+          "why": "The key goes nowhere else."
+        }
+      ],
+      "identity": [
+        {
+          "name": "X-Api-Key",
+          "value": "<your Claude API key>"
+        },
+        {
+          "name": "Anthropic-Version",
+          "value": "2026-10-21"
+        },
+        {
+          "name": "Anthropic-Beta",
+          "value": "managed-agents-2026-04-01"
+        }
+      ],
+      "identityNote": "Sessions Semper starts are titled Semper and carry semper in their metadata. No call sets a User-Agent, so Go's default goes out (Go-http-client).",
+      "keychain": [
+        {
+          "service": "semper",
+          "item": "claude-api-key",
+          "what": "Your Claude API key."
+        }
+      ]
+    },
+    {
+      "id": "claude-routines",
+      "name": "Claude Code routines",
+      "section": "USAGE_SECTION_PLATFORM",
+      "provider": "claude-routines",
+      "connects": "Through each routine's API trigger, a research preview from Anthropic. Semper only starts a routine: it reads nothing back over the network.",
+      "hosts": [
+        {
+          "host": "api.anthropic.com",
+          "what": "The routine's token and your message, on a send. https on port 443 to this host only; never a redirect."
+        }
+      ],
+      "signIn": "Each routine's token from its API trigger at claude.ai/code/routines, which you paste with its fire URL. Semper keeps the token in your keychain and checks nothing until the first send. config.toml keeps each routine's id and name.",
+      "writes": [
+        {
+          "key": "POST /v1/claude_code/routines/{id}/fire",
+          "what": "Starts the routine with your message. Each start is a Claude Code session on your subscription.",
+          "when": "Your Send."
+        }
+      ],
+      "writesNote": "Every start waits for your click and the Undo window. A start whose outcome is unclear is never sent again.",
+      "identity": [
+        {
+          "name": "Authorization",
+          "value": "Bearer <the routine's token>"
+        },
+        {
+          "name": "Anthropic-Version",
+          "value": "2026-10-21"
+        },
+        {
+          "name": "Anthropic-Beta",
+          "value": "experimental-cc-routine-2026-04-01"
+        }
+      ],
+      "identityNote": "No call sets a User-Agent, so Go's default goes out (Go-http-client).",
+      "keychain": [
+        {
+          "service": "semper",
+          "item": "claude-routine-token:<routine id>",
+          "what": "A routine's token."
+        }
+      ]
+    },
+    {
+      "id": "claude-desktop",
+      "name": "Claude Desktop local tasks",
+      "section": "USAGE_SECTION_PLATFORM",
+      "provider": "claude-desktop",
+      "connects": "From Claude's folder on this computer, read only, once you turn it on. No network, no sign-in, and Semper never writes there.",
+      "signIn": "None: Semper reads files you can already read.",
+      "reads": [
+        {
+          "key": "~/.claude/scheduled-tasks/*/SKILL.md",
+          "what": "Each local scheduled task: its name, schedule and prompt. At most 256 KiB of each.",
+          "when": "every 15 s.",
+          "uncounted": true
+        },
+        {
+          "key": "~/.claude/projects/*/*.jsonl",
+          "what": "The sessions those tasks' runs made: the newest 3,000 files changed in the last 30 days, matched by their start. Semper keeps message text, tool names and whether a step failed; it drops thinking and tool input and output.",
+          "when": "When a file changed: every 2 s while the agent is on your screen, at least every 10 min.",
+          "uncounted": true
+        }
+      ],
+      "never": [
+        {
+          "key": "Network",
+          "why": "Nothing about these tasks leaves this computer."
+        },
+        {
+          "key": "Sends, answers, Run now",
+          "why": "Claude Desktop runs them; Semper only reads."
+        }
+      ],
+      "files": [
+        {
+          "path": "~/.claude",
+          "what": "Claude's folder: scheduled tasks and the sessions their runs made."
+        },
+        {
+          "path": "/Applications/Claude.app",
+          "what": "The installed Claude app's version, from its Info.plist, every minute."
+        },
+        {
+          "path": "~/Applications/Claude.app",
+          "what": "The installed Claude app's version, from its Info.plist, every minute."
+        }
+      ],
+      "note": "CLAUDE_CONFIG_DIR, when set, is read in place of ~/.claude."
+    },
+    {
+      "id": "mcp-agent",
+      "name": "Another MCP agent",
+      "section": "USAGE_SECTION_PLATFORM",
+      "provider": "mcp-agent",
+      "connects": "Another MCP agent's agents report to Semper through the Semper connector: Semper's own MCP server, which Semper's own Cloudflare tunnel carries to the internet while the Semper relay is not live, then the Semper relay; or your own Tailscale Funnel or your own address (a tunnel you run, for testing) if you pick one. The MCP agent's platform signs in with OAuth after you approve the connection in Semper. Your words wait in Semper until the agent calls semper_answers. Off until you turn it on.",
+      "hosts": [
+        {
+          "host": "<your address on the Semper relay>",
+          "what": "One check that the door answers there, out through the relay and back, when you ask. No credential, no redirect."
+        },
+        {
+          "host": "<this computer's tailnet name>",
+          "what": "With your own Funnel: one check that the door answers there, when you ask. No credential, no redirect. Tailscale may carry it inside your tailnet."
+        },
+        {
+          "host": "<your own address>",
+          "what": "With your own address: one check that the door answers there, out through whatever runs the address and back, when you ask. No credential, no redirect. TLS ends at whatever runs the address, not on this computer, so it can read the connector's traffic."
+        },
+        {
+          "host": "<your tunnel's address on trycloudflare.com>",
+          "what": "With Semper's tunnel: one check that the door answers there, out through Cloudflare and back, by itself when the tunnel gets an address, and when you ask. No credential, no redirect. Cloudflare ends TLS, so it can read the connector's traffic."
+        }
+      ],
+      "signIn": "No key to paste. When The MCP agent's platform connects, Semper's page shows a match word and waits. Semper shows the request in your Inbox and in Settings, Connections, Another MCP agent: pick that word there, click Allow, and the page goes on. Semper keeps each token as a hash in its database: access for an hour, refresh for 30 days. Turning Another MCP agent off or revoking a connection ends its tokens at once.",
+      "reads": [
+        {
+          "key": "tailscale funnel status --json",
+          "what": "Whether Funnel carries Semper's port to the internet, and this computer's name. It only reads.",
+          "when": "When you open the setup and ask Semper to look.",
+          "uncounted": true
+        },
+        {
+          "key": "GET https://<your address on the Semper relay>/.well-known/oauth-protected-resource/mcp/<platform>",
+          "what": "Whether the door answers at your address on the Semper relay, with a code only this Semper knows.",
+          "when": "When you ask Semper to check the door."
+        },
+        {
+          "key": "GET https://<this computer's tailnet name>/.well-known/oauth-protected-resource/mcp/<platform>",
+          "what": "With your own Funnel: whether the door answers at its public address, with a code only this Semper knows.",
+          "when": "When you ask Semper to check the door."
+        },
+        {
+          "key": "GET https://<your own address>/.well-known/oauth-protected-resource/mcp/<platform>",
+          "what": "With your own address: whether the door answers there, with a code only this Semper knows.",
+          "when": "When you ask Semper to check the door."
+        },
+        {
+          "key": "GET https://<your tunnel's address>/.well-known/oauth-protected-resource/mcp/<platform>",
+          "what": "With Semper's tunnel: whether the door answers at the tunnel's address, with a code only this Semper knows.",
+          "when": "By itself when the tunnel gets an address, every few seconds and then every 30 s until it answers, and when you ask Semper to check the door."
+        }
+      ],
+      "never": [
+        {
+          "key": "tailscale funnel",
+          "why": "Semper shows the command. You run it."
+        },
+        {
+          "key": "A tunnel for your own address",
+          "why": "Semper shows an example command. You run it, and you can stop it. Semper's own tunnel is another door: see Cloudflare tunnel."
+        },
+        {
+          "key": "Approve a connection by itself",
+          "why": "Only your click on Allow in Semper, on this computer, approves one."
+        }
+      ],
+      "inbound": [
+        {
+          "address": "127.0.0.1:7725/mcp/other",
+          "who": "The MCP agent's platform, through Semper's own Cloudflare tunnel (Cloudflare ends TLS and can read the connector's traffic), your address on the Semper relay, your own Tailscale Funnel (tailscale funnel --bg 7725, which you run), or your own address (a tunnel you run, such as cloudflared tunnel --url http://127.0.0.1:7725). With your own address, TLS does not end on this computer: whatever runs the address can read the connector's traffic. They call semper_checkin, semper_report, semper_ask, semper_answers, semper_suggest. Semper runs nothing they send: each call is kept as text.",
+          "key": "Each call needs an access token Semper issued for Another MCP agent, and a call a browser makes is refused."
+        },
+        {
+          "address": "127.0.0.1:7725/oauth/other and 127.0.0.1:7725/.well-known/oauth-*/mcp/other",
+          "who": "The MCP agent's platform reads how to sign in and registers, and your browser opens Semper's approval page.",
+          "key": "Open, capped and rate limited. Nothing connects until you click Allow in Semper."
+        },
+        {
+          "address": "127.0.0.1:7725/oauth/other/status",
+          "who": "Semper's approval page in your browser, every 2 s while it waits for you, for at most 10 min.",
+          "key": "Only the request's own random id. It says waiting, allowed, denied, expired or replaced, and nothing else."
+        }
+      ]
+    },
+    {
+      "id": "version-check",
+      "name": "GitHub release check",
+      "section": "USAGE_SECTION_SEMPER",
+      "connects": "One request to GitHub's public API, with no credential and no cookie. A redirect is never followed.",
+      "hosts": [
+        {
+          "host": "api.github.com",
+          "what": "A request for Semper's newest release. Nothing about you or your agents."
+        }
+      ],
+      "signIn": "None.",
+      "reads": [
+        {
+          "key": "GET /repos/dalton-hq/semper/releases/latest",
+          "what": "Semper's newest published release, never a draft or a pre-release, and any line in its notes that starts semper-provider-off: the remote off switch, which turns a provider off in every Semper that checks, until a later release drops the line.",
+          "when": "30 s after Semper starts, then at most once a day (it looks every hour)."
+        }
+      ],
+      "never": [
+        {
+          "key": "A credential, a cookie, a query",
+          "why": "The request carries only the two headers below."
+        },
+        {
+          "key": "A development build, the demo",
+          "why": "They do not check."
+        }
+      ],
+      "identity": [
+        {
+          "name": "Accept",
+          "value": "application/vnd.github+json"
+        },
+        {
+          "name": "User-Agent",
+          "value": "semper/0.1.0"
+        }
+      ],
+      "identityNote": "Its User-Agent names Semper and this version.",
+      "note": "Check for new versions, in Settings, Version, turns it off. config.toml keeps the switch. While it is off, the remote off switch cannot reach this Semper."
+    },
+    {
+      "id": "relay",
+      "name": "Semper relay",
+      "section": "USAGE_SECTION_SEMPER",
+      "connects": "While the Semper connector is on with the Semper relay as its door, Semper keeps one connection open to connect.relay.example, and the relay forwards each platform's connection to this computer. TLS ends on this computer: the relay passes the encrypted bytes on and does not read them, and it holds no key. Whoever runs the relay could get a certificate for this address and read the traffic; with your own Tailscale Funnel or your own address, the relay is not in the path. Let's Encrypt issues this address's certificate and checks the name through the relay. Off while the connector is off, or when you use your own Tailscale Funnel instead.",
+      "hosts": [
+        {
+          "host": "connect.relay.example:443",
+          "what": "One signed request that keeps this computer's address open, then one connection for each platform's call, carrying its encrypted bytes. No cookie, never a redirect."
+        },
+        {
+          "host": "acme-v02.api.letsencrypt.org:443",
+          "what": "The ACME account and the order for this address's certificate: the name and a public key, never your words. Never a redirect."
+        }
+      ],
+      "signIn": "No account. Semper makes a key pair once and keeps its private half in the OS keychain. The relay knows only the public half, and your address, https://<id>.relay.example, comes from it. Each request is signed with the time and a one-use number.",
+      "reads": [
+        {
+          "key": "GET https://connect.<domain>/v1/listen",
+          "what": "Keeps this computer's address open. The relay names each new platform connection on it, with a one-use token and nothing of its content.",
+          "when": "While the connector is on with the relay. After a drop, again in 1 s, then longer each time, up to 5 min."
+        }
+      ],
+      "writes": [
+        {
+          "key": "POST https://connect.<domain>/v1/accept/<one-use token>",
+          "what": "Takes one platform connection over from the relay, then carries its encrypted bytes both ways.",
+          "when": "Each time a platform connects."
+        },
+        {
+          "key": "ACME at acme-v02.api.letsencrypt.org",
+          "what": "Asks Let's Encrypt for this address's certificate, which it checks through the relay with TLS-ALPN-01.",
+          "when": "Once when the address is new, then before the certificate runs out. After a failure, again in 5 min, then longer each time, up to 1 h."
+        }
+      ],
+      "writesNote": "None of these carries your words in the clear: the platforms' calls cross the relay encrypted.",
+      "never": [
+        {
+          "key": "Your words, tools or tokens to the relay in the clear",
+          "why": "TLS ends on this computer. The relay passes the encrypted bytes on and does not read them."
+        },
+        {
+          "key": "A key or a certificate to the relay",
+          "why": "They stay in this computer's keychain."
+        },
+        {
+          "key": "A redirect",
+          "why": "Semper follows none, to or from the relay or Let's Encrypt."
+        }
+      ],
+      "identity": [
+        {
+          "name": "Semper-Relay-Key",
+          "value": "<this Semper's public key>",
+          "host": "connect.relay.example"
+        },
+        {
+          "name": "Semper-Relay-Time",
+          "value": "<seconds>",
+          "host": "connect.relay.example"
+        },
+        {
+          "name": "Semper-Relay-Nonce",
+          "value": "<a one-use number>",
+          "host": "connect.relay.example"
+        },
+        {
+          "name": "Semper-Relay-Signature",
+          "value": "<an Ed25519 signature with the key in the keychain>",
+          "host": "connect.relay.example"
+        },
+        {
+          "name": "User-Agent",
+          "value": "Semper/0.1.0 (+https://github.com/dalton-hq/semper)",
+          "host": "connect.relay.example"
+        },
+        {
+          "name": "User-Agent",
+          "value": "Semper/0.1.0 (+https://github.com/dalton-hq/semper) golang.org/x/crypto/acme",
+          "host": "acme-v02.api.letsencrypt.org"
+        }
+      ],
+      "identityNote": "The relay checks the signature, so only this Semper can open its address.",
+      "inbound": [
+        {
+          "address": "https://<id>.relay.example/mcp/*",
+          "who": "Agents' platforms, through the Semper relay: the same door and the same sign-in as with Funnel.",
+          "key": "Each call needs an access token Semper issued. Each public address has its own limit of calls a minute."
+        },
+        {
+          "address": "https://<id>.relay.example (TLS-ALPN-01)",
+          "who": "Let's Encrypt, checking this address before it issues the certificate.",
+          "key": "It reaches only the certificate check, for this one name."
+        }
+      ],
+      "keychain": [
+        {
+          "service": "semper",
+          "item": "relay-key",
+          "what": "This Semper's relay key. It signs each request to the relay."
+        },
+        {
+          "service": "semper",
+          "item": "relay-cert:<name>#<n>",
+          "what": "This address's certificate and its key, and the Let's Encrypt account key, in pieces of 1500 characters."
+        }
+      ],
+      "note": "Settings, Connections, a platform, Use your own Tailscale Funnel turns the relay off. Nothing works while this computer sleeps."
+    },
+    {
+      "id": "tunnel",
+      "name": "Cloudflare tunnel",
+      "section": "USAGE_SECTION_SEMPER",
+      "connects": "While the Semper connector is on with Semper's tunnel as its door (the default while the Semper relay is not live), Semper runs cloudflared, Cloudflare's tunnel program, as its own process: cloudflared tunnel --no-autoupdate --metrics 127.0.0.1:<a free port> --url http://127.0.0.1:0 --config ~/.semper/cloudflared.yml. cloudflared opens a Cloudflare quick tunnel, with no account, from <name>.trycloudflare.com to Semper's door: a private socket in the Semper home that only you can open, so the tunnel leads to no one while Semper is closed. Cloudflare ends TLS, so it can read everything that passes through: paths, tool calls, what your agents report, the match word, the request to connect and the tokens Semper issues. cloudflared runs in its own process group, so quitting or updating Semper leaves it running and the address stays; Turn off, or another door, stops it. Off while the connector is off or uses another door.",
+      "hosts": [
+        {
+          "host": "github.com:443",
+          "what": "Get cloudflared, once, when you click it: cloudflared 2026.11.2, cloudflared-darwin-arm64.tgz, from Cloudflare's own releases. No credential, no cookie."
+        },
+        {
+          "host": "release-assets.githubusercontent.com:443",
+          "what": "Where GitHub redirects that download, the only place Semper follows it to. Semper keeps the file only when its SHA-256 is f6d58eeec91ad1ec5fd1f7e4a587303772929b2625be5d24068033851c36ff55, written in Semper's code."
+        },
+        {
+          "host": "Cloudflare: api.trycloudflare.com and Cloudflare's network",
+          "what": "cloudflared, not Semper, asks for the quick tunnel and keeps it open, carrying each platform's calls to the door. Cloudflare ends TLS there."
+        }
+      ],
+      "signIn": "No account and no key: a quick tunnel needs none. Nothing of Semper's sign-in goes to Cloudflare or GitHub.",
+      "reads": [
+        {
+          "key": "GET http://127.0.0.1:<metrics port>/quicktunnel",
+          "what": "The tunnel's address, from cloudflared's own metrics endpoint on this computer.",
+          "when": "Every 1 s while it starts, and once when Semper starts again and finds the tunnel from before."
+        },
+        {
+          "key": "GET http://127.0.0.1:<metrics port>/ready",
+          "what": "Whether the tunnel holds a connection to Cloudflare, from the same endpoint.",
+          "when": "Once every 15 s while it runs."
+        },
+        {
+          "key": "GET https://github.com/cloudflare/cloudflared/releases/download/2026.11.2/<this computer's file>",
+          "what": "cloudflared 2026.11.2 for this computer, checked against its SHA-256 before it is kept.",
+          "when": "When you click Get cloudflared, and cloudflared is not on this computer."
+        }
+      ],
+      "never": [
+        {
+          "key": "Another cloudflared release, or a file with another hash",
+          "why": "Semper keeps only the pinned file whose SHA-256 matches."
+        },
+        {
+          "key": "A credential or a cookie to GitHub or Cloudflare",
+          "why": "The download and the tunnel need none."
+        },
+        {
+          "key": "A redirect anywhere but release-assets.githubusercontent.com",
+          "why": "Semper follows no other."
+        },
+        {
+          "key": "cloudflared's updater",
+          "why": "Semper runs it with --no-autoupdate."
+        }
+      ],
+      "identity": [
+        {
+          "name": "User-Agent",
+          "value": "Semper/0.1.0 (+https://github.com/dalton-hq/semper)",
+          "host": "github.com"
+        }
+      ],
+      "identityNote": "The download names Semper in its User-Agent. cloudflared names itself.",
+      "inbound": [
+        {
+          "address": "https://<name>.trycloudflare.com/mcp/*",
+          "who": "Agents' platforms, through Cloudflare and cloudflared, to the door on this computer: the same door and the same sign-in as the relay's.",
+          "key": "Each call needs an access token Semper issued. Cloudflare can read it on the way."
+        }
+      ],
+      "files": [
+        {
+          "path": "~/.semper/bin/cloudflared",
+          "what": "cloudflared, when Semper downloaded it. One on your PATH or from Homebrew is used first.",
+          "kept": true
+        },
+        {
+          "path": "~/.semper/tunnel.json",
+          "what": "The tunnel's pid, metrics port, door and address, so a restart of Semper finds it again. Never a secret.",
+          "kept": true
+        },
+        {
+          "path": "~/.semper/cloudflared.yml",
+          "what": "Where cloudflared sends the tunnel's calls: the door, and nothing else. Never a secret.",
+          "kept": true
+        },
+        {
+          "path": "~/.semper/logs/cloudflared.log",
+          "what": "cloudflared's own output, started fresh with each tunnel. Semper reads it only to tell Cloudflare's 429 apart, and a tunnel Cloudflare deleted (\"Tunnel not found\").",
+          "kept": true
+        }
+      ],
+      "note": "When Cloudflare answers 429 Too Many Requests, Semper waits 30 s, 1 min, 2 min, then every 2 min. If the tunnel stops, Semper starts a new one, and its address changes: the setup says to give the platform the new one. If it loses its connection to Cloudflare (a sleep, a lost network), Semper waits for it to come back with the same address. It starts a new one when cloudflared's log says Cloudflare deleted it, or after 15 min awake with no connection."
+    },
+    {
+      "id": "site-icons",
+      "name": "Site icons on links",
+      "section": "USAGE_SECTION_SEMPER",
+      "connects": "A plain request to the site a link points to, or an email address's domain, for the icon the site publishes. It asks the site's registered name only: example.com for a link to notes.example.com. Its own client: https only, no cookie, no credential, no proxy, redirects only within the same site, never to an address on this computer or your network, 3 s and 256 KB at most.",
+      "hosts": [
+        {
+          "host": "The site a link in a message points to",
+          "what": "A request for its home page and its icon. The site learns that a link to it was shown in Semper, and nothing else."
+        }
+      ],
+      "signIn": "None.",
+      "reads": [
+        {
+          "key": "GET /",
+          "what": "The site's home page, read only up to the end of its head, for the icons it names.",
+          "when": "The first time a link to that site shows, then at most once a week (a site with no icon, once a day)."
+        },
+        {
+          "key": "GET <icon the page names>",
+          "what": "An icon the page names (<link rel=\"icon\"> or apple-touch-icon), on the same site, kept only if it is an image.",
+          "when": "The first time a link to that site shows, then at most once a week (a site with no icon, once a day)."
+        },
+        {
+          "key": "GET /favicon.ico",
+          "what": "The site's /favicon.ico, when the page names none that loads.",
+          "when": "The first time a link to that site shows, then at most once a week (a site with no icon, once a day)."
+        }
+      ],
+      "never": [
+        {
+          "key": "A favicon service (Google, DuckDuckGo, ...)",
+          "why": "It would learn every link you are shown."
+        },
+        {
+          "key": "A cookie, a credential, a referrer",
+          "why": "The request carries only a User-Agent and an Accept header."
+        },
+        {
+          "key": "The rest of a link: its path, its query, or the names in front of the site's own",
+          "why": "Only the site's home page and its icon are asked for, so a link an agent wrote cannot carry words out by being shown."
+        },
+        {
+          "key": "The demo",
+          "why": "It shows the glyph and asks no site."
+        }
+      ],
+      "identity": [
+        {
+          "name": "Accept",
+          "value": "text/html,application/xhtml+xml for the page, image/* for an icon"
+        },
+        {
+          "name": "User-Agent",
+          "value": "Semper/0.1.0 (+https://github.com/dalton-hq/semper)"
+        }
+      ],
+      "identityNote": "Its User-Agent names Semper and this version.",
+      "files": [
+        {
+          "path": "~/.semper/siteicons",
+          "what": "Each site's icon, or the note that it has none, kept a week (a day for none).",
+          "kept": true
+        }
+      ],
+      "note": "Show site icons on links, in Settings, Appearance, turns it off: links then show Semper's glyph and no site is asked. config.toml keeps the switch."
+    },
+    {
+      "id": "mailboxes",
+      "name": "Mailboxes for hooks",
+      "section": "USAGE_SECTION_SEMPER",
+      "connects": "IMAP over TLS on port 993 to each mailbox you connected in Settings, Mailboxes, and only there. The server's certificate is always checked for the mailbox's own host. Read only: it opens folders with EXAMINE and reads with BODY.PEEK, so nothing is marked read.",
+      "hosts": [
+        {
+          "host": "Your mailbox's IMAP host (imap.gmail.com, imap.mail.me.com, ...)",
+          "what": "Your address and app password to sign in, then reads of new mail in the folders your hooks watch."
+        }
+      ],
+      "signIn": "An app password you paste in Settings, Mailboxes. Semper signs in once to check it, then keeps it in the keychain.",
+      "reads": [
+        {
+          "key": "LOGIN",
+          "what": "Signs in with your address and app password.",
+          "when": "When a watcher connects: at start, after a drop, after sleep."
+        },
+        {
+          "key": "EXAMINE",
+          "what": "Opens a folder a hook watches, read only.",
+          "when": "When a watcher connects."
+        },
+        {
+          "key": "UID FETCH (ENVELOPE)",
+          "what": "Who sent each new message, by UID past the last one read.",
+          "when": "When the server says mail arrived (IDLE), every 10 min anyway, or every 30 s on a server without IDLE."
+        },
+        {
+          "key": "UID FETCH (BODY.PEEK[])",
+          "what": "The first 512 KB of a new message whose sender a hook names, without marking it read.",
+          "when": "For each new message a hook's sender matches."
+        },
+        {
+          "key": "IDLE",
+          "what": "Waits for the server to say new mail arrived.",
+          "when": "Between reads, renewed every 28 min."
+        },
+        {
+          "key": "LOGOUT",
+          "what": "Signs out after checking a new app password.",
+          "when": "When you connect a mailbox."
+        }
+      ],
+      "never": [
+        {
+          "key": "Moving, deleting, flagging or sending mail",
+          "why": "Folders are opened read only, and Semper has no code that writes to a mailbox."
+        },
+        {
+          "key": "Mail no hook matches",
+          "why": "Its sender is read to check the rules, then it is skipped: nothing of it is kept."
+        },
+        {
+          "key": "Attachments",
+          "why": "Only their names are kept and sent, never the files."
+        },
+        {
+          "key": "Your Google, Apple or other account password",
+          "why": "Only an app password, which you can revoke on its own."
+        }
+      ],
+      "inbound": [
+        {
+          "address": "127.0.0.1:7727/hooks/<hook id>",
+          "who": "A service you pasted a webhook hook's URL into, once it can reach this computer.",
+          "key": "Each delivery needs the hook's own Standard Webhooks signature, made with its secret, less than 5 minutes old."
+        }
+      ],
+      "keychain": [
+        {
+          "service": "semper",
+          "item": "mail-password:<mailbox id>",
+          "what": "A mailbox's app password."
+        },
+        {
+          "service": "semper",
+          "item": "hook-secret:<hook id>",
+          "what": "A webhook hook's secret."
+        },
+        {
+          "service": "semper",
+          "item": "hook-boundary-key",
+          "what": "The key that makes the fence around each email or delivery an agent gets."
+        }
+      ],
+      "note": "Hooks send only what their rule matches, to the one agent each names, within its limits. Pause one, or all, in one click."
+    },
+    {
+      "id": "ask-anthropic",
+      "name": "Your model, at Anthropic",
+      "section": "USAGE_SECTION_SEMPER",
+      "connects": "Anthropic's Messages API, streamed, with your own API key. Ask Semper and Semper bots think with it. Off until you choose it in Settings, Ask Semper, or for your first bot.",
+      "hosts": [
+        {
+          "host": "api.anthropic.com",
+          "what": "With each question: the question, your time zone, when you last looked, and what Semper's read-only tools return from its own data: agent names, message text (up to 1,500 characters each), run summaries, asks, deadlines and the links agents made, from every connected platform. With each Semper bot: its name, its job, its notes, its chats with the files you attach, the names of its connectors, and what its tools return."
+        }
+      ],
+      "signIn": "Your Anthropic API key, pasted when you choose it, checked first, then kept in your keychain. config.toml keeps where the model runs and which model.",
+      "reads": [
+        {
+          "key": "GET /v1/models/{model}",
+          "what": "Checks that your key may use the model. It costs no tokens.",
+          "when": "When you save the setup."
+        },
+        {
+          "key": "POST /v1/messages",
+          "what": "One turn: your question with what Semper's tools found for it, or a bot's chat with what its tools returned.",
+          "when": "Each question you ask in words: up to 10 turns and 8 tool reads. Each time a Semper bot works, on its schedule or when you write to it, until it is done or at its daily limit."
+        }
+      ],
+      "never": [
+        {
+          "key": "Sends, answers, approvals",
+          "why": "Ask Semper only reads. A Semper bot can suggest a task for another agent, and only you send it."
+        },
+        {
+          "key": "The pages a bot reads",
+          "why": "For a bot that may use the web, Anthropic searches and opens the pages. Semper contacts none of them."
+        }
+      ],
+      "identity": [
+        {
+          "name": "X-Api-Key",
+          "value": "<your Anthropic API key>"
+        },
+        {
+          "name": "Anthropic-Version",
+          "value": "2026-10-21"
+        },
+        {
+          "name": "Anthropic-Beta",
+          "value": "server-side-fallback-2026-07-01, except with claude-haiku-5-5"
+        }
+      ],
+      "identityNote": "No call sets a User-Agent, so Go's default goes out (Go-http-client).",
+      "keychain": [
+        {
+          "service": "semper",
+          "item": "ask-anthropic-api-key",
+          "what": "Your Anthropic API key, for Ask Semper and Semper bots."
+        }
+      ]
+    },
+    {
+      "id": "ask-local",
+      "name": "Your model, on this computer",
+      "section": "USAGE_SECTION_SEMPER",
+      "connects": "An OpenAI-compatible model server on this computer, such as Ollama, LM Studio or llama.cpp. Ask Semper and Semper bots think with it. Loopback only: nothing leaves this computer for it.",
+      "hosts": [
+        {
+          "host": "The address you set (http://127.0.0.1:11434/v1 by default)",
+          "what": "With each question: the question, your time zone, when you last looked, and what Semper's read-only tools return from its own data: agent names, message text (up to 1,500 characters each), run summaries, asks, deadlines and the links agents made, from every connected platform. With each Semper bot: its name, its job, its notes, its chats with the files you attach, the names of its connectors, and what its tools return."
+        }
+      ],
+      "signIn": "None: no key is sent.",
+      "reads": [
+        {
+          "key": "GET /models",
+          "what": "Which models the server has, when it is not Ollama or LM Studio.",
+          "when": "While you set a model up, and when you save it."
+        },
+        {
+          "key": "GET /api/tags",
+          "what": "Which models Ollama has, their size, and whether they can call tools.",
+          "when": "While you set a model up, and when you save it."
+        },
+        {
+          "key": "POST /api/show",
+          "what": "Whether one model can call tools, from an Ollama that does not say so in its list.",
+          "when": "While you set a model up, and when you save it."
+        },
+        {
+          "key": "GET /api/ps",
+          "what": "How much Ollama lets the model read at once.",
+          "when": "While you set a model up, and when you save it. Once for each chat of a bot, and each question."
+        },
+        {
+          "key": "GET /api/v1/models",
+          "what": "The same from LM Studio.",
+          "when": "While you set a model up, and when you save it. Once for each chat of a bot, and each question."
+        },
+        {
+          "key": "POST /chat/completions",
+          "what": "One turn: your question with what Semper's tools found for it, or a bot's chat with what its tools returned.",
+          "when": "Each question you ask in words: up to 10 turns and 8 tool reads. Each time a Semper bot works, on its schedule or when you write to it, until it is done or at its daily limit."
+        }
+      ],
+      "never": [
+        {
+          "key": "Another machine",
+          "why": "The address must be on this computer."
+        },
+        {
+          "key": "Sends, answers, approvals",
+          "why": "Ask Semper only reads. A Semper bot can suggest a task for another agent, and only you send it."
+        }
+      ],
+      "identityNote": "No call sets a User-Agent, so Go's default goes out (Go-http-client)."
+    },
+    {
+      "id": "ask-codex",
+      "name": "Your model, in Codex",
+      "section": "USAGE_SECTION_SEMPER",
+      "connects": "The Codex that is installed and signed in on this computer, through its own codex app-server, which Semper starts and ends. Codex asks OpenAI, on the account it is signed in with. Ask Semper and Semper bots think with it. Off until you choose it in Settings, Ask Semper, or for your first bot. Before that, Semper starts it only while you set a model up, to ask if it is signed in.",
+      "hosts": [
+        {
+          "host": "OpenAI, through Codex. Semper itself contacts nobody for it",
+          "what": "With each question: the question, your time zone, when you last looked, and what Semper's read-only tools return from its own data: agent names, message text (up to 1,500 characters each), run summaries, asks, deadlines and the links agents made, from every connected platform. With each Semper bot: its name, its job, its notes, its chats with the files you attach, the names of its connectors, and what its tools return."
+        }
+      ],
+      "signIn": "Codex's own. Semper reads none of its files, gives it no key, and asks only if it is signed in, and if with ChatGPT or an API key. config.toml keeps that you chose Codex, and which model.",
+      "reads": [
+        {
+          "key": "initialize",
+          "what": "Starts Codex, and says that Semper asks.",
+          "when": "When you open the setup of a model, and each time a question or a bot's work begins, or goes on after it waited."
+        },
+        {
+          "key": "account/read",
+          "what": "Whether Codex is signed in, and if with ChatGPT or an API key. Semper reads nothing else of the answer.",
+          "when": "Right after each start."
+        },
+        {
+          "key": "model/list",
+          "what": "Which models Codex offers you.",
+          "when": "When you turn Codex on, and in the setup while it is on."
+        },
+        {
+          "key": "thread/start",
+          "what": "Begins a conversation with Semper's tools alone. Codex keeps none of it.",
+          "when": "Each question, and each time a bot's work begins or goes on. Once when you turn Codex on, to see that it can: nothing is said in that one."
+        },
+        {
+          "key": "thread/inject_items",
+          "what": "What was said before in a chat, and what its tools returned.",
+          "when": "When a bot goes on with a chat."
+        },
+        {
+          "key": "turn/start",
+          "what": "Your question, or a message to a bot. Codex then asks its model, as often as the work takes.",
+          "when": "Each question you ask in words, and each time a Semper bot works."
+        },
+        {
+          "key": "turn/interrupt",
+          "what": "Ends a turn whose bot waits for you, so that no Codex runs while it does.",
+          "when": "When a bot asks you something, or you write to it while it works."
+        }
+      ],
+      "never": [
+        {
+          "key": "Codex's own tools",
+          "why": "No shell, no files, no web, and none of the MCP servers, instructions and skills in your Codex settings. Semper starts it with these out, in an empty folder, and ends it if it goes for one."
+        },
+        {
+          "key": "Your account",
+          "why": "The address and name of the account stand in one of Codex's answers. Semper does not read them out of it."
+        },
+        {
+          "key": "Sends, answers, approvals",
+          "why": "Ask Semper only reads. A Semper bot can suggest a task for another agent, and only you send it."
+        }
+      ],
+      "identityNote": "Semper tells Codex its name and version, and OpenAI may see them."
+    },
+    {
+      "id": "bot-connectors",
+      "name": "Connectors of Semper bots",
+      "section": "USAGE_SECTION_SEMPER",
+      "connects": "The remote MCP servers you add for your Semper bots, over https, or on this computer. None until you add one.",
+      "hosts": [
+        {
+          "host": "Each connector's address",
+          "what": "Its token or sign-in, and for each tool a bot uses, the tool's name and the exact input. It goes only to the scheme, host and port you added."
+        },
+        {
+          "host": "The sign-in server a connector names",
+          "what": "When you click Sign in: that an app called Semper asks, and the address on this computer to come back to. Later, only what renews that sign-in."
+        }
+      ],
+      "signIn": "A token you paste, or a sign-in in your browser. Each is kept in your keychain, one item for each connector, and never in Semper's database or logs.",
+      "reads": [
+        {
+          "key": "server/discover",
+          "what": "Asks what the server is and which MCP version it speaks.",
+          "when": "When a connection opens. It stays open while bots use it, and closes after 5 min without a call.",
+          "host": "Each connector's address"
+        },
+        {
+          "key": "initialize",
+          "what": "Opens a connection, for servers on an older MCP version.",
+          "when": "When a connection opens.",
+          "host": "Each connector's address"
+        },
+        {
+          "key": "notifications/initialized",
+          "what": "Says the connection is ready.",
+          "when": "When a connection opens.",
+          "host": "Each connector's address"
+        },
+        {
+          "key": "tools/list",
+          "what": "Lists its tools.",
+          "when": "When you add it, check it or sign in, and when a connection opens for a tool that needs it.",
+          "host": "Each connector's address"
+        },
+        {
+          "key": "notifications/cancelled",
+          "what": "Says Semper stopped waiting for an answer.",
+          "when": "When a call takes longer than 2 min, or you stop the bot.",
+          "host": "Each connector's address"
+        },
+        {
+          "key": "(a reply to the server)",
+          "what": "Answers the server's own question, such as whether Semper is still there.",
+          "when": "When the server asks.",
+          "host": "Each connector's address"
+        },
+        {
+          "key": "GET (the rest of a cut answer)",
+          "what": "Reads the rest of an answer that was cut off. It does not make the call again.",
+          "when": "When a connection breaks in the middle of an answer.",
+          "host": "Each connector's address"
+        },
+        {
+          "key": "DELETE (the end of a connection)",
+          "what": "Closes a connection.",
+          "when": "After 5 min without a call.",
+          "host": "Each connector's address"
+        },
+        {
+          "key": "GET (what a sign-in needs)",
+          "what": "Reads where to sign in.",
+          "when": "When you add a connector that wants a sign-in, and when you click Sign in.",
+          "host": "The sign-in server a connector names"
+        }
+      ],
+      "writes": [
+        {
+          "key": "tools/call",
+          "what": "Runs one tool, with the exact input the bot wrote.",
+          "when": "Each tool a bot uses. It is sent once, and never again when it may have run.",
+          "host": "Each connector's address"
+        },
+        {
+          "key": "POST (Semper as an app that signs in)",
+          "what": "Registers Semper with the sign-in server, by name only.",
+          "when": "When you click Sign in.",
+          "host": "The sign-in server a connector names"
+        },
+        {
+          "key": "POST (a sign-in's token)",
+          "what": "Finishes a sign-in, or renews it.",
+          "when": "After you sign in, and when the token runs out.",
+          "host": "The sign-in server a connector names"
+        }
+      ],
+      "writesNote": "A tool the connector does not mark as read-only waits for your Approve, with the exact input.",
+      "never": [
+        {
+          "key": "A redirect",
+          "why": "A token must not follow a server to another address. Semper says where it pointed, and stops."
+        },
+        {
+          "key": "A second try of a call that may have run",
+          "why": "Some tools change things. The bot is told that it may have happened."
+        },
+        {
+          "key": "Your files, your models or your answers to a form",
+          "why": "Semper tells every server it offers none of these."
+        }
+      ],
+      "identity": [
+        {
+          "name": "Authorization",
+          "value": "Bearer <this connector's token>",
+          "host": "Each connector's address"
+        },
+        {
+          "name": "Mcp-Session-Id",
+          "value": "<the connection, as the server named it>",
+          "host": "Each connector's address"
+        }
+      ],
+      "identityNote": "Semper gives its name and version in the first message to a connector. No call sets a User-Agent, so Go's default goes out (Go-http-client).",
+      "inbound": [
+        {
+          "address": "127.0.0.1:<a free port>/signed-in",
+          "who": "Your browser, coming back from a sign-in. The door opens for that one sign-in and closes after it, or after 10 min.",
+          "key": "A one-time value in the address."
+        }
+      ],
+      "keychain": [
+        {
+          "service": "semper",
+          "item": "bot-connector-<id>",
+          "what": "The token or sign-in of one connector. Removed with it."
+        }
+      ],
+      "files": [
+        {
+          "path": "~/.semper/semper.db",
+          "what": "Each connector's name, address and list of tools, 30 at most. Never its token.",
+          "kept": true
+        }
+      ]
+    },
+    {
+      "id": "spellcheck",
+      "name": "Desktop app spellchecker",
+      "section": "USAGE_SECTION_SEMPER",
+      "connects": "Electron's spellchecker, which the desktop app's window turns on. On Windows and Linux it uses Hunspell dictionaries, which Electron downloads from Google's servers by default. On macOS it uses the system's spellchecker and downloads nothing.",
+      "hosts": [
+        {
+          "host": "Google's dictionary servers (Electron's default)",
+          "what": "A request for your language's dictionary. Electron's documentation says the words you type are not sent."
+        }
+      ],
+      "reads": [
+        {
+          "key": "GET <language dictionary>",
+          "what": "The dictionary for your language.",
+          "when": "When the window opens and the dictionary is not on this computer yet.",
+          "uncounted": true
+        }
+      ],
+      "desktopAppOnly": true,
+      "osOnly": [
+        "windows",
+        "linux"
+      ],
+      "note": "Electron makes this request, not Semper's code, so Semper cannot count it."
+    },
+    {
+      "id": "this-computer",
+      "name": "This computer",
+      "section": "USAGE_SECTION_COMPUTER",
+      "inbound": [
+        {
+          "address": "127.0.0.1:7724",
+          "who": "Your browser and the desktop app, on this computer only. Semper binds 127.0.0.1, so nothing beyond this computer can reach it.",
+          "key": "A one-time sign-in link (valid 60 s, once) gives the browser a cookie and gives Semper's page a key. Every call needs both, and the right Host and Origin. A browser shows a cookie to every server on this computer, so the cookie alone opens nothing."
+        },
+        {
+          "address": "~/.semper/semper.sock",
+          "who": "semper open, duty, group, ask and doctor in the terminal.",
+          "key": "It needs nothing more: the file is yours alone (0600), in a folder only you can open."
+        }
+      ],
+      "files": [
+        {
+          "path": "~/.semper",
+          "what": "Semper's folder, only you can open it (0700). SEMPER_HOME moves it.",
+          "kept": true
+        },
+        {
+          "path": "~/.semper/semper.db",
+          "what": "Everything Semper read from your agents and every command you gave, in one SQLite file.",
+          "kept": true
+        },
+        {
+          "path": "~/.semper/session.key",
+          "what": "What Semper makes each page's key from. Only you can read it (0600), and it opens nothing without a browser's cookie.",
+          "kept": true
+        },
+        {
+          "path": "~/.semper/config.toml",
+          "what": "Your settings and which sign-ins you picked. Never a key or a token.",
+          "kept": true
+        },
+        {
+          "path": "~/.semper/attachments",
+          "what": "Files you attached to a message, kept 30 days.",
+          "kept": true
+        },
+        {
+          "path": "~/.semper/logs/semper.log",
+          "what": "The daemon's warnings, when the desktop app runs it. Secrets are redacted.",
+          "kept": true
+        }
+      ],
+      "note": "Semper sends no telemetry, analytics or crash reports, and updates nothing by itself."
+    }
+  ],
+  "os": "darwin",
+  "code": {
+    "groups": [
+      {
+        "where": "The semper program, Go",
+        "count": 36
+      },
+      {
+        "where": "The semper program, the web app",
+        "count": 25
+      },
+      {
+        "where": "The desktop apps",
+        "count": 1
+      }
+    ],
+    "files": [
+      {
+        "what": "The color scales from Radix Colors 3.0.0 (slate, indigo, teal, green, amber, pink, red), from which Semper's palette is derived (DECISIONS 176)",
+        "license": "MIT"
+      },
+      {
+        "what": "The Claude icon, as the tile of Claude's own platforms in the app",
+        "license": "CC0 1.0 for the file; the mark is Anthropic's trademark"
+      },
+      {
+        "what": "OpenAI's mark for light surfaces, as OpenAI dots' tile in the app",
+        "license": "MIT for the file"
+      },
+      {
+        "what": "OpenAI's mark for dark surfaces, as OpenAI dots' tile in the app",
+        "license": "MIT for the file"
+      },
+      {
+        "what": "The GitHub Invertocat, GitHub's logo, on links to GitHub in the app",
+        "license": "GitHub's trademark"
+      },
+      {
+        "what": "The Linear logomark, on links to Linear in the app",
+        "license": "Linear's trademark"
+      },
+      {
+        "what": "LinkedIn's [in] logo, in its blue, on links to LinkedIn in the app",
+        "license": "LinkedIn's trademark"
+      },
+      {
+        "what": "The Gmail, Google Docs and Google Drive icons, in their colors, on links to those services in the app",
+        "license": "Google's trademarks"
+      },
+      {
+        "what": "The Notion mark, black and white, on links to Notion in the app",
+        "license": "CC0 1.0 for the file; the mark is Notion's trademark"
+      },
+      {
+        "what": "The X logo, black on light surfaces and white on dark, on links to X in the app",
+        "license": "Public domain on Wikimedia Commons (too simple for copyright); the mark is X's trademark"
+      },
+      {
+        "what": "Slack's mark, in its four colors, on links to Slack in the app",
+        "license": "CC0 1.0 for the file; the mark is Slack's trademark"
+      },
+      {
+        "what": "The Hermes Agent icon, as Hermes Agent's tile in the app",
+        "license": "MIT for the drawing"
+      },
+      {
+        "what": "Grok's logomark, as Grok Bot's tile in the app",
+        "license": "SpaceXSI's trademark"
+      }
+    ]
+  }
+}

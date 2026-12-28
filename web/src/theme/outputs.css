@@ -1,0 +1,306 @@
+/* ---------- Outputs (DECISIONS 152, 153) ----------
+   What an agent made and linked, in its Details: a search box, the tools and
+   sites as quiet chips, then Made and Linked, each row a tile with the tool's
+   icon (or the site's first letter), the title that opens it, what and where
+   it is, the line it was linked in, and when, which leads to its run. The
+   jump box (⌘K) lists the same rows under the agents and views. */
+
+.outputs h3 {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+
+.outputs-count {
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--fg-3);
+}
+
+.outputs-search {
+  width: 100%;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+  font-size: var(--text-sm);
+}
+
+.outputs-search::placeholder {
+  color: var(--fg-3);
+}
+
+.output-facets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.output-facet {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  height: 26px;
+  padding: 0 9px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--fg-2);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.output-facet:has(.output-mark) {
+  padding-left: 4px;
+}
+
+.output-facet:hover {
+  border-color: var(--line-strong);
+  color: var(--fg);
+}
+
+.output-facet[aria-pressed="true"] {
+  border-color: var(--line-strong);
+  background: var(--bg-raised);
+  color: var(--fg);
+}
+
+.output-facet-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.output-facet-count {
+  color: var(--fg-3);
+}
+
+.output-facet .output-mark {
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: transparent;
+}
+
+.output-facet .output-mark::before {
+  font-size: 10px;
+}
+
+.output-facet .output-mark .tool-icon,
+.output-facet .output-mark svg {
+  width: 12px;
+  height: 12px;
+}
+
+.output-facet-more {
+  color: var(--fg-3);
+}
+
+/* A tool's glyph by kind, a page's sheet, or a link for any other site, on a small tile (DECISIONS 173). */
+.output-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-active);
+  color: var(--fg);
+}
+
+.output-mark .tool-icon,
+.output-mark svg {
+  width: 14px;
+  height: 14px;
+}
+
+.outputs-group {
+  margin: 18px 0 6px;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--fg-2);
+}
+
+.outputs-note {
+  margin: -2px 0 6px;
+  font-size: var(--text-xs);
+  color: var(--fg-3);
+}
+
+.outputs-list {
+  margin: 0 -8px;
+  padding: 0;
+  list-style: none;
+}
+
+.output {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: start;
+  padding: 7px 8px;
+  border-radius: var(--radius);
+}
+
+.output:hover {
+  background: var(--bg-hover);
+}
+
+.output-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.output-title {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--fg);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: 18px;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+
+.output-title:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.output-meta {
+  overflow: hidden;
+  font-size: var(--text-xs);
+  color: var(--fg-3);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.output-context {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  margin-top: 2px;
+  font-size: var(--text-xs);
+  line-height: 16px;
+  color: var(--fg-2);
+  overflow-wrap: anywhere;
+}
+
+.output-run {
+  padding-top: 1px;
+  font-size: var(--text-xs);
+  color: var(--fg-3);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.output-run:hover {
+  color: var(--fg);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.outputs-more {
+  margin-top: 4px;
+}
+
+/* ⌘K: the chats and the outputs the words match, under the agents and views. */
+.jump-group {
+  padding: 10px 10px 4px;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--fg-3);
+}
+
+/* The arrow keys scroll to a row with the list's padding, and with its group's name over the first. */
+.jump-list .jump-option {
+  scroll-margin: 6px;
+}
+
+.jump-list .jump-group + .jump-option {
+  scroll-margin-top: 36px;
+}
+
+.jump-output {
+  align-items: flex-start;
+  min-height: 48px;
+  padding-top: 7px;
+  padding-bottom: 7px;
+}
+
+.jump-output .output-mark {
+  margin-top: 1px;
+}
+
+.jump-output-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.jump-output-head {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  min-width: 0;
+}
+
+.jump-output .jump-option-label {
+  flex: 1 1 auto;
+  max-width: none;
+  min-width: 0;
+}
+
+.jump-output-when {
+  flex: none;
+  font-size: var(--text-xs);
+  color: var(--fg-3);
+}
+
+.jump-output-from {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+  font-size: var(--text-xs);
+  color: var(--fg-3);
+}
+
+.jump-output-agent {
+  display: inline-flex;
+  flex: none;
+  gap: 5px;
+  align-items: center;
+  font-weight: 500;
+  color: var(--fg-2);
+}
+
+.jump-output-agent .agent-mark {
+  width: 16px;
+  height: 16px;
+}
+
+.jump-output-line {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.jump-hint {
+  padding: 8px 16px;
+  border-top: 1px solid var(--line);
+  font-size: var(--text-xs);
+  color: var(--fg-3);
+}

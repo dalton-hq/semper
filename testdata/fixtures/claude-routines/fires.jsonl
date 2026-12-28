@@ -1,0 +1,7 @@
+{"kind":"prompt","id":"n1:prompt","routine":"trig_01nightly","at_ms":1794730500250,"text":"Sentry alert SEN-4521 fired in prod."}
+{"kind":"fired","id":"n1:fired","routine":"trig_01nightly","at_ms":1794730501250,"response":{"type":"routine_fire","claude_code_session_id":"session_01HJKLMNOPQRSTUVWXYZ","claude_code_session_url":"https://claude.ai/code/session_01HJKLMNOPQRSTUVWXYZ"}}
+{"kind":"prompt","id":"n2:prompt","routine":"trig_01nightly","at_ms":1794730600000,"text":""}
+{"kind":"fired","id":"n2:fired","routine":"trig_01nightly","at_ms":1794730601000,"response":{"type":"routine_fire","claude_code_session_id":"session_02","claude_code_session_url":"https://evil.example/session_02"}}
+{"kind":"fired","id":"n3:fired","routine":"trig_01nightly","at_ms":1794730602000,"response":{"type":"routine_fire"}}
+{"kind":"prompt","id":"n4:prompt","routine":"trig_01nightly","at_ms":1,"text":"\u001b[31mold\u001b[0m clock"}
+{"kind":"surprise","id":"x1"}
