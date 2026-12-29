@@ -17,6 +17,8 @@ type fakeVersions struct {
 	status  versioncheck.Status
 	saveErr error
 	sets    []bool
+	asked   int
+	askErr  error
 }
 
 func (f *fakeVersions) Status() versioncheck.Status { return f.status }
@@ -28,6 +30,11 @@ func (f *fakeVersions) SetEnabled(on bool) (versioncheck.Status, error) {
 	f.sets = append(f.sets, on)
 	f.status.Enabled = on
 	return f.status, nil
+}
+
+func (f *fakeVersions) CheckNow(context.Context) (versioncheck.Status, error) {
+	f.asked++
+	return f.status, f.askErr
 }
 
 func TestVersionStatus(t *testing.T) {
@@ -86,6 +93,32 @@ func TestSetVersionCheck(t *testing.T) {
 	}
 }
 
+func TestCheckVersion(t *testing.T) {
+	v := &fakeVersions{status: versioncheck.Status{Version: "0.1.0", Release: true, Enabled: true,
+		Newer: &versioncheck.Release{Tag: "v0.1.1", Version: "0.1.1"}}}
+	e := newEnv(t, time.Date(2026, 12, 15, 9, 0, 0, 0, time.UTC), func(o *ServiceOptions) { o.Versions = v })
+	ctx := context.Background()
+	res, err := e.client.CheckVersion(ctx, connect.NewRequest(&semperv1.CheckVersionRequest{}))
+	if err != nil || v.asked != 1 || res.Msg.Status.GetNewer().GetVersion() != "0.1.1" {
+		t.Fatalf("CheckVersion = %v, %v after %d checks", res, err, v.asked)
+	}
+	for _, tt := range []struct {
+		err  error
+		want string
+	}{
+		{errors.New("dial tcp: no route to host"), "GitHub did not answer. Check your connection, then try again."},
+		{versioncheck.ErrRateLimited, "GitHub asked Semper to wait. Try again in an hour."},
+		{versioncheck.ErrNoRelease, "GitHub has no release of Semper to compare with."},
+	} {
+		v.askErr = tt.err
+		_, err := e.client.CheckVersion(ctx, connect.NewRequest(&semperv1.CheckVersionRequest{}))
+		var ce *connect.Error
+		if !errors.As(err, &ce) || ce.Code() != connect.CodeUnavailable || ce.Message() != tt.want {
+			t.Errorf("%v: %v, want %q", tt.err, err, tt.want)
+		}
+	}
+}
+
 func TestVersionWithoutAChecker(t *testing.T) {
 	e := newEnv(t, time.Date(2026, 12, 15, 9, 0, 0, 0, time.UTC), nil)
 	ctx := context.Background()
@@ -94,5 +127,8 @@ func TestVersionWithoutAChecker(t *testing.T) {
 	}
 	if _, err := e.client.SetVersionCheck(ctx, connect.NewRequest(&semperv1.SetVersionCheckRequest{Enabled: true})); connect.CodeOf(err) != connect.CodeUnimplemented {
 		t.Errorf("SetVersionCheck = %v, want unimplemented", err)
+	}
+	if _, err := e.client.CheckVersion(ctx, connect.NewRequest(&semperv1.CheckVersionRequest{})); connect.CodeOf(err) != connect.CodeUnimplemented {
+		t.Errorf("CheckVersion = %v, want unimplemented", err)
 	}
 }

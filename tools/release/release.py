@@ -8,6 +8,7 @@ Run from the repository root, through make:
     python3 tools/release/release.py build --require-tag   # what CI runs on a tag
     python3 tools/release/release.py daemon darwin/arm64 bin/release   # make desktop-app
     python3 tools/release/release.py desktop win-x64 linux-x64         # make desktop-dist
+    python3 tools/release/release.py mac dist/mac                      # the Mac app's files, after make desktop-app
     python3 tools/release/release.py stable assets --version 0.1.0     # the draft job, and the Mac app by hand
     python3 tools/release/release.py homebrew assets --version 0.1.0 --out tap   # the formula and the cask
 
@@ -44,6 +45,12 @@ It also writes the lists of checksums install.sh reads (DECISIONS 375):
 Semper_<version>_mac_checksums.txt for the DMG, Semper_<version>_desktop_checksums.txt
 for the other apps, and semper_checksums.txt, the command's list without the
 version in its name, from which install.sh learns the newest version.
+First it checks what installed apps update from (DECISIONS 406): each list
+(latest*.yml) names this version and files that are there, the same bytes.
+
+`mac` gathers what make desktop-app built from a tag, under its names in a
+release: the DMG, and the zip, its parts and the list an installed app updates
+from. It refuses an app that Apple did not notarize.
 
 `homebrew` writes a formula (Formula/semper.rb, the command) and a cask
 (Casks/semper-app.rb, the Mac app) from those lists, for a tap (DECISIONS 376).
@@ -53,6 +60,7 @@ It publishes nothing.
 from __future__ import annotations
 
 import argparse
+import base64
 import gzip
 import hashlib
 import io
@@ -393,6 +401,85 @@ def app_checksums(folder: Path, version: str) -> list[Path]:
     return [write_checksums(folder / name, files) for name, files in lists.items() if files]
 
 
+# What an installed app updates from (DECISIONS 406): its list of files, by the
+# end of the name of the app people download. electron-updater reads these
+# lists from the newest release; electron-builder and mac-feed.mjs write them.
+UPDATE_LISTS = {
+    "mac-arm64.dmg": "latest-mac.yml",
+    "win-x64.exe": "latest.yml",
+    "linux-x86_64.AppImage": "latest-linux.yml",
+    "linux-amd64.deb": "latest-linux.yml",
+    "linux-arm64.AppImage": "latest-linux-arm64.yml",
+    "linux-arm64.deb": "latest-linux-arm64.yml",
+}
+_PLAIN = re.compile(r"\d+\.\d+\.\d+")
+_LISTED = re.compile(r"^ +- url: (?P<name>\S+)\n +sha512: (?P<sha512>\S+)\n +size: (?P<size>\d+)$", re.M)
+
+
+def check_updates(folder: Path, version: str) -> list[str]:
+    """The update lists in folder, each checked against the files next to it.
+
+    A list that is wrong or missing breaks Restart to update for everyone on an
+    older Semper, and only a new download by hand gets them out of it.
+    """
+    if not _PLAIN.fullmatch(version):  # a pre-release is never announced
+        return []
+    needed: dict[str, set[str]] = {}
+    for end, name in UPDATE_LISTS.items():
+        app = f"Semper-{version}-{end}"
+        if (folder / app).is_file():
+            # A Mac app updates from a zip: the DMG is for a person.
+            needed.setdefault(name, set()).add(app.removesuffix(".dmg") + ".zip" if end.endswith(".dmg") else app)
+            if not (folder / name).is_file():
+                raise ReleaseError(f"{app} has no {name} next to it, so an installed Semper could not update itself. Build the app again and copy both.")
+    for name, apps in needed.items():
+        text = (folder / name).read_text()
+        says = re.match(r"version: (\S+)\n", text)
+        if not says or says[1] != version:
+            raise ReleaseError(f"{name} is for {says[1] if says else 'no version'}, not {version}. Build the app again.")
+        listed = {m["name"]: m for m in _LISTED.finditer(text)}
+        if missing := sorted(apps - set(listed)):
+            raise ReleaseError(f"{name} does not list {', '.join(missing)}. Build the app again.")
+        for file, m in listed.items():
+            path = folder / file
+            if not path.is_file():
+                raise ReleaseError(f"{name} lists {file}, which is not here.")
+            if path.stat().st_size != int(m["size"]):
+                raise ReleaseError(f"{file} has not the size that {name} says. Build the app again.")
+            digest = base64.b64encode(hashlib.sha512(path.read_bytes()).digest()).decode()
+            if digest != m["sha512"]:
+                raise ReleaseError(f"{file} has not the checksum that {name} says. Build the app again.")
+            # An AppImage carries its parts inside, and a .deb is always whole.
+            if file.endswith((".zip", ".exe")) and not (folder / f"{file}.blockmap").is_file():
+                raise ReleaseError(f"{file}.blockmap is not here, so every update would download the whole app.")
+    return sorted(needed)
+
+
+def app_stapled(app: Path) -> bool:
+    """Whether Apple's notarization is attached to the app."""
+    return subprocess.run(["xcrun", "stapler", "validate", str(app)], capture_output=True).returncode == 0
+
+
+def mac_files(out: Path, to: Path, v: Version, stapled: Callable[[Path], bool] = app_stapled) -> list[Path]:
+    """The Mac app's files of a release, from make desktop-app's folder into to (emptied first)."""
+    if not v.tagged:
+        raise ReleaseError(f"This commit is not a release ({v.text}), and only a release has files to update from. Check out its tag first.")
+    if not stapled(out / "Semper.app"):
+        raise ReleaseError("Semper.app is not notarized. Set SEMPER_NOTARY_PROFILE, then build it again (docs/RELEASING.md, section C).")
+    zipped = f"Semper-{v.text}-mac-arm64.zip"
+    files = {f"Semper-{v.text}-mac-arm64.dmg": "Semper.dmg", zipped: zipped, f"{zipped}.blockmap": f"{zipped}.blockmap", "latest-mac.yml": "latest-mac.yml"}
+    for built in files.values():
+        if not (out / built).is_file():
+            raise ReleaseError(f"No {built} in {out}. Run make desktop-app on the tag first.")
+    if to.exists():
+        shutil.rmtree(to)
+    to.mkdir(parents=True)
+    for name, built in files.items():
+        shutil.copyfile(out / built, to / name)
+    check_updates(to, v.text)
+    return sorted(to.iterdir())
+
+
 # The command's list of checksums under a name without the version: install.sh
 # reads the newest version from it (internal/install/install.sh, DECISIONS 375).
 LATEST_CHECKSUMS = "semper_checksums.txt"
@@ -572,6 +659,8 @@ def main(argv: list[str]) -> int:
     w.add_argument("targets", nargs="+", help="win-x64, linux-x64, linux-arm64")
     w.add_argument("--go", default=os.environ.get("GO", "go"), help="the go command")
     w.add_argument("--pnpm", default=os.environ.get("PNPM", "pnpm"), help="the pnpm command")
+    m = sub.add_parser("mac", help="gather the Mac app's files of a release, after make desktop-app on its tag")
+    m.add_argument("folder", help="the folder for them (emptied first)")
     s = sub.add_parser("stable", help="copy each app in a folder to a name without the version, and write the lists of checksums")
     s.add_argument("folder", help="the folder with Semper-<version>-* apps")
     s.add_argument("--version", help="the version in their names (default: from git)")
@@ -582,7 +671,10 @@ def main(argv: list[str]) -> int:
     args = p.parse_args(argv)
     try:
         if args.cmd == "stable":
-            for path in stable(Path(args.folder), args.version or version_from_git().text):
+            version = args.version or version_from_git().text
+            for name in check_updates(Path(args.folder), version):
+                print(f"{name}: right")
+            for path in stable(Path(args.folder), version):
                 print(path)
             return 0
         if args.cmd == "homebrew":
@@ -595,6 +687,10 @@ def main(argv: list[str]) -> int:
         v = version_from_git()
         if args.cmd == "version":
             print(v.text)
+            return 0
+        if args.cmd == "mac":
+            for path in mac_files(ROOT / "apps" / "desktop" / "out", Path(args.folder), v):
+                print(path)
             return 0
         if args.cmd == "daemon":
             goos, _, goarch = args.target.partition("/")

@@ -2,6 +2,7 @@ package api
 
 import (
 	"context"
+	"errors"
 
 	"connectrpc.com/connect"
 
@@ -15,6 +16,7 @@ import (
 type Versions interface {
 	Status() versioncheck.Status
 	SetEnabled(on bool) (versioncheck.Status, error)
+	CheckNow(ctx context.Context) (versioncheck.Status, error)
 }
 
 // GetVersionStatus answers which Semper runs and what the last check
@@ -36,6 +38,23 @@ func (s *Service) SetVersionCheck(_ context.Context, req *connect.Request[semper
 		return nil, internal("version check setting", err)
 	}
 	return connect.NewResponse(&semperv1.SetVersionCheckResponse{Status: toVersionStatus(st)}), nil
+}
+
+// CheckVersion asks GitHub at once, for Settings' Check now (DECISIONS 406).
+func (s *Service) CheckVersion(ctx context.Context, _ *connect.Request[semperv1.CheckVersionRequest]) (*connect.Response[semperv1.CheckVersionResponse], error) {
+	if s.opt.Versions == nil {
+		return nil, refuse(connect.CodeUnimplemented, "This Semper does not check for new versions.")
+	}
+	st, err := s.opt.Versions.CheckNow(ctx)
+	switch {
+	case errors.Is(err, versioncheck.ErrRateLimited):
+		return nil, refuse(connect.CodeUnavailable, "GitHub asked Semper to wait. Try again in an hour.")
+	case errors.Is(err, versioncheck.ErrNoRelease):
+		return nil, refuse(connect.CodeUnavailable, "GitHub has no release of Semper to compare with.")
+	case err != nil:
+		return nil, refuse(connect.CodeUnavailable, "GitHub did not answer. Check your connection, then try again.")
+	}
+	return connect.NewResponse(&semperv1.CheckVersionResponse{Status: toVersionStatus(st)}), nil
 }
 
 func toVersionStatus(st versioncheck.Status) *semperv1.VersionStatus {

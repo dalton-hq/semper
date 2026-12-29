@@ -25,8 +25,14 @@ extraFiles:
     to: LICENSE
   - from: ../../NOTICE
     to: NOTICE
-# Nothing is published from here: a release is a draft on GitHub (docs/RELEASING.md).
-publish: null
+# Where an installed app looks for updates (DECISIONS 406): it goes into the app
+# as resources/app-update.yml, and each build writes its list (latest*.yml).
+# Nothing is published from here: release.py runs this with --publish never, and
+# a release is a draft on GitHub (docs/RELEASING.md).
+publish:
+  provider: github
+  owner: dalton-hq
+  repo: semper
 
 win:
   target:

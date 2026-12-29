@@ -15,6 +15,7 @@ func TestTheFileIsEmbedded(t *testing.T) {
 		"modernc.org/sqlite",
 		"react",
 		"Electron",
+		"electron-updater",
 		"LICENSES.chromium.html",
 	} {
 		if !strings.Contains(text, want) {

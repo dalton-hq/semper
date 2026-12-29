@@ -2,6 +2,7 @@
 // The daemon asks GitHub at most once a day; the page only reads what it
 // learned (GetVersionStatus). Pure: "now" is always passed in.
 import type { VersionStatus } from "../gen/semper/v1/semper_pb";
+import type { AppUpdate } from "./desktop";
 import { toDate } from "./proto";
 import { whenWords } from "./updates";
 
@@ -21,6 +22,9 @@ export const OWNERS_NOTE =
 
 /** What the switch sends, said where it is turned on or off. */
 export const CHECK_NOTE = "Once a day, Semper asks GitHub for its newest release. Nothing about you or your agents is sent.";
+/** The same in the desktop app, which also fetches the release (DECISIONS 406). */
+export const CHECK_APP_NOTE =
+  "Once a day, Semper asks GitHub for its newest release, and downloads it when it is newer. It installs only when you click. Nothing about you or your agents is sent.";
 /** Off, the remote switch in Semper's releases cannot reach this Semper either (DECISIONS 181). */
 export const CHECK_OFF_NOTE = "Off: Semper never asks GitHub about new versions, so it cannot hear if the Semper team switches a provider off for everyone.";
 
@@ -79,9 +83,52 @@ export function checkLine(st: VersionStatus, now: Date): string | undefined {
   return `This is the newest version. Checked ${when}.`;
 }
 
-/** The note under the switch. */
-export function checkNote(on: boolean): string {
-  return on ? CHECK_NOTE : CHECK_OFF_NOTE;
+/** The note under the switch. updates: this app updates itself. */
+export function checkNote(on: boolean, updates = false): string {
+  if (!on) return CHECK_OFF_NOTE;
+  return updates ? CHECK_APP_NOTE : CHECK_NOTE;
+}
+
+/** What the desktop app says of its own update, in Settings, Version. */
+export interface AppUpdateWords {
+  line: string;
+  note?: string;
+  /** The button: restart into the new one, or try the download again. */
+  action?: { does: "restart" | "retry"; label: string };
+  /** It did not work here: show the ways a person can do it by hand too. */
+  byHand: boolean;
+}
+
+/**
+ * The desktop app's own update in words, or undefined where the app does not
+ * update itself: then the release page and a line for the terminal are the way.
+ */
+export function appUpdateWords(st: VersionStatus, u: AppUpdate | undefined): AppUpdateWords | undefined {
+  const n = newerRelease(st);
+  if (!n || !u) return undefined;
+  switch (u.step) {
+    case "idle":
+      return { line: `${n.line}. Getting it.`, byHand: false };
+    case "downloading":
+      return { line: `Semper ${u.version} is out. Getting it${u.part === null ? "." : `: ${Math.floor(u.part * 100)}%.`}`, byHand: false };
+    case "ready":
+      return {
+        line: `Semper ${u.version} is ready.`,
+        note: "Semper closes and opens again on the new version. It takes about ten seconds.",
+        action: { does: "restart", label: "Restart to update" },
+        byHand: false,
+      };
+    case "restarting":
+      return { line: `Restarting into Semper ${u.version}.`, byHand: false };
+    case "failed":
+      return { line: `${n.line}.`, note: `This app could not update itself. ${u.reason}`, action: { does: "retry", label: "Try again" }, byHand: true };
+    case "current":
+      return {
+        line: `This app is Semper ${u.version} already.`,
+        note: `The Semper it is connected to is ${st.version}, started somewhere else on this computer, such as a terminal. Stop it there, then open this app again.`,
+        byHand: false,
+      };
+  }
 }
 
 /**
@@ -97,8 +144,25 @@ export function versionReadEvery(st: VersionStatus | undefined, soon: boolean): 
   return soon && st && st.checkEnabled && !st.whyNot && !st.checkedAt ? VERSION_SOON_MS : VERSION_EVERY_MS;
 }
 
-/** The sidebar's one quiet row: only while a newer release is out. */
-export function sidebarVersion(st: VersionStatus | undefined): { line: string; url: string } | undefined {
+/** The sidebar's one quiet row: a link to the release, or the click that restarts into it. */
+export type SidebarVersion = { line: string; url: string } | { line: string; restart: true; busy: boolean };
+
+/**
+ * Only while a newer release is out. The desktop app fetches it first and says
+ * so when it is ready, so the row always has something to do.
+ */
+export function sidebarVersion(st: VersionStatus | undefined, u?: AppUpdate): SidebarVersion | undefined {
   const n = newerRelease(st);
-  return n ? { line: n.line, url: n.url } : undefined;
+  if (!n) return undefined;
+  switch (u?.step) {
+    case "idle":
+    case "downloading":
+    case "current":
+      return undefined;
+    case "ready":
+      return { line: `Semper ${u.version} is ready. Restart to update`, restart: true, busy: false };
+    case "restarting":
+      return { line: `Restarting into Semper ${u.version}`, restart: true, busy: true };
+  }
+  return { line: n.line, url: n.url };
 }

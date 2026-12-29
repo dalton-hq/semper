@@ -5,5 +5,5 @@
     "outDir": "dist-test",
     "noEmit": false
   },
-  "include": ["src/notes.ts", "src/carry.ts", "src/platform.ts", "src/start.ts", "src/login.ts", "test"]
+  "include": ["src/notes.ts", "src/carry.ts", "src/platform.ts", "src/start.ts", "src/login.ts", "src/update.ts", "test"]
 }

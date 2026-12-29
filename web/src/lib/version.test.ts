@@ -3,12 +3,14 @@ import { create, type MessageInitShape } from "@bufbuild/protobuf";
 import { timestampFromDate } from "@bufbuild/protobuf/wkt";
 import { NewReleaseSchema, VersionStatusSchema, type VersionStatus } from "../gen/semper/v1/semper_pb";
 import {
+  CHECK_APP_NOTE,
   CHECK_NOTE,
   CHECK_OFF_NOTE,
   INSTALL_COMMAND,
   RELEASE_PAGE,
   VERSION_EVERY_MS,
   VERSION_SOON_MS,
+  appUpdateWords,
   checkLine,
   checkNote,
   newerRelease,
@@ -102,5 +104,58 @@ describe("the version in words", () => {
     expect(versionReadEvery(status({ checkedAt: timestampFromDate(now) }), true)).toBe(VERSION_EVERY_MS);
     expect(versionReadEvery(status({ checkEnabled: false }), true)).toBe(VERSION_EVERY_MS);
     expect(versionReadEvery(status({ whyNot: "The demo does not check for new versions." }), true)).toBe(VERSION_EVERY_MS);
+  });
+});
+
+describe("the desktop app updating itself (DECISIONS 406)", () => {
+  const out = status({ newer });
+
+  it("says nothing of its own where the app does not update itself, or nothing newer is out", () => {
+    expect(appUpdateWords(out, undefined)).toBeUndefined();
+    expect(appUpdateWords(status(), { step: "ready", version: "0.1.1" })).toBeUndefined();
+    expect(appUpdateWords(status({ newer, checkEnabled: false }), { step: "ready", version: "0.1.1" })).toBeUndefined();
+  });
+
+  it("says how far it is, then waits for the click", () => {
+    expect(appUpdateWords(out, { step: "idle" })?.line).toBe("Semper 0.1.1 is out. Getting it.");
+    expect(appUpdateWords(out, { step: "downloading", version: "0.1.1", part: null })?.line).toBe("Semper 0.1.1 is out. Getting it.");
+    expect(appUpdateWords(out, { step: "downloading", version: "0.1.1", part: 0.42 })?.line).toBe("Semper 0.1.1 is out. Getting it: 42%.");
+    expect(appUpdateWords(out, { step: "ready", version: "0.1.1" })).toEqual({
+      line: "Semper 0.1.1 is ready.",
+      note: "Semper closes and opens again on the new version. It takes about ten seconds.",
+      action: { does: "restart", label: "Restart to update" },
+      byHand: false,
+    });
+    expect(appUpdateWords(out, { step: "restarting", version: "0.1.1" })).toEqual({ line: "Restarting into Semper 0.1.1.", byHand: false });
+  });
+
+  it("a failed one says why, and leaves the ways to do it by hand", () => {
+    expect(appUpdateWords(out, { step: "failed", version: "0.1.1", reason: "Semper could not reach GitHub." })).toEqual({
+      line: "Semper 0.1.1 is out.",
+      note: "This app could not update itself. Semper could not reach GitHub.",
+      action: { does: "retry", label: "Try again" },
+      byHand: true,
+    });
+  });
+
+  it("an older Semper from a terminal answers the new app: says so, with what to do", () => {
+    const w = appUpdateWords(out, { step: "current", version: "0.1.1" })!;
+    expect(w.line).toBe("This app is Semper 0.1.1 already.");
+    expect(w.note).toContain("is 0.1.0, started somewhere else on this computer");
+    expect(w.action).toBeUndefined();
+  });
+
+  it("the sidebar has a row only when there is something to do", () => {
+    for (const step of ["idle", "current"] as const) expect(sidebarVersion(out, { step, version: "0.1.1" })).toBeUndefined();
+    expect(sidebarVersion(out, { step: "downloading", version: "0.1.1", part: 0.5 })).toBeUndefined();
+    expect(sidebarVersion(out, { step: "ready", version: "0.1.1" })).toEqual({ line: "Semper 0.1.1 is ready. Restart to update", restart: true, busy: false });
+    expect(sidebarVersion(out, { step: "restarting", version: "0.1.1" })).toEqual({ line: "Restarting into Semper 0.1.1", restart: true, busy: true });
+    expect(sidebarVersion(out, { step: "failed", version: "0.1.1", reason: "x" })).toEqual({ line: "Semper 0.1.1 is out", url: RELEASE_PAGE });
+  });
+
+  it("the switch's note says that the app downloads too", () => {
+    expect(checkNote(true, true)).toBe(CHECK_APP_NOTE);
+    expect(CHECK_APP_NOTE).toContain("It installs only when you click.");
+    expect(checkNote(false, true)).toBe(CHECK_OFF_NOTE);
   });
 });

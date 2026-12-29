@@ -96,6 +96,7 @@ export type SemperData = Pick<
   | "listOutputs"
   | "getVersionStatus"
   | "setVersionCheck"
+  | "checkVersion"
   | "getSiteIcons"
   | "setSiteIcons"
   | "allowProviderAgain"
@@ -819,6 +820,16 @@ export function useSetVersionCheck() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (enabled: boolean) => data.setVersionCheck({ enabled }).then((r) => r.status),
+    onSuccess: (status) => queryClient.setQueryData(queryKeys.version, status),
+  });
+}
+
+/** Settings' Check now (CheckVersion, DECISIONS 406): the daemon asks GitHub at once. */
+export function useCheckVersion() {
+  const { data } = useSemper();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => data.checkVersion({}).then((r) => r.status),
     onSuccess: (status) => queryClient.setQueryData(queryKeys.version, status),
   });
 }

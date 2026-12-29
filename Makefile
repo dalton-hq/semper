@@ -31,7 +31,7 @@ comma := ,
 
 GO_FILES = $(shell find . -name '*.go' -not -path './.*' -not -path './web/*' -not -path './bin/*')
 
-.PHONY: android-debug brand brand-test social-preview readme-pictures rename rename-check rename-test release release-test release-day site-check desktop desktop-app desktop-sign-check desktop-dist desktop-typecheck desktop-test all build test lint fmt fmt-check proto web web-typecheck web-build web-test dev check check-rest clean tools notices notices-check lab lab-test lab-show lab-down
+.PHONY: android-debug brand brand-test social-preview readme-pictures rename rename-check rename-test release release-mac release-test release-day site-check desktop desktop-app desktop-sign-check desktop-update-check desktop-dist desktop-typecheck desktop-test all build test lint fmt fmt-check proto web web-typecheck web-build web-test dev check check-rest clean tools notices notices-check lab lab-test lab-show lab-down
 
 all: check
 
@@ -162,6 +162,12 @@ desktop-app: web-build $(DESKTOP_DEPS)
 	cd apps/desktop && $(PNPM) exec node node_modules/electron/install.js
 	cd apps/desktop && $(PNPM) run build && SEMPER_VERSION=$(RELEASE_VERSION) PYTHON=$(PYTHON) ./scripts/package-mac.sh
 
+## release-mac: the Mac app's files of a release, in dist/mac: run it on the tag, with
+## SEMPER_NOTARY_PROFILE set, when CI has no Mac secrets (docs/RELEASING.md, step 8).
+release-mac: desktop-app
+	$(PYTHON) tools/release/release.py mac dist/mac
+	$(PYTHON) tools/release/release.py stable dist/mac --version $(RELEASE_VERSION)
+
 ## desktop-sign-check: signs Semper.app with a throwaway self-signed identity in a temporary
 ## keychain, hardened runtime and all, then opens it in isolation and checks its daemon starts
 ## (apps/desktop/scripts/check-signing.sh). Proves the signing half without Apple. macOS only.
@@ -169,6 +175,15 @@ desktop-sign-check: web-build $(DESKTOP_DEPS)
 	$(PYTHON) tools/release/release.py daemon darwin/$(MAC_ARCH) $(BIN)/release --go $(GO)
 	cd apps/desktop && $(PNPM) exec node node_modules/electron/install.js
 	cd apps/desktop && $(PNPM) run build && SEMPER_VERSION=$(RELEASE_VERSION) PYTHON=$(PYTHON) ./scripts/check-signing.sh
+
+## desktop-update-check: updates a trial Semper.app from a stand-in for GitHub on this computer,
+## twice, then refuses a broken and a wrongly signed update (apps/desktop/scripts/check-update.py,
+## DECISIONS 406). It never touches the Semper you use. macOS only; needs a Developer ID.
+desktop-update-check: web-build $(DESKTOP_DEPS)
+	$(PYTHON) tools/release/release.py daemon darwin/$(MAC_ARCH) $(BIN)/release --go $(GO)
+	cd apps/desktop && $(PNPM) exec node node_modules/electron/install.js
+	cd apps/desktop && $(PNPM) run build && ./scripts/package-mac.sh --assemble
+	$(PYTHON) apps/desktop/scripts/check-update.py --go $(GO) $(UPDATE_CHECK)
 
 ## desktop-dist: the Windows installer and the Linux AppImage and .deb in apps/desktop/out
 ## (electron-builder, DECISIONS 075). DESKTOP_DIST picks the targets; CI builds each on its own system.

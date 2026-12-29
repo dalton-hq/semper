@@ -55,7 +55,7 @@ func ThisComputer(port int) usage.Tool {
 			{Path: home + "/attachments", What: "Files you attached to a message, kept " + strconv.Itoa(int(attach.Keep.Hours()/24)) + " days.", Kept: true},
 			{Path: home + "/logs/semper.log", What: "The daemon's warnings, when the desktop app runs it. Secrets are redacted.", Kept: true},
 		},
-		Note: "Semper sends no telemetry, analytics or crash reports, and updates nothing by itself.",
+		Note: "Semper sends no telemetry, analytics or crash reports, and installs no update without your click.",
 	}
 }
 
@@ -77,6 +77,51 @@ func Spellcheck() usage.Tool {
 		Hosts: []usage.Host{{Host: "Google's dictionary servers (Electron's default)", What: "A request for your language's dictionary. Electron's documentation says the words you type are not sent."}},
 		Reads: []usage.Call{{Key: "GET <language dictionary>", What: "The dictionary for your language.", When: "When the window opens and the dictionary is not on this computer yet.", Uncounted: true}},
 		Note:  "Electron makes this request, not Semper's code, so Semper cannot count it.",
+	}
+}
+
+// AppUpdateTool is the id of the desktop app's own update.
+const AppUpdateTool = "app-update"
+
+// AppUpdate is what the desktop app fetches to update itself (DECISIONS 406).
+// The app does it (apps/desktop/src/update.ts and updater.ts), not the daemon,
+// so no counter counts it. usage_test.go ties the hosts, the headers and the
+// click to that code.
+func AppUpdate(goos, version string) usage.Tool {
+	cache := "~/Library/Caches"
+	switch goos {
+	case "windows":
+		cache = "~/AppData/Local"
+	case "linux":
+		cache = "~/.cache"
+	}
+	return usage.Tool{
+		ID:          AppUpdateTool,
+		Name:        "Desktop app update",
+		Section:     usage.Semper,
+		DesktopOnly: true,
+		Connects: "HTTPS to Semper's releases on GitHub, with no credential and no cookie. GitHub sends a download on to its file servers. " +
+			"The app follows it only there, and refuses every other address.",
+		Hosts: []usage.Host{
+			{Host: "github.com", What: "Requests for Semper's newest release and its files. Nothing about you or your agents."},
+			{Host: "*.githubusercontent.com", What: "The download itself, from GitHub's file servers."},
+		},
+		SignIn: "None.",
+		Reads: []usage.Call{
+			{Key: "GET /dalton-hq/semper/releases", What: "Which release is the newest, and its list of files with their sizes and checksums.",
+				When: "When the release check finds a newer Semper, and again an hour after a try that failed.", Uncounted: true},
+			{Key: "GET /dalton-hq/semper/releases/download/<version>/<file>", What: "The new app. After the first update, only the parts that changed where the system allows it.",
+				When: "Right after that, once for each release. It installs only when you click Restart to update.", Uncounted: true},
+		},
+		Never: []usage.Never{
+			{Key: "Install by itself", Why: "Closing Semper installs nothing. Only your click does."},
+			{Key: "An id for this computer", Why: "electron-updater makes one and would send it. The app takes it out of every request."},
+			{Key: "A development build, or an app Homebrew installed", Why: "They do not update themselves."},
+		},
+		Identity:     []usage.Header{{Name: "User-Agent", Value: "semper/" + version}},
+		IdentityNote: "Semper and this version, and nothing about your computer.",
+		Files:        []usage.File{{Path: cache + "/semper-desktop-updater", What: "The newest download, so the next one can fetch only what changed.", Kept: true}},
+		Note:         "Check for new versions, in Settings, Version, turns it off too. The app makes these requests, not the daemon, so Semper does not count them.",
 	}
 }
 
@@ -114,6 +159,7 @@ func UsageTools(goos, goarch, version string, port, officialPort int, relayDomai
 		askmodel.LocalUsage(),
 		askmodel.CodexUsage(),
 		botconn.Usage(),
+		AppUpdate(goos, version),
 		Spellcheck(),
 		ThisComputer(port),
 	}

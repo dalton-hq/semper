@@ -4,7 +4,7 @@ import { ConnectError } from "@connectrpc/connect";
 import { useRouter } from "@tanstack/react-router";
 import { readSuggestCounts, suggestCountWords } from "../lib/suggestCounts";
 import { desktopBridge } from "../lib/desktop";
-import { useAskModel, useSetSiteIcons, useSetVersionCheck, useSiteIcons, useSkillPreview, useVersionStatus } from "../lib/data";
+import { useAskModel, useCheckVersion, useSetSiteIcons, useSetVersionCheck, useSiteIcons, useSkillPreview, useVersionStatus } from "../lib/data";
 import { Copyable } from "./OfficialSetup";
 import { useNow } from "../lib/now";
 import { useOpenAtLogin } from "../lib/openAtLogin";
@@ -24,7 +24,8 @@ import {
   useNotifySetting,
 } from "../lib/notifications";
 import { ACCENTS, THEME_PREFS, useAccent, useTheme, type ThemePref } from "../lib/theme";
-import { checkLine, checkNote, LICENSES_NOTE, LICENSES_PATH, newerRelease, OWNERS_NOTE, thisVersion } from "../lib/version";
+import { useAppUpdate } from "../lib/appUpdate";
+import { appUpdateWords, checkLine, checkNote, LICENSES_NOTE, LICENSES_PATH, newerRelease, OWNERS_NOTE, thisVersion } from "../lib/version";
 import { AskModelSetup } from "./AskModelSetup";
 import { Connections } from "./Connections";
 import { Devices } from "./Devices";
@@ -306,17 +307,21 @@ function Receipts() {
 
 /**
  * Which Semper runs, whether a newer one is out, and the switch for the daily
- * check (DECISIONS 157). The daemon asks GitHub; this only reads what it knows.
+ * check (DECISIONS 157). The daemon asks GitHub; this reads what it knows, and
+ * Check now has it ask at once. The desktop app updates itself here (406).
  * The link opens in the browser, from the Mac app too.
  */
 function VersionCheck() {
   const status = useVersionStatus(true);
   const setCheck = useSetVersionCheck();
+  const check = useCheckVersion();
+  const app = useAppUpdate();
   const now = useNow();
   const st = status.data;
   if (status.isPending) return <p className="settings-note">Reading the version.</p>;
   if (!st) return <p className="field-error">Semper could not say its version just now.</p>;
   const newer = newerRelease(st);
+  const own = appUpdateWords(st, app.state);
   const line = checkLine(st, now);
   const on = setCheck.isPending ? setCheck.variables : st.checkEnabled;
   return (
@@ -326,13 +331,19 @@ function VersionCheck() {
         {newer ? (
           <>
             <p className="settings-line num">
-              <span>{newer.line}.</span>
+              <span role="status">{own?.line ?? `${newer.line}.`}</span>
+              {own?.action ? (
+                <button type="button" className="button" onClick={own.action.does === "restart" ? app.restart : app.retry}>
+                  {own.action.label}
+                </button>
+              ) : null}
               <a href={newer.url} target="_blank" rel="noreferrer">
-                {newer.update.link}
+                {own && !own.byHand ? "What is new" : newer.update.link}
               </a>
             </p>
             {newer.name ? <p className="settings-note">{newer.name}</p> : null}
-            {newer.update.command ? (
+            {own?.note ? <p className="settings-note">{own.note}</p> : null}
+            {newer.update.command && (own?.byHand ?? true) ? (
               <>
                 <p className="settings-note">{newer.update.line}</p>
                 <Copyable text={newer.update.command} />
@@ -340,7 +351,19 @@ function VersionCheck() {
             ) : null}
           </>
         ) : line ? (
-          <p className="settings-note num">{line}</p>
+          <p className="settings-note num">
+            {check.isPending ? "Asking GitHub." : line}{" "}
+            {st.whyNot ? null : (
+              <button type="button" className="text-action" disabled={check.isPending} onClick={() => check.mutate()}>
+                Check now
+              </button>
+            )}
+          </p>
+        ) : null}
+        {check.error && !newer ? (
+          <p className="field-error" role="alert">
+            {ConnectError.from(check.error).rawMessage}
+          </p>
         ) : null}
       </div>
       <fieldset className="settings-group">
@@ -355,7 +378,7 @@ function VersionCheck() {
             <span>On</span>
           </label>
         </div>
-        <p className="settings-note">{checkNote(on)}</p>
+        <p className="settings-note">{checkNote(on, !!app.state)}</p>
         {setCheck.error ? (
           <p className="field-error" role="alert">
             Semper could not keep this setting: {ConnectError.from(setCheck.error).rawMessage}

@@ -167,6 +167,8 @@ jobs:
             apps/desktop/out/Semper-*.exe
             apps/desktop/out/Semper-*.AppImage
             apps/desktop/out/Semper-*.deb
+            apps/desktop/out/Semper-*.blockmap
+            apps/desktop/out/latest*.yml
           if-no-files-found: error
 
   # The Mac app is signed with Dalton's Developer ID and notarized here only when
@@ -261,20 +263,19 @@ jobs:
       # make desktop-app finds the one Developer ID in that keychain, signs,
       # notarizes the app and the DMG, staples both and checks them with
       # Gatekeeper (tools/release/macsign.py). Any failed step fails the job.
+      # release.py mac gathers the DMG and what an installed app updates from.
       - name: Build, sign and notarize
         env:
           SEMPER_NOTARY_KEY_ID: ${{ secrets.SEMPER_NOTARY_KEY_ID }}
           SEMPER_NOTARY_ISSUER: ${{ secrets.SEMPER_NOTARY_ISSUER }}
         run: |
           make desktop-app
-          version="$(python3 tools/release/release.py version)"
-          mkdir -p dist/mac
-          cp apps/desktop/out/Semper.dmg "dist/mac/Semper-${version}-mac-arm64.dmg"
+          python3 tools/release/release.py mac dist/mac
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: desktop-Mac
-          path: dist/mac/Semper-*.dmg
+          path: dist/mac/*
           if-no-files-found: error
 
       - name: Remove the keychain and the key
@@ -307,7 +308,8 @@ jobs:
 
       # Each app again without the version, for the website's
       # releases/latest/download links (DECISIONS 130), and the lists of
-      # checksums install.sh reads (DECISIONS 375).
+      # checksums install.sh reads (DECISIONS 375). It stops when what an
+      # installed app updates from is missing or wrong (DECISIONS 406).
       - name: Names without the version, and the checksums
         env:
           TAG: ${{ github.ref_name }}

@@ -10,6 +10,7 @@ import { isAway, workingNow } from "../lib/agents";
 import { SEMPER_PROVIDER } from "../lib/bots";
 import { foldedChats, type ChatItem } from "../lib/chats";
 import { starLabel, type FavoriteItem, type FavoriteTarget } from "../lib/favorites";
+import type { SidebarVersion } from "../lib/version";
 import { groupMarkBot, type QuickGroup, type SidebarGroup } from "../lib/groups";
 import { LIGHT_WORDS, type LightState } from "../lib/lights";
 import type { SidebarAgent, SidebarGroups } from "../lib/sidebar";
@@ -61,8 +62,9 @@ interface Props {
   demo?: boolean;
   /** Lab mode's words (DECISIONS 235): this Semper is the local lab's scratch one. */
   lab?: string;
-  /** A newer Semper is out (DECISIONS 157): its line and the release page. */
-  newRelease?: { line: string; url: string };
+  /** A newer Semper is out (DECISIONS 157): its line and the release page, or the click that restarts into it (406). */
+  newRelease?: SidebarVersion;
+  onUpdate?: () => void;
 }
 
 /**
@@ -521,6 +523,7 @@ export function Sidebar({
   demo = false,
   lab,
   newRelease,
+  onUpdate,
   reach = [],
 }: Props) {
   const reachOf = (provider: string) => reach.find((r) => r.provider === provider);
@@ -671,11 +674,21 @@ export function Sidebar({
           </p>
         ) : null}
         {/* A newer Semper: one quiet row, never the needs-you hue (DECISIONS 157). It opens the release page in the browser. */}
-        {newRelease ? (
+        {!newRelease ? null : "restart" in newRelease ? (
+          <button
+            type="button"
+            className="sb-version"
+            disabled={newRelease.busy}
+            title="Semper closes and opens again on the new version. It takes about ten seconds."
+            onClick={onUpdate}
+          >
+            {newRelease.line}
+          </button>
+        ) : (
           <a className="sb-version" href={newRelease.url} target="_blank" rel="noreferrer" title="See it on GitHub. Settings, Version says how to update.">
             {newRelease.line}
           </a>
-        ) : null}
+        )}
         <button type="button" className="sb-link" aria-haspopup="dialog" aria-expanded={settingsOpen} onClick={onSettings}>
           Settings
           <Kbd>⌘,</Kbd>

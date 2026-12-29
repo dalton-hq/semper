@@ -127,7 +127,8 @@ func (f *fakeVersions) SetEnabled(on bool) (versioncheck.Status, error) {
 	f.mu.Unlock()
 	return f.Status(), nil
 }
-func (f *fakeVersions) Run(ctx context.Context) { <-ctx.Done() }
+func (f *fakeVersions) CheckNow(context.Context) (versioncheck.Status, error) { return f.Status(), nil }
+func (f *fakeVersions) Run(ctx context.Context)                               { <-ctx.Done() }
 func (f *fakeVersions) WatchProvidersOff(w func(map[string]string)) {
 	f.mu.Lock()
 	defer f.mu.Unlock()

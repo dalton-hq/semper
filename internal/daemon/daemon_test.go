@@ -138,6 +138,39 @@ func TestATakenPortEndsTheStartAndSaysSo(t *testing.T) {
 	}
 }
 
+// TestAnOpenPageDoesNotHoldSemperOpen: a page's stream never ends by itself.
+// Closing Semper ends it at once, so Restart to update (DECISIONS 406) and
+// Quit do not wait for shutTime.
+func TestAnOpenPageDoesNotHoldSemperOpen(t *testing.T) {
+	r := start(t, shortDir(t), nil)
+	ctx, cancel := context.WithTimeout(context.Background(), 2*shutTime)
+	defer cancel()
+	stream, err := apiClient(r, signIn(t, r)).WatchEvents(ctx, connect.NewRequest(&semperv1.WatchEventsRequest{}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer stream.Close()
+	if !stream.Receive() {
+		t.Fatalf("the stream says nothing: %v", stream.Err())
+	}
+	at := time.Now()
+	r.cancel()
+	for stream.Receive() { // what was on its way still comes
+	}
+	if took := time.Since(at); took > shutTime/2 {
+		t.Errorf("the stream ended after %v", took)
+	}
+	select {
+	case err := <-r.errc:
+		if took := time.Since(at); err != nil || took > shutTime-time.Second {
+			t.Errorf("Semper closed after %v (%v), want no wait for the open page", took, err)
+		}
+		r.errc <- err // for start's cleanup
+	case <-time.After(startLimit):
+		t.Fatal("Semper did not close")
+	}
+}
+
 // get reads one address, as the page when it is signed in, else with nothing.
 func get(t *testing.T, url string, me *api.PageSession) *http.Response {
 	t.Helper()

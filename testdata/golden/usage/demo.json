@@ -922,7 +922,7 @@
         {
           "key": "GET /repos/dalton-hq/semper/releases/latest",
           "what": "Semper's newest published release, never a draft or a pre-release, and any line in its notes that starts semper-provider-off: the remote off switch, which turns a provider off in every Semper that checks, until a later release drops the line.",
-          "when": "30 s after Semper starts, then at most once a day (it looks every hour)."
+          "when": "30 s after Semper starts, then at most once a day (it looks every hour), and when you press Check now."
         }
       ],
       "never": [
@@ -1627,6 +1627,67 @@
       ]
     },
     {
+      "id": "app-update",
+      "name": "Desktop app update",
+      "section": "USAGE_SECTION_SEMPER",
+      "connects": "HTTPS to Semper's releases on GitHub, with no credential and no cookie. GitHub sends a download on to its file servers. The app follows it only there, and refuses every other address.",
+      "hosts": [
+        {
+          "host": "github.com",
+          "what": "Requests for Semper's newest release and its files. Nothing about you or your agents."
+        },
+        {
+          "host": "*.githubusercontent.com",
+          "what": "The download itself, from GitHub's file servers."
+        }
+      ],
+      "signIn": "None.",
+      "reads": [
+        {
+          "key": "GET /dalton-hq/semper/releases",
+          "what": "Which release is the newest, and its list of files with their sizes and checksums.",
+          "when": "When the release check finds a newer Semper, and again an hour after a try that failed.",
+          "uncounted": true
+        },
+        {
+          "key": "GET /dalton-hq/semper/releases/download/<version>/<file>",
+          "what": "The new app. After the first update, only the parts that changed where the system allows it.",
+          "when": "Right after that, once for each release. It installs only when you click Restart to update.",
+          "uncounted": true
+        }
+      ],
+      "never": [
+        {
+          "key": "Install by itself",
+          "why": "Closing Semper installs nothing. Only your click does."
+        },
+        {
+          "key": "An id for this computer",
+          "why": "electron-updater makes one and would send it. The app takes it out of every request."
+        },
+        {
+          "key": "A development build, or an app Homebrew installed",
+          "why": "They do not update themselves."
+        }
+      ],
+      "identity": [
+        {
+          "name": "User-Agent",
+          "value": "semper/0.1.0"
+        }
+      ],
+      "identityNote": "Semper and this version, and nothing about your computer.",
+      "files": [
+        {
+          "path": "~/Library/Caches/semper-desktop-updater",
+          "what": "The newest download, so the next one can fetch only what changed.",
+          "kept": true
+        }
+      ],
+      "desktopAppOnly": true,
+      "note": "Check for new versions, in Settings, Version, turns it off too. The app makes these requests, not the daemon, so Semper does not count them."
+    },
+    {
       "id": "spellcheck",
       "name": "Desktop app spellchecker",
       "section": "USAGE_SECTION_SEMPER",
@@ -1700,7 +1761,7 @@
           "kept": true
         }
       ],
-      "note": "Semper sends no telemetry, analytics or crash reports, and updates nothing by itself."
+      "note": "Semper sends no telemetry, analytics or crash reports, and installs no update without your click."
     }
   ],
   "os": "darwin",
@@ -1716,7 +1777,7 @@
       },
       {
         "where": "The desktop apps",
-        "count": 1
+        "count": 17
       }
     ],
     "files": [

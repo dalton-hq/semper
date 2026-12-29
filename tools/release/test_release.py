@@ -1,5 +1,6 @@
 """Tests for release.py. Standard library only: make check runs them."""
 
+import base64
 import gzip
 import hashlib
 import io
@@ -349,6 +350,122 @@ class ListsTest(unittest.TestCase):
         self.put("Semper-0.0.9-win-x64.exe", "semper_0.0.9_checksums.txt")
         with self.assertRaises(release.ReleaseError):
             release.stable(self.dir, "0.1.0")
+
+
+class UpdateListsTest(unittest.TestCase):
+    """What an installed app updates from (DECISIONS 406): a wrong list would break the click for everyone on the old version."""
+
+    def setUp(self):
+        self.dir = Path(tempfile.mkdtemp())
+        self.addCleanup(lambda: shutil.rmtree(self.dir))
+
+    def put(self, *names):
+        for name in names:
+            (self.dir / name).write_bytes(name.encode())
+
+    def feed(self, list_name, *names, version="0.1.1", **wrong):
+        text = f"version: {version}\nfiles:\n"
+        for name in names:
+            data = name.encode()
+            sha = wrong.get("sha512") or base64.b64encode(hashlib.sha512(data).digest()).decode()
+            text += f"  - url: {name}\n    sha512: {sha}\n    size: {wrong.get('size') or len(data)}\n"
+        (self.dir / list_name).write_text(text + f"path: {names[0]}\nsha512: x\nreleaseDate: '2026-12-29T00:00:00.000Z'\n")
+
+    def whole(self):
+        self.put("Semper-0.1.1-mac-arm64.dmg", "Semper-0.1.1-mac-arm64.zip", "Semper-0.1.1-mac-arm64.zip.blockmap",
+                 "Semper-0.1.1-win-x64.exe", "Semper-0.1.1-win-x64.exe.blockmap",
+                 "Semper-0.1.1-linux-x86_64.AppImage", "Semper-0.1.1-linux-amd64.deb",
+                 "Semper-0.1.1-linux-arm64.AppImage", "Semper-0.1.1-linux-arm64.deb")
+        self.feed("latest-mac.yml", "Semper-0.1.1-mac-arm64.zip")
+        self.feed("latest.yml", "Semper-0.1.1-win-x64.exe")
+        self.feed("latest-linux.yml", "Semper-0.1.1-linux-x86_64.AppImage", "Semper-0.1.1-linux-amd64.deb")
+        self.feed("latest-linux-arm64.yml", "Semper-0.1.1-linux-arm64.AppImage", "Semper-0.1.1-linux-arm64.deb")
+
+    def refused(self, *words):
+        with self.assertRaises(release.ReleaseError) as e:
+            release.check_updates(self.dir, "0.1.1")
+        for w in words:
+            self.assertIn(w, str(e.exception))
+
+    def test_a_whole_release(self):
+        self.whole()
+        self.assertEqual(release.check_updates(self.dir, "0.1.1"), ["latest-linux-arm64.yml", "latest-linux.yml", "latest-mac.yml", "latest.yml"])
+
+    def test_a_folder_with_no_apps_and_a_version_that_is_not_announced(self):
+        self.assertEqual(release.check_updates(self.dir, "0.1.1"), [])
+        self.put("Semper-0.2.0-rc.1-win-x64.exe")
+        self.assertEqual(release.check_updates(self.dir, "0.2.0-rc.1"), [])
+
+    def test_an_app_without_its_list(self):
+        self.whole()
+        (self.dir / "latest-mac.yml").unlink()
+        self.refused("Semper-0.1.1-mac-arm64.dmg", "latest-mac.yml")
+
+    def test_a_list_that_leaves_out_what_is_downloaded(self):
+        self.whole()
+        self.feed("latest-linux.yml", "Semper-0.1.1-linux-x86_64.AppImage")
+        self.refused("latest-linux.yml", "Semper-0.1.1-linux-amd64.deb")
+
+    def test_a_list_of_another_version(self):
+        self.whole()
+        self.feed("latest.yml", "Semper-0.1.1-win-x64.exe", version="0.1.0")
+        self.refused("latest.yml", "0.1.0")
+
+    def test_a_file_the_list_names_is_not_here_or_not_that_file(self):
+        self.whole()
+        (self.dir / "Semper-0.1.1-mac-arm64.zip").unlink()
+        self.refused("Semper-0.1.1-mac-arm64.zip", "not here")
+        self.put("Semper-0.1.1-mac-arm64.zip")
+        self.feed("latest-mac.yml", "Semper-0.1.1-mac-arm64.zip", sha512="AAAA")
+        self.refused("Semper-0.1.1-mac-arm64.zip", "checksum")
+        self.feed("latest-mac.yml", "Semper-0.1.1-mac-arm64.zip", size=5)
+        self.refused("Semper-0.1.1-mac-arm64.zip", "size")
+
+    def test_without_the_parts_every_update_is_a_whole_download(self):
+        self.whole()
+        (self.dir / "Semper-0.1.1-win-x64.exe.blockmap").unlink()
+        self.refused("Semper-0.1.1-win-x64.exe.blockmap")
+
+    def test_the_command_stops_on_a_bad_list(self):
+        self.whole()
+        self.assertEqual(release.main(["stable", str(self.dir), "--version", "0.1.1"]), 0)
+        (self.dir / "latest.yml").unlink()
+        self.assertEqual(release.main(["stable", str(self.dir), "--version", "0.1.1"]), 1)
+
+
+class MacFilesTest(unittest.TestCase):
+    """The Mac app's files of a release, from make desktop-app's folder (DECISIONS 406)."""
+
+    def setUp(self):
+        self.dir = Path(tempfile.mkdtemp())
+        self.addCleanup(lambda: shutil.rmtree(self.dir))
+        self.out, self.to = self.dir / "out", self.dir / "dist" / "mac"
+        self.out.mkdir()
+        zipped = "Semper-0.1.1-mac-arm64.zip"
+        for name in ["Semper.dmg", zipped, zipped + ".blockmap"]:
+            (self.out / name).write_bytes(name.encode())
+        sha = base64.b64encode(hashlib.sha512(zipped.encode()).digest()).decode()
+        (self.out / "latest-mac.yml").write_text(f"version: 0.1.1\nfiles:\n  - url: {zipped}\n    sha512: {sha}\n    size: {len(zipped)}\n")
+        self.release = release.Version("0.1.1", "62e436d", True)
+
+    def test_every_file_with_its_release_name(self):
+        made = release.mac_files(self.out, self.to, self.release, stapled=lambda _: True)
+        self.assertEqual([p.name for p in made],
+                         ["Semper-0.1.1-mac-arm64.dmg", "Semper-0.1.1-mac-arm64.zip", "Semper-0.1.1-mac-arm64.zip.blockmap", "latest-mac.yml"])
+        self.assertEqual((self.to / "Semper-0.1.1-mac-arm64.dmg").read_bytes(), b"Semper.dmg")
+
+    def test_not_a_release_or_not_notarized(self):
+        for v, stapled, word in [(release.Version("0.1.1-3-g62e436d", "62e436d", False), True, "not a release"), (self.release, False, "notarized")]:
+            with self.assertRaises(release.ReleaseError) as e:
+                release.mac_files(self.out, self.to, v, stapled=lambda _, ok=stapled: ok)
+            self.assertIn(word, str(e.exception))
+            self.assertFalse(self.to.exists())
+
+    def test_a_file_the_build_did_not_make(self):
+        (self.out / "latest-mac.yml").unlink()
+        with self.assertRaises(release.ReleaseError) as e:
+            release.mac_files(self.out, self.to, self.release, stapled=lambda _: True)
+        self.assertIn("latest-mac.yml", str(e.exception))
 
 
 class HomebrewTest(unittest.TestCase):

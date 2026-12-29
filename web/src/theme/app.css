@@ -793,9 +793,14 @@ button.sb-link {
 }
 
 /* A newer Semper is out (DECISIONS 157): one quiet line of text, a link to
-   the release page. Information, never the needs-you hue, no light. */
+   the release page, or in the desktop app the click that restarts into it
+   (406). Information, never the needs-you hue, no light. */
 .sb-version {
   display: block;
+  width: 100%;
+  border: 0;
+  background: none;
+  text-align: left;
   padding: 6px 10px;
   border-radius: var(--radius);
   font-size: var(--text-xs);
@@ -806,7 +811,12 @@ button.sb-link {
   text-underline-offset: 2px;
 }
 
-.sb-version:hover {
+.sb-version:disabled {
+  text-decoration: none;
+  cursor: default;
+}
+
+.sb-version:hover:not(:disabled) {
   color: var(--fg);
   text-decoration-color: currentColor;
 }

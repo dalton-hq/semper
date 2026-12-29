@@ -44,6 +44,7 @@ func (u *UsageSource) meter() *usage.Meter {
 // The tools whose state the API knows from somewhere other than a provider.
 const (
 	versionCheckTool = "version-check"
+	appUpdateTool    = "app-update"
 	askAnthropicTool = askmodel.UsageAnthropic
 	askLocalTool     = askmodel.UsageLocal
 	askCodexTool     = askmodel.UsageCodex
@@ -130,7 +131,7 @@ func (s *Service) usageState(ctx context.Context, t *semperv1.UsageTool, p *semp
 				t.Address = p.Address
 			}
 		}
-	case t.Id == versionCheckTool:
+	case t.Id == versionCheckTool || t.Id == appUpdateTool: // the app downloads what the check found (DECISIONS 406)
 		if s.opt.Versions == nil {
 			t.WhyOff = "This Semper does not check for new versions."
 			return

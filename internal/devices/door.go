@@ -62,7 +62,7 @@ var LocalProcedures = map[string]bool{
 	"UpsertDuty": true, "DeleteDuty": true, "PreviewReceiptSkill": true,
 	"RetryProvider": true, "ConnectProvider": true, "DisconnectProvider": true, "AllowProviderAgain": true,
 	"SaveGroup": true, "ArchiveGroup": true, "GetAskModel": true, "SetAskModel": true, "FindLocalModels": true, "FindInstalledAgents": true, "UploadAttachment": true,
-	"SetVersionCheck": true, "SetSiteIcons": true, "GetOfficialSetup": true, "SetUpOfficial": true,
+	"SetVersionCheck": true, "CheckVersion": true, "SetSiteIcons": true, "GetOfficialSetup": true, "SetUpOfficial": true,
 	"SetOfficialAgent": true, "TurnOffOfficial": true, "GetUsage": true,
 	// The Semper connector's setup (DECISIONS 203): a new connection is
 	// allowed with a click on this computer, never from a device (283).
