@@ -63,7 +63,7 @@ type Outbox struct {
 	wake chan struct{}
 
 	mu       sync.Mutex
-	inflight map[string]bool
+	inflight map[string]<-chan struct{}
 	all      sync.WaitGroup
 }
 
@@ -96,7 +96,7 @@ func NewOutbox(o OutboxOptions) *Outbox {
 	if o.ReAuth == "" {
 		o.ReAuth = "Sign in again"
 	}
-	return &Outbox{opt: o, wake: make(chan struct{}, 1), inflight: map[string]bool{}}
+	return &Outbox{opt: o, wake: make(chan struct{}, 1), inflight: map[string]<-chan struct{}{}}
 }
 
 func sleep(ctx context.Context, d time.Duration) error {
@@ -145,29 +145,35 @@ func (o *Outbox) Pass(ctx context.Context) error {
 }
 
 func (o *Outbox) start(ctx context.Context) (*sync.WaitGroup, error) {
+	o.mu.Lock()
+	defer o.mu.Unlock()
+	// Retire workers only before reading the queue. A worker that finishes
+	// during the read may still appear as queued in this snapshot.
+	for nonce, done := range o.inflight {
+		select {
+		case <-done:
+			delete(o.inflight, nonce)
+		default:
+		}
+	}
+
 	var wg sync.WaitGroup
 	rows, err := o.opt.Pending(ctx)
 	if err != nil {
 		return &wg, err
 	}
 	for _, r := range rows {
-		o.mu.Lock()
-		busy := o.inflight[r.Nonce]
-		o.inflight[r.Nonce] = true
-		o.mu.Unlock()
-		if busy {
+		if o.inflight[r.Nonce] != nil {
 			continue
 		}
+		done := make(chan struct{})
+		o.inflight[r.Nonce] = done
 		wg.Add(1)
 		o.all.Add(1)
 		go func(r engine.OutboxRow) {
-			defer func() {
-				o.mu.Lock()
-				delete(o.inflight, r.Nonce)
-				o.mu.Unlock()
-				wg.Done()
-				o.all.Done()
-			}()
+			defer o.all.Done()
+			defer wg.Done()
+			defer close(done)
 			o.deliver(ctx, r)
 		}(r)
 	}
