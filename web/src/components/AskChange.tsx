@@ -9,7 +9,7 @@ import { useId, useRef, type FormEvent, type KeyboardEvent } from "react";
 import { AskAction } from "../gen/semper/v1/semper_pb";
 import { useDraft } from "../lib/drafts";
 import { useCountdownClock } from "../lib/now";
-import type { PendingSend } from "../lib/pending";
+import { sendWords, type PendingSend } from "../lib/pending";
 import { useSends } from "../lib/sends";
 import { clock } from "../lib/time";
 import type { AskState } from "./AskCard";
@@ -147,6 +147,8 @@ function ReplyStatus({ p, onUndo, onSendNow, onRetry }: { p: PendingSend; onUndo
           Sending your reply
         </p>
       );
+    case "unknown":
+      return <p className="ask-line" role="alert">{sendWords(p)}</p>;
     case "failed":
       return (
         <p className="ask-line" role="alert">

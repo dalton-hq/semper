@@ -9,7 +9,7 @@ import { fromAgent } from "./groupchat";
 import { toMs } from "./proto";
 
 /** "held": an agent that reports to Semper gets it when it checks in (DECISIONS 175). */
-export type SendPhase = "holding" | "sending" | "sent" | "held" | "failed";
+export type SendPhase = "holding" | "sending" | "sent" | "held" | "unknown" | "failed";
 
 /** How long a typed message waits, with Undo, before it is sent (DECISIONS 041). */
 export const SEND_HOLD_MS = 5_000;
@@ -66,14 +66,18 @@ export interface PendingSend {
 export type SendAction =
   | { type: "start"; send: PendingSend }
   | { type: "release"; key: string }
-  | { type: "answer"; key: string; state: SendState; error: string }
-  | { type: "lost"; key: string; error: string }
+  | { type: "answer"; clientRequestId: string; state: SendState; error: string }
+  | { type: "lost"; clientRequestId: string; error: string }
   | { type: "retry"; key: string; clientRequestId: string; at: Date }
   | { type: "status"; status: SendStatus }
   | { type: "discard"; key: string }
   | { type: "landed"; keys: readonly string[] };
 
 function answered(p: PendingSend, state: SendState, error: string): PendingSend {
+  // WatchEvents can deliver a result before SendPrompt answers, or after
+  // its reply was lost. Only pickup can move a held send on to accepted.
+  if (p.phase === "sent" || p.phase === "holding" || (p.phase === "failed" && p.retryWithNewId)) return p;
+  if ((p.phase === "held" || p.phase === "unknown") && state !== SendState.ACCEPTED) return p;
   switch (state) {
     case SendState.ACCEPTED:
       return { ...p, phase: "sent", error: "" };
@@ -81,9 +85,12 @@ function answered(p: PendingSend, state: SendState, error: string): PendingSend 
       return { ...p, phase: "held", error: "" };
     case SendState.REJECTED:
       return { ...p, phase: "failed", error: error.trim() || "The agent did not take it.", retryWithNewId: true };
+    case SendState.UNKNOWN:
+      // The outbox has finished checking. A retry could send a second copy.
+      return { ...p, phase: "unknown", error };
     default:
-      // Queued, or not known yet: the daemon keeps delivering and tells us on send events.
-      return { ...p, phase: "sending", error: "" };
+      // Queued is only an acknowledgement. Keep any result we already have.
+      return p;
   }
 }
 
@@ -94,18 +101,30 @@ export function sendsReducer(list: readonly PendingSend[], action: SendAction): 
     case "release":
       return list.map((p) => (p.key === action.key && p.phase === "holding" ? { ...p, phase: "sending", sendAt: undefined } : p));
     case "answer":
-      return list.map((p) => (p.key === action.key ? answered(p, action.state, action.error) : p));
+      return list.map((p) => (p.clientRequestId === action.clientRequestId ? answered(p, action.state, action.error) : p));
     case "lost":
-      return list.map((p) => (p.key === action.key ? { ...p, phase: "failed", error: action.error, retryWithNewId: false } : p));
+      return list.map((p) =>
+        p.clientRequestId === action.clientRequestId && p.phase === "sending" ? { ...p, phase: "failed", error: action.error, retryWithNewId: false } : p,
+      );
     case "retry":
       return list.map((p) =>
-        p.key === action.key ? { ...p, phase: "sending", error: "", clientRequestId: action.clientRequestId, at: action.at } : p,
+        p.key === action.key && p.phase === "failed"
+          ? {
+              ...p,
+              phase: "sending",
+              error: "",
+              retryWithNewId: false,
+              clientRequestId: action.clientRequestId,
+              runId: action.clientRequestId === p.clientRequestId ? p.runId : undefined,
+              at: action.at,
+            }
+          : p,
       );
     case "status": {
       const s = action.status;
       return list.map((p) => {
-        if (p.clientRequestId !== s.clientRequestId) return p;
-        const next = p.phase !== "failed" && p.phase !== "holding" ? answered(p, s.state, s.error) : p;
+        if (p.clientRequestId !== s.clientRequestId || p.phase === "holding") return p;
+        const next = answered(p, s.state, s.error);
         return s.runId && s.runId !== next.runId ? { ...next, runId: s.runId } : next;
       });
     }
@@ -153,6 +172,8 @@ export function sendWords(p: PendingSend, now: Date = p.at): string {
       return "Sent";
     case "held":
       return "Waits in Semper";
+    case "unknown":
+      return "Semper could not confirm the send. Look at the thread before sending it again.";
     case "failed": {
       const why = p.error.trim().replace(/\.$/, "");
       if (p.retryWithNewId) return `Not sent: ${why}.`;

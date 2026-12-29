@@ -136,6 +136,76 @@ func TestAnAcceptedSendIsDone(t *testing.T) {
 	}
 }
 
+// A second scan can still see a queued row while its worker is saving the
+// first step. Let that worker finish before the scan returns its stale copy.
+func TestASendThatFinishesDuringAScanIsNotSentAgain(t *testing.T) {
+	p := &scriptedProvider{sends: []answer{{provider.DeliveryAccepted, nil}, {provider.DeliveryAccepted, nil}}}
+	m := &memOutbox{rows: map[string]engine.OutboxRow{"n1": queued("n1")}}
+	release := make(chan struct{})
+	var first *sync.WaitGroup
+	o := NewOutbox(OutboxOptions{
+		Provider: p, Name: "Hermes",
+		Pending: func(ctx context.Context) ([]engine.OutboxRow, error) {
+			rows, err := m.pending(ctx)
+			if first != nil {
+				close(release)
+				first.Wait()
+			}
+			return rows, err
+		},
+		Save: func(ctx context.Context, r engine.OutboxRow, result string) error {
+			<-release
+			return m.save(ctx, r, result)
+		},
+		Checks: []time.Duration{},
+	})
+	var err error
+	first, err = o.start(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	// A new message wakes the outbox while n1 is still queued on disk.
+	if err := m.save(t.Context(), queued("n2"), ""); err != nil {
+		t.Fatal(err)
+	}
+	if err := o.Pass(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	if len(p.sent) != 2 || p.sent[0].Nonce != "n1" || p.sent[1].Nonce != "n2" {
+		t.Fatalf("sends = %+v, want n1 and n2 once each", p.sent)
+	}
+}
+
+// A failed first save leaves the command queued. Its worker is finished,
+// so the next fresh scan can safely try it again.
+func TestAFreshScanRetriesARowThatCouldNotBeSaved(t *testing.T) {
+	p := &scriptedProvider{sends: []answer{{provider.DeliveryAccepted, nil}}}
+	m := &memOutbox{rows: map[string]engine.OutboxRow{"n1": queued("n1")}}
+	fail := true
+	o := NewOutbox(OutboxOptions{
+		Provider: p, Name: "Hermes", Pending: m.pending,
+		Save: func(ctx context.Context, r engine.OutboxRow, result string) error {
+			if fail {
+				fail = false
+				return errors.New("cannot save")
+			}
+			return m.save(ctx, r, result)
+		},
+	})
+	if err := o.Pass(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	if len(p.sent) != 0 || m.row("n1").State != engine.OutboxQueued {
+		t.Fatal("the row should still be queued after the save failed")
+	}
+	if err := o.Pass(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	if len(p.sent) != 1 || m.row("n1").Result != engine.SendAccepted {
+		t.Fatal("the next scan should deliver the queued row once")
+	}
+}
+
 func TestARejectedSendKeepsTheReason(t *testing.T) {
 	p := &scriptedProvider{sends: []answer{{provider.DeliveryRejected, errors.New("Hermes refused the prompt: too long")}}}
 	m, _ := deliver(t, p, queued("n1"))

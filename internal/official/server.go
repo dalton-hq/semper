@@ -883,9 +883,12 @@ func (t *tools) checkin(ctx context.Context, _ *mcp.CallToolRequest, in checkinI
 	if isNew && t.w.selfNamed {
 		who = "Checked in as " + key + t.newName(ctx, key, roster)
 	}
-	mine, others := t.waiting(ctx, key, c.Chat)
+	mine, others, counted := t.waiting(ctx, key, c.Chat)
 	waits := "Nothing waits for you. Call semper_report when this run ends."
 	switch {
+	case !counted:
+		// The check-in is saved. The writer can still hand messages over.
+		waits = "Semper could not count your messages. Call semper_answers now, before you start."
 	case mine == 1:
 		waits = "1 answer or message waits for you: call semper_answers now, before you start."
 	case mine > 1:
@@ -1111,7 +1114,7 @@ func (t *tools) answers(ctx context.Context, _ *mcp.CallToolRequest, in answersI
 		t.s.opt.OnNewAgent(t.p.ID, key)
 	}
 	t.s.opt.OnPickup(t.p.ID, key)
-	_, others := t.waiting(ctx, key, chat)
+	_, others, counted := t.waiting(ctx, key, chat)
 	out := answersOut{Items: []Item{}, Elsewhere: others}
 	var lines []string
 	for _, m := range held {
@@ -1132,7 +1135,7 @@ func (t *tools) answers(ctx context.Context, _ *mcp.CallToolRequest, in answersI
 	t.s.opt.Logger.Info("mcp call", "platform", t.p.ID, "tool", "answers", "agent", key, "handed", len(held))
 	if len(held) == 0 {
 		nothing := "Nothing waits for you."
-		if len(others) > 0 {
+		if len(others) > 0 || (!counted && t.w.selfNamed) {
 			nothing = "Nothing waits for you here."
 		}
 		return text("%s%s", nothing, elsewhereWords(others)), out, nil

@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
-import { NoteScope, SendState, type Batch, type Bot, type Group, type Note, type SendStatus } from "../gen/semper/v1/semper_pb";
+import { NoteScope, SendState, type Batch, type Bot, type Group, type Note } from "../gen/semper/v1/semper_pb";
 import { MAX_PROMPT, useAutosize, useListKeys } from "../components/Composer";
 import { AttachButton, AttachmentTray, pastedFiles, useComposerFiles, useFileDrop } from "../components/Attachments";
+import { latestSends, sendLine } from "../lib/batch";
 import { limitsWords, readyAttachments } from "../lib/attachments";
 import { GroupDetails } from "../components/GroupDetails";
 import { UserText } from "../components/Cite";
@@ -40,22 +41,6 @@ export function groupDraftKey(groupId: string): string {
   return `group:${groupId}`;
 }
 
-/** How one send of a past message went, in a few words. */
-function sendLine(s: SendStatus): string {
-  switch (s.state) {
-    case SendState.ACCEPTED:
-      return "Sent";
-    case SendState.HELD:
-      return "Waits in Semper until it checks in.";
-    case SendState.REJECTED:
-      return s.error ? `Not sent: ${s.error.replace(/\.$/, "")}.` : "Not sent.";
-    case SendState.UNKNOWN:
-      return "Semper did not hear back. Look in its thread before sending again.";
-    default:
-      return "Sending";
-  }
-}
-
 function PastMessage({ b, names, now }: { b: Batch; names: ReadonlyMap<string, string>; now: Date }) {
   const at = toDate(b.at);
   return (
@@ -67,7 +52,7 @@ function PastMessage({ b, names, now }: { b: Batch; names: ReadonlyMap<string, s
       </div>
       <p className="group-past-when num">{at ? `Sent ${dayClock(at, now)}` : ""}</p>
       <ul className="group-past-sends" aria-label="Each agent">
-        {b.sends.map((s) => (
+        {latestSends(b).map((s) => (
           <li key={s.nonce || s.botKey} className="group-past-send">
             <span className="group-past-name">{names.get(s.botKey) ?? s.botKey.split(":").pop()}</span>
             <span className="group-past-state" data-tone={s.state === SendState.REJECTED ? "alert" : undefined}>

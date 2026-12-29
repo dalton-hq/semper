@@ -14,6 +14,7 @@ import (
 	"github.com/dalton-hq/semper/internal/engine"
 	"github.com/dalton-hq/semper/internal/provider"
 	"github.com/dalton-hq/semper/internal/provider/connector"
+	"github.com/dalton-hq/semper/internal/provider/grokofficial"
 	"github.com/dalton-hq/semper/internal/provider/grokofficial/normalize"
 )
 
@@ -275,6 +276,46 @@ func TestGrokBotHasNoChats(t *testing.T) {
 		if b, _ := json.Marshal(tool.InputSchema); !strings.Contains(string(b), `"chat"`) {
 			t.Errorf("%s on Claude Duet takes no chat: %s", name, b)
 		}
+	}
+}
+
+type brokenCount struct{ Chats }
+
+func (brokenCount) Waiting(context.Context, provider.ID, string) ([]engine.Waiting, error) {
+	return nil, errors.New("disk gone")
+}
+
+func TestCheckInAsksForPickupWhenTheCountFails(t *testing.T) {
+	h := newHarness(t, Limits{})
+	h.srv.opt.Chats = brokenCount{h.srv.opt.Chats}
+	h.roster.Saw("blog")
+	h.hold(grokofficial.ID, "blog", "", "Use the short title.")
+	s := h.client(testKey)
+	args := map[string]any{"agent": "blog"}
+	res, text := call(t, s, "semper_checkin", args)
+	if res.IsError || strings.Contains(text, "Nothing waits") || strings.Contains(text, "disk") || !strings.Contains(text, "semper_answers") {
+		t.Errorf("check-in = %v %q", res.IsError, text)
+	}
+	// The count is only a hint. The writer can still hand over the message.
+	res, text = call(t, s, "semper_answers", args)
+	if res.IsError || !strings.Contains(text, "Use the short title.") {
+		t.Fatalf("pickup = %v %q", res.IsError, text)
+	}
+	if _, text := call(t, s, "semper_answers", args); text != "Nothing waits for you." {
+		t.Errorf("second pickup = %q", text)
+	}
+}
+
+func TestEmptyPickupOnlySpeaksForThisChatWhenTheCountFails(t *testing.T) {
+	h := newHarness(t, Limits{})
+	h.srv.opt.Chats = brokenCount{h.srv.opt.Chats}
+	s := h.clientAt("/mcp/duet", "duet-token")
+	call(t, s, "semper_checkin", map[string]any{"agent": "blog"})
+	h.hold(connector.DuetID, "blog", "chat1", "Use the short title.")
+	res, _ := call(t, s, "semper_checkin", map[string]any{"agent": "blog"})
+	_, text := call(t, s, "semper_answers", map[string]any{"agent": "blog", "chat": chatIDOf(t, res)})
+	if text != "Nothing waits for you here." {
+		t.Errorf("pickup in another chat = %q", text)
 	}
 }
 
