@@ -338,8 +338,12 @@ func (a *Adapter) ListBots(ctx context.Context) ([]provider.Bot, error) {
 	for _, p := range a.all() {
 		b, err := a.bot(ctx, p)
 		if err != nil {
+			// The next Hermes to answer may lack a capabilities endpoint.
+			// Do not retry an uncertain send on the old server's promise.
 			p.mu.Lock()
 			p.asked = false
+			p.idempotent = false
+			p.stops = false
 			p.mu.Unlock()
 			return nil, err
 		}

@@ -207,6 +207,8 @@ Timeouts on another machine: 30 s a call (20 s on this computer), 10 s to find t
 
 On connect and on start. Semper reads `model` and `features.runs_idempotency` = `{"supported": true, "durable": <bool>, "retention_seconds": 86400}` ([api_server.py#L2350-L2376](https://github.com/NousResearch/hermes-agent/blob/fd8a6c41ace59b476193c61002ce6a86d667b18a/gateway/platforms/api_server.py#L2350-L2376), [api_server_runs.py#L295-L299](https://github.com/NousResearch/hermes-agent/blob/fd8a6c41ace59b476193c61002ce6a86d667b18a/gateway/platforms/api_server_runs.py#L295-L299)). Other facts: approvals are `features.run_approval_response` (the docs say `run_approval`, which is the endpoint key); `/clarify` is **not advertised** at all; `jobs_admin` is `false` although `/api/jobs` works.
 
+After a failed roster read, Semper asks again. It offers Stop only once Hermes advertises `features.run_stop` again. It retries an uncertain send only once Hermes advertises `features.runs_idempotency.supported` again. If this endpoint is missing, Semper still reads sessions with both actions off.
+
 ### 4.2 `GET /v1/models` (Source)
 
 `{"object":"list","data":[{"id":"<model>","object":"model","created":...,"owned_by":"hermes","permission":[],"root":"<model>","parent":null}, ...route aliases]}`. The first item is the profile: `API_SERVER_MODEL_NAME` if set, else the profile name unless it is `default` or `custom`, else `hermes-agent`; under `/p/<name>` the profile name always ([api_server.py#L1312-L1322](https://github.com/NousResearch/hermes-agent/blob/fd8a6c41ace59b476193c61002ce6a86d667b18a/gateway/platforms/api_server.py#L1312-L1322)). No endpoint returns the profile name as a field. Semper reads it on connect and on every roster read; the item is the agent's raw record.

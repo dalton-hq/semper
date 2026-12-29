@@ -138,3 +138,45 @@ func TestAHermesThatStartsAfterSemperIsAskedWhatItSupports(t *testing.T) {
 		t.Error("Stop stayed on for a Hermes that no longer lists run_stop")
 	}
 }
+
+func TestHermesForgetsStopAndSafeResendsUntilAdvertisedAgain(t *testing.T) {
+	e := newEnv(t)
+	ctx := context.Background()
+	check := func(when string, advertised bool) {
+		t.Helper()
+		if got := e.a.Capabilities().Stop; got != advertised {
+			t.Errorf("%s: Stop = %v, want %v", when, got, advertised)
+		}
+		want := provider.DeliveryUnknown
+		if advertised {
+			want = provider.DeliveryNotFound
+		}
+		if got, err := e.a.SendStatus(ctx, botID, "unknown"); err != nil || got != want {
+			t.Errorf("%s: send status = %v, %v, want %v", when, got, err, want)
+		}
+	}
+	disconnect := func() {
+		t.Helper()
+		e.m.FailNext(http.StatusServiceUnavailable)
+		if _, err := e.a.ListBots(ctx); !errors.Is(err, provider.ErrUnavailable) {
+			t.Fatalf("roster = %v, want unavailable", err)
+		}
+	}
+
+	check("connected", true)
+	disconnect()
+	check("offline", false)
+	e.m.FailNext(http.StatusNotFound) // an older Hermes without /v1/capabilities
+	if _, err := e.a.ListBots(ctx); err != nil {
+		t.Fatal(err)
+	}
+	check("back without capabilities", false)
+	if _, err := e.a.StopRun(ctx, botID); !errors.Is(err, provider.ErrRefused) {
+		t.Errorf("stop without capabilities = %v, want refused", err)
+	}
+	disconnect()
+	if _, err := e.a.ListBots(ctx); err != nil {
+		t.Fatal(err)
+	}
+	check("back with capabilities", true)
+}
