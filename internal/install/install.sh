@@ -377,8 +377,19 @@ signed() {
   codesign --verify --deep --strict -R="identifier \"ai.daltonhq.semper\" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] exists and certificate leaf[field.1.2.840.113635.100.6.1.13] exists and certificate leaf[subject.OU] = \"V3S45TDLAN\"" "$1" 2> /dev/null
 }
 
+# Whether the app $1 can be moved out of the way: a folder that is ours, by its
+# owner and its own rights. -w is no answer here: macOS guards a notarized app
+# from a terminal without App Management, and says no to it even when a move
+# works. If the move is refused too, install_app says so.
+movable() {
+  if [ -w "$1" ]; then return 0; fi
+  [ -O "$1" ] || return 1
+  case $(ls -ld "$1") in d?w*) return 0 ;; esac
+  return 1
+}
+
 check_apps() {
-  if [ -d "$app_path" ] && [ ! -w "$app_path" ] || ! writable "$apps"; then
+  if [ -d "$app_path" ] && ! movable "$app_path" || ! writable "$apps"; then
     fail "You cannot write to $apps, so nothing was changed. Choose another folder with --app-dir."
   fi
   if [ ! -e "$app_path" ]; then return 0; fi

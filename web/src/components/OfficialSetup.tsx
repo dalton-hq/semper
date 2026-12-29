@@ -288,7 +288,7 @@ export function OfficialSetup({ onClose }: { onClose: () => void }) {
       <ol className="official-steps">
         <TurnOn on={st.on} hasKey={st.hasKey} port={st.port} listenError={st.listenError} demo={st.demo} />
         <Step id="tailscale">
-          <p className="settings-note">Grok Bot's cloud reaches this Mac through your Tailscale, and nothing else does. Connect your tailnet in Grok Bot's Tailscale plugin.</p>
+          <p className="settings-note">For a private connection, connect your tailnet in Grok Bot's Tailscale plugin and use Tailscale Serve.</p>
           {ts ? (
             <p className="settings-line" role="status">
               <span className="light-slot">
@@ -305,6 +305,15 @@ export function OfficialSetup({ onClose }: { onClose: () => void }) {
           <p className="settings-note">
             To close it later: <code>tailscale serve --https=443 off</code>. {SHARED_LINE}
           </p>
+          <details className="receipts-skill">
+            <summary>Tailscale plugin unavailable?</summary>
+            <p className="settings-note">
+              Tailscale Funnel makes the connector reachable from the public internet. Grok Bot still needs your key. Keep it private.
+              If you accept this, run the command below instead of Tailscale Serve. Use the same address in step 3.
+            </p>
+            <Copyable text={`tailscale funnel --bg ${st.port}`} />
+            <p className="settings-note">To turn off Funnel, run <code>tailscale funnel --https=443 off</code>. {SHARED_LINE}</p>
+          </details>
         </Step>
         <Step id="connector">
           <p className="settings-note">In Grok Bot: Connect apps, then Add a custom connector, then Remote HTTPS. Name it Semper, with this address and one header.</p>

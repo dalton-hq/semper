@@ -14,7 +14,7 @@ Made by tools/release/notices.py: run make notices. Do not edit it by hand.
 Every package
 
 The semper program, Go:
-  Go standard library                     go1.27.4                            BSD-3-Clause
+  Go standard library                     go1.27.5                            BSD-3-Clause
   connectrpc.com/connect                  v1.18.1                             Apache-2.0
   github.com/BurntSushi/toml              v1.6.0                              MIT
   github.com/danieljoos/wincred           v1.2.3                              MIT
@@ -232,7 +232,7 @@ Every module linked into semper for macOS, Linux and Windows, and the Go
 standard library, which is in every Go program.
 
 --------------------------------------------------------------------------------
-Go standard library go1.27.4
+Go standard library go1.27.5
 License: BSD-3-Clause
 --------------------------------------------------------------------------------
 

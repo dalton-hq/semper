@@ -3,7 +3,7 @@
 // module it runs from, and nothing of it ships in semper.
 module github.com/dalton-hq/semper/apps/mobile/gomobile
 
-go 1.27.4
+go 1.27.5
 
 require github.com/dalton-hq/semper v0.0.0-00010101000000-000000000000
 
