@@ -1,7 +1,7 @@
 # The Semper relay (DECISIONS 228, 229). Built from the repository root:
 #   docker compose -f deploy/relay/compose.yaml build
 # The Go version is go.mod's; cmd/semper-relay/main_test.go checks it.
-FROM golang:1.27.4 AS build
+FROM golang:1.27.5 AS build
 WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download

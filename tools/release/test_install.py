@@ -886,6 +886,22 @@ class MacTest(InstallTest):
         self.assertEqual([p.name for p in self.apps.iterdir()], ["Semper.app"])
         self.assertIn("0.1.1", out)
 
+    @unittest.skipUnless(sys.platform == "darwin", "needs a Mac's access lists")
+    def test_an_app_macos_guards_is_still_replaced(self):
+        """macOS says no to a write inside a notarized app from another program, and still lets its owner move it."""
+        self.releases.add("0.1.0")
+        self.releases.add("0.1.1")
+        for shell in SHELLS:
+            with self.subTest(shell=shell):
+                self.ok("--version", "0.1.0", shell=shell)
+                subprocess.run(["chmod", "+a", "everyone deny add_file", str(self.app)], check=True)
+                self.assertFalse(os.access(self.app, os.W_OK))
+                self.ok(shell=shell)
+                self.assertEqual(self.app_version(), "0.1.1")
+                self.assertEqual([p.name for p in self.apps.iterdir()], ["Semper.app"])
+                shutil.rmtree(self.app)
+                self.command.unlink()
+
     def test_again_downloads_no_app(self):
         self.releases.add("0.1.0")
         self.ok()

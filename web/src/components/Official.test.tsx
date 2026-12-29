@@ -234,6 +234,11 @@ describe("official mode: Settings, Connections", () => {
 
     // 2. Tailscale: read on request only, and the exact command to run.
     expect(within(guide).getByText("tailscale serve --bg 7725")).toBeTruthy();
+    const alternative = within(guide).getByText("Tailscale plugin unavailable?").closest("details")!;
+    expect(alternative.open).toBe(false);
+    expect(within(alternative).getByText(/public internet/)).toBeTruthy();
+    expect(within(alternative).getByText("tailscale funnel --bg 7725")).toBeTruthy();
+    expect(within(alternative).getByText("tailscale funnel --https=443 off")).toBeTruthy();
     expect(within(guide).getByText("Semper runs nothing for you: run this in Terminal.")).toBeTruthy();
     fireEvent.click(within(guide).getByRole("button", { name: "Look at Tailscale" }));
     expect(await within(guide).findByText("Tailscale is on and signed in, as demo-mac.tail0000.ts.net.")).toBeTruthy();

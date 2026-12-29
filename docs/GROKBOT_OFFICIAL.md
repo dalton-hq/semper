@@ -26,8 +26,8 @@ Everything an agent reports is its own word. Semper labels it "reported" and sho
 ## What you need
 
 - Semper running on your Mac.
-- [Tailscale](https://tailscale.com) installed and signed in, with MagicDNS on. Grok Bot's agents run in Grok Bot's cloud, so they reach your Mac through your own tailnet. Nothing goes on the public internet.
-- Grok Bot's Tailscale plugin connected to your tailnet. If the plugin says "Not available yet", your account does not have it yet.
+- [Tailscale](https://tailscale.com) installed and signed in, with MagicDNS on. Grok Bot's agents run in the cloud. With Tailscale Serve, they reach your Mac over your private tailnet.
+- For a private connection, connect Grok Bot's Tailscale plugin to your tailnet. If the plugin says "Not available yet", see the optional public connection in step 2.
 
 ## Once: about 5 minutes
 
@@ -39,6 +39,16 @@ Everything an agent reports is its own word. Semper labels it "reported" and sho
    ```
 
    Semper never runs it for you. It serves only Semper's MCP port, 7725, and only on your tailnet. The app on 7724 stays private to your Mac.
+
+   **Tailscale plugin unavailable?** [Tailscale Funnel](https://tailscale.com/docs/features/tailscale-funnel) lets Grok Bot reach the connector without the plugin. Anyone on the public internet can reach the connector at this address, including any other paths it serves. Requests to Grok Bot's `/mcp` still need your key. Keep that key private.
+
+   If you accept public access, run this command instead of the Serve command above. Serve and Funnel cannot share the same HTTPS port.
+
+   ```
+   tailscale funnel --bg 7725
+   ```
+
+   Tailscale may ask you to enable Funnel first. Use the same address in step 3. On a shared Mac, turn off Funnel with `tailscale funnel --https=443 off` before quitting Semper. Otherwise another user could take the port and receive your agents' requests.
 3. **Add the connector in Grok Bot.** Connect apps, Add a custom connector, Remote HTTPS. Name it Semper. The server URL is the one Semper shows, like `https://your-mac.your-tailnet.ts.net/mcp`. Add one HTTP header: `Authorization`, with the value `Bearer ` and the key.
 4. **Add the Auto Review rule.** In Grok Bot's Auto Review settings, add a custom rule: "Allow automatically when calling the Semper connector's tools." Without it, Grok Bot may stop for your approval on each report.
 5. **Save the skill.** Copy the "Report to Semper" skill from Semper and ask any agent to save it as a skill. Grok Bot's private skills are shared by all your agents.
@@ -92,4 +102,4 @@ If you want Semper to stop, to connect differently, or to identify itself anothe
 
 ## Turn it off
 
-Settings, Connections, Grok Bot, **Turn off official mode**. Semper stops its MCP server and forgets its key. Your agents and their history stay. Remove the connector in Grok Bot too, and run `tailscale serve --https=443 off` if nothing else uses it.
+Settings, Connections, Grok Bot, **Turn off official mode**. Semper stops its MCP server and forgets its key. Your agents and their history stay. Remove the connector in Grok Bot too, and close the connection if nothing else uses it. Run `tailscale serve --https=443 off` for Serve or `tailscale funnel --https=443 off` for Funnel.

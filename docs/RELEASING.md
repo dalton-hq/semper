@@ -102,7 +102,7 @@ What each setting is:
 
 1. **Pick the version.** `vMAJOR.MINOR.PATCH`. Stay on `v0.x` while things change.
 2. **Check the toolchains.**
-   - Go: the newest patch at least two weeks old (DECISIONS 072), from [go.dev/doc/devel/release](https://go.dev/doc/devel/release). Semper is on Go 1.27.4 (DECISIONS 128). To move to a newer one: `go get go@<version>`, the same in `tools/`, then `make check`.
+   - Go: the newest patch at least two weeks old (DECISIONS 072), from [go.dev/doc/devel/release](https://go.dev/doc/devel/release). Semper is on Go 1.27.5 (DECISIONS 072). To move to a newer one: `go get go@<version>`, the same in `tools/`, then `make check`.
    - Electron: still a supported major, one of the newest three ([releases](https://releases.electronjs.org)), at least two weeks old (DECISIONS 022, 074).
 3. **Write the notes.** `docs/RELEASE_NOTES_v<version>.md`, from the last one. Say what works, what is tested against mocks only, and the known limits. The draft job stops without this file.
 4. **Check the tree.** On `main` of the public repository, up to date, `make check` green, nothing uncommitted. After any change to a Go module, an npm package or Electron, run `make notices` and commit the file: `make check` and the release build stop on a stale one.
