@@ -1,5 +1,5 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
-import type { SetupAsk } from "../lib/shell";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
+import { isNarrow, type SetupAsk } from "../lib/shell";
 import { ConnectError } from "@connectrpc/connect";
 import { useRouter } from "@tanstack/react-router";
 import { readSuggestCounts, suggestCountWords } from "../lib/suggestCounts";
@@ -417,7 +417,7 @@ export function settingsSection(id: string | undefined): Section {
   return SECTIONS.find((s) => s.id === id)?.id ?? "connections";
 }
 
-/** Settings (DESIGN 7.5): a window over the current screen, with a section list on the left. */
+/** Settings (DESIGN 7.5): a window over the current screen, its sections on the left, or across the top on a narrow screen. */
 export function SettingsDialog({
   onClose,
   initial = "connections",
@@ -438,22 +438,38 @@ export function SettingsDialog({
     setUsageFocus(provider);
     setSection("usage");
   };
+  const selected = Math.max(0, sections.findIndex((s) => s.id === section));
+  const current = sections[selected]!;
+  const [narrow, setNarrow] = useState(isNarrow);
   const titleId = useId();
   const base = useId();
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
 
+  // Resizing can hide the selected tab even without crossing the breakpoint.
+  useLayoutEffect(() => {
+    const reveal = () => {
+      setNarrow(isNarrow());
+      tabs.current[selected]?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+    };
+    reveal();
+    window.addEventListener("resize", reveal);
+    return () => window.removeEventListener("resize", reveal);
+  }, [selected]);
+
   const onTabKey = (e: KeyboardEvent<HTMLButtonElement>, i: number) => {
-    const step = e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : e.key === "ArrowUp" || e.key === "ArrowLeft" ? -1 : 0;
-    if (step === 0) return;
+    let next: number;
+    if (e.key === "Home") next = 0;
+    else if (e.key === "End") next = sections.length - 1;
+    else if (e.key === "ArrowDown" || e.key === "ArrowRight") next = (i + 1) % sections.length;
+    else if (e.key === "ArrowUp" || e.key === "ArrowLeft") next = (i + sections.length - 1) % sections.length;
+    else return;
     e.preventDefault();
-    const next = (i + step + sections.length) % sections.length;
     const s = sections[next];
     if (!s) return;
     setSection(s.id);
     tabs.current[next]?.focus();
   };
 
-  const current = sections.find((s) => s.id === section) ?? sections[0]!;
   return (
     <Dialog labelledBy={titleId} onClose={onClose} className="settings">
       <header className="settings-head">
@@ -463,7 +479,7 @@ export function SettingsDialog({
         </button>
       </header>
       <div className="settings-body">
-        <div className="settings-nav" role="tablist" aria-label="Sections" aria-orientation="vertical">
+        <div className="settings-nav" role="tablist" aria-label="Sections" aria-orientation={narrow ? "horizontal" : "vertical"}>
           {sections.map((s, i) => (
             <button
               key={s.id}
@@ -488,7 +504,7 @@ export function SettingsDialog({
             </button>
           ))}
         </div>
-        <div className="settings-panel" role="tabpanel" id={`${base}-panel`} aria-labelledby={`${base}-tab-${current.id}`}>
+        <div key={current.id} className="settings-panel" role="tabpanel" id={`${base}-panel`} aria-labelledby={`${base}-tab-${current.id}`}>
           <h3>{current.label}</h3>
           {current.id === "connections" ? (
             <Connections onUsage={openUsage} setup={setup} />

@@ -509,6 +509,29 @@ ul {
   gap: 6px;
 }
 
+/* The state and the Stop countdown can otherwise squeeze the agent's name
+   down to zero. Wrap according to the space left beside the sidebar. */
+.topbar:has(.topbar-state) {
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+
+.topbar-title:has(.topbar-state) {
+  flex-basis: 10rem;
+}
+
+.topbar-name:has(.topbar-state) {
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+
+.topbar:has(.topbar-state) .topbar-actions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  max-width: 100%;
+  margin-left: auto;
+}
+
 /* The menu button shows only when the sidebar is not on screen. */
 .topbar .sidebar-open {
   display: none;
@@ -1010,6 +1033,24 @@ html[data-resizing] * {
   display: flex;
   justify-content: center;
   padding: 4px 0 8px;
+}
+
+.thread-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 12px;
+  font-size: var(--text-sm);
+  color: var(--alert);
+}
+
+.run .thread-error {
+  justify-content: flex-start;
+}
+
+.thread-inner > .thread-error {
+  padding-block: 12px 8px;
 }
 
 .thread-start {
@@ -1853,10 +1894,29 @@ a.msg-author-who:hover .msg-author-name {
 /* ---------- Composer ---------- */
 
 .composer-wrap {
+  display: flex;
   flex: none;
+  /* Keep part of the conversation in view even with a long group review
+     or many attachments. Normally only the ask above the box scrolls. */
+  max-height: 75%;
+  overflow-y: auto;
   padding-top: 4px;
   padding-bottom: 14px;
   background: var(--bg);
+}
+
+/* The @ and / lists open over the conversation, out of this box. */
+.composer-wrap:has(.box-picker) {
+  overflow: visible;
+}
+
+.composer-wrap > .column {
+  display: flex;
+  flex-direction: column;
+}
+
+.composer-form {
+  flex: none;
 }
 
 .composer {
@@ -1919,11 +1979,14 @@ a.msg-author-who:hover .msg-author-name {
   cursor: not-allowed;
 }
 
-.composer-hint {
+.composer-hint,
+.launcher-hint {
   margin-top: 7px;
   font-size: var(--text-xs);
   color: var(--fg-3);
   text-align: center;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
 }
 
 /* ---------- Files with a message (DECISIONS 133) ----------
@@ -2403,6 +2466,7 @@ a.msg-file:hover {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  overflow-wrap: anywhere;
 }
 
 .ask-rows {
@@ -2939,6 +3003,10 @@ a.msg-file:hover {
 .ask-dock {
   display: flex;
   flex-direction: column;
+  min-height: 64px;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  scroll-padding-block: 8px;
   gap: 8px;
   padding: 12px 14px 10px;
   border: 1px solid var(--accent-line);
@@ -2969,6 +3037,8 @@ a.msg-file:hover {
 }
 
 .ask-dock[data-state="done"] {
+  flex: none;
+  min-height: 0;
   padding: 8px 14px;
   border-color: var(--line-strong);
   background: var(--bg-raised);
@@ -3031,6 +3101,8 @@ a.msg-file:hover {
 
 /* One line: the light, the agent, what it asks, how many wait. */
 .ask-dock[data-folded] {
+  flex: none;
+  min-height: 0;
   padding-top: 9px;
   padding-bottom: 9px;
 }
@@ -3521,13 +3593,6 @@ a.msg-file:hover {
 .picker-empty {
   padding: 12px 10px;
   color: var(--fg-2);
-}
-
-.launcher-hint {
-  margin-top: 7px;
-  font-size: var(--text-xs);
-  color: var(--fg-3);
-  text-align: center;
 }
 
 .launcher[data-variant="compact"] .launcher-hint {
@@ -4366,6 +4431,7 @@ a.about-member-who:hover .about-member-name {
   display: grid;
   flex: 1;
   grid-template-columns: 220px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
   min-height: 0;
 }
 
@@ -4373,6 +4439,8 @@ a.about-member-who:hover .about-member-name {
   display: flex;
   flex-direction: column;
   gap: 1px;
+  overflow: auto;
+  scroll-padding: 8px;
   padding: 10px 8px;
   border-right: 1px solid var(--line);
   background: var(--bg-sidebar);
@@ -4380,6 +4448,7 @@ a.about-member-who:hover .about-member-name {
 
 .settings-tab {
   display: flex;
+  flex: none;
   align-items: center;
   min-height: 32px;
   padding: 0 10px;
@@ -5276,27 +5345,19 @@ a.about-member-who:hover .about-member-name {
 
 /* ---------- Jump to (⌘K) ---------- */
 
-.jump {
-  position: fixed;
-  inset: 0;
-  z-index: 40;
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
+.dialog-backdrop:has(> .jump-box) {
   padding: 14vh 16px 16px;
-  background: var(--bg-overlay);
 }
 
 .jump-box {
-  width: 100%;
   max-width: 520px;
-  overflow: hidden;
   border: 1px solid var(--line-strong);
   border-radius: 12px;
   background: var(--bg-card);
 }
 
 .jump-input {
+  flex: none;
   width: 100%;
   height: 48px;
   padding: 0 16px;
@@ -5312,7 +5373,9 @@ a.about-member-who:hover .about-member-name {
 }
 
 .jump-list {
+  min-height: 0;
   max-height: 340px;
+  scroll-padding-block: 6px;
   padding: 6px;
   overflow-y: auto;
 }
@@ -5443,6 +5506,12 @@ a.about-member-who:hover .about-member-name {
     display: none;
   }
 
+  /* A chat's title takes a line of its own rather than being cut to a few letters. */
+  .topbar-name.page-crumbs {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+
   .about-foot {
     display: flex;
   }
@@ -5452,9 +5521,8 @@ a.about-member-who:hover .about-member-name {
     padding-inline: 16px;
   }
 
-  /* The tips go. What says why Send is off stays (DECISIONS 382). */
-  .composer-hint:not([role="alert"], .composer-hint-link),
-  .launcher-hint:not([role="alert"]),
+  /* The keyboard tips go. Who gets it, why Send is off and what went wrong stay (DECISIONS 382). */
+  .hint-shortcuts,
   .sb-link .kbd,
   .sb-new .kbd {
     display: none;
@@ -5480,9 +5548,14 @@ a.about-member-who:hover .about-member-name {
 
   .settings-nav {
     flex-direction: row;
-    padding: 6px 8px;
+    padding: 5px 8px;
     border-right: 0;
     border-bottom: 1px solid var(--line);
+  }
+
+  .settings-tab {
+    min-height: 40px;
+    white-space: nowrap;
   }
 
   .settings-panel {
@@ -7963,6 +8036,11 @@ a.upd-agent:hover {
 .box-picker {
   top: auto;
   bottom: calc(100% + 6px);
+}
+
+/* It opens upward from the box, so on a short screen it takes the room over it and no more. */
+.box-picker .picker-list {
+  max-height: min(300px, calc(100dvh - 140px));
 }
 
 .slash-option[aria-disabled="true"] .slash-what {

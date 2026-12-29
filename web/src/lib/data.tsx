@@ -427,16 +427,22 @@ export function useChat(botKey: string, chatId: string | undefined): { chat?: Ch
   return { chat: found, missing: look && !found && (pages.isError || (pages.data !== undefined && !hasNextPage)) };
 }
 
-/** The messages of several runs (GetRun each), in the order given. */
-export function useRunMessages(runIds: readonly string[]): (GetRunResponse | undefined)[] {
+/** The thread can retry one failed read without reloading the other runs. */
+export function useRunReads(runIds: readonly string[]) {
   const { data } = useSemper();
   return useQueries({
     queries: runIds.map((runId) => ({
       queryKey: queryKeys.run(runId),
       queryFn: ({ signal }: { signal: AbortSignal }) => data.getRun({ runId }, { signal }),
     })),
-    combine: (results) => results.map((r) => r.data),
+    combine: (results) => results.map((r) => ({ data: r.data, retry: r.isError && !r.isFetching ? r.refetch : undefined })),
   });
+}
+
+/** The messages of several runs (GetRun each), in the order given. */
+export function useRunMessages(runIds: readonly string[]): (GetRunResponse | undefined)[] {
+  const reads = useRunReads(runIds);
+  return useMemo(() => reads.map((r) => r.data), [reads]);
 }
 
 /** One run with its messages (GetRun). */
@@ -679,7 +685,8 @@ function useSettled(text: string): string {
 /**
  * The chats of every agent whose titles hold the words, the best first
  * (ListChats with words, DECISIONS 379), as the words settle. The last answer
- * stays until the next one comes; `looking` says that it is on its way.
+ * stays until the next one comes; `looking` says that it is on its way, and
+ * `failed` that these words could not be looked up.
  * `letters`: how many the words need. A read: nothing is recorded.
  */
 export function useFoundChats(text: string, limit: number, letters: number, enabled = true) {
@@ -693,7 +700,8 @@ export function useFoundChats(text: string, limit: number, letters: number, enab
     placeholderData: keepPreviousData,
     staleTime: 5_000,
   });
-  return { chats: found.data?.chats, looking: enabled && (settled !== text || found.isFetching) };
+  const looking = enabled && (settled !== text || found.isFetching);
+  return { chats: found.data?.chats, looking, failed: enabled && !looking && found.isError };
 }
 
 /** What an outputs list asks for: one agent's or everyone's, words, a facet, how many. */
@@ -707,7 +715,9 @@ export interface OutputsRequest {
 /**
  * What agents made and linked (ListOutputs, DECISIONS 152, 153), newest
  * first, searched as the words settle. The last answer stays on screen while
- * the next one comes. `letters`: how many the words need; none lists them all.
+ * the next one comes; `behind` says that it answers other words than those
+ * typed now, so nothing in it should open. `letters`: how many the words need;
+ * none lists them all.
  * A read: nothing is recorded and no agent is woken.
  */
 export function useOutputs(req: OutputsRequest, enabled = true, letters = 0) {
@@ -721,7 +731,11 @@ export function useOutputs(req: OutputsRequest, enabled = true, letters = 0) {
     placeholderData: keepPreviousData,
     staleTime: 30_000,
   });
-  return { ...found, looking: enabled && (settled !== req.query || found.isFetching) };
+  return {
+    ...found,
+    looking: enabled && (settled !== req.query || found.isFetching),
+    behind: enabled && (query !== req.query.trim() || found.isPlaceholderData),
+  };
 }
 
 /** How long the words in a thread's search rest before it looks (DECISIONS 214). */

@@ -23,6 +23,81 @@ function runs(): HTMLElement[] {
 }
 
 describe("Thread", () => {
+  it("retries just the unread messages and keeps the other runs", async () => {
+    const demo = demoData(now);
+    let fail = true;
+    let otherReads = 0;
+    renderAt("/agent/claude:demo-blog", {
+      ...demo,
+      async getRun(req, opts) {
+        if (req.runId === "demo-blog-2" && fail) throw new Error("offline");
+        if (req.runId === "demo-blog-1") otherReads++;
+        return demo.getRun(req, opts);
+      },
+    });
+    const alert = await screen.findByRole("alert", {}, { timeout: 3000 });
+    expect(alert.textContent).toContain("Semper could not load these messages.");
+    expect(screen.getByText("Scheduled the post.")).toBeTruthy();
+    expect(screen.queryByText("Reading the messages.")).toBeNull();
+    fail = false;
+    fireEvent.click(within(alert).getByRole("button", { name: "Retry" }));
+    expect(await screen.findByText("Opened the pull request.")).toBeTruthy();
+    expect(otherReads).toBe(1);
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("keeps the newest page on a deep link and waits for Retry after older runs fail", async () => {
+    const demo = demoData(now);
+    let fail = true;
+    let olderReads = 0;
+    renderAt("/run/demo-triage-1", {
+      ...demo,
+      async listRuns(req, opts) {
+        if (req.beforeRunId) {
+          olderReads++;
+          if (fail) throw new Error("offline");
+        }
+        return demo.listRuns(req, opts);
+      },
+    });
+    const alert = await screen.findByRole("alert", {}, { timeout: 3000 });
+    expect(alert.textContent).toContain("Semper could not load older runs.");
+    expect(runs()).toHaveLength(10);
+    expect(olderReads).toBe(2); // One request and the query client's single retry.
+    fail = false;
+    fireEvent.click(within(alert).getByRole("button", { name: "Retry" }));
+    await waitFor(() => expect(document.getElementById("run-demo-triage-1")?.hasAttribute("data-focused")).toBe(true));
+    expect(runs()).toHaveLength(15);
+    expect(olderReads).toBe(3);
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it.each(["/agent/claude:demo-blog", "/run/demo-blog-2"])("offers Retry if the first read fails at %s", async (path) => {
+    const demo = demoData(now);
+    let fail = true;
+    renderAt(path, {
+      ...demo,
+      async getRun(req, opts) {
+        if (fail) throw new Error("offline");
+        return demo.getRun(req, opts);
+      },
+      async listRuns(req, opts) {
+        if (fail) throw new Error("offline");
+        return demo.listRuns(req, opts);
+      },
+    });
+    const alert = await screen.findByRole("alert", {}, { timeout: 3000 });
+    fail = false;
+    fireEvent.click(within(alert).getByRole("button", { name: "Retry" }));
+    expect(await screen.findByText("Opened the pull request.")).toBeTruthy();
+  });
+
+  it("still explains when a linked run is missing", async () => {
+    renderAt("/run/missing");
+    expect(await screen.findByText(/Semper does not know this run/, {}, { timeout: 3000 })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Retry" })).toBeNull();
+  });
+
   it("shows the agent's header, its runs oldest first, and the ask inline", async () => {
     renderAt("/agent/claude-duet:standup");
     expect(await screen.findByRole("heading", { level: 1, name: "standup" })).toBeTruthy();

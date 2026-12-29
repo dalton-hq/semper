@@ -127,6 +127,36 @@ describe("Settings window", () => {
     expect(within(dialog).getByRole("tab", { name: "Sending" }).getAttribute("aria-selected")).toBe("true");
   });
 
+  it("keeps the selected section in view across a layout change", async () => {
+    let narrow = false;
+    vi.stubGlobal("matchMedia", (query: string) => ({ matches: narrow && query === "(max-width: 760px)" }));
+    try {
+      renderAt("/settings");
+      const nav = await screen.findByRole("tablist", { name: "Sections" });
+      expect(nav.getAttribute("aria-orientation")).toBe("vertical");
+      const first = within(nav).getByRole("tab", { name: "Connections" });
+      const last = within(nav).getByRole("tab", { name: "Version" });
+      screen.getByRole("tabpanel").scrollTop = 250;
+      fireEvent.keyDown(first, { key: "End" });
+      expect(document.activeElement).toBe(last);
+      expect(screen.getByRole("tabpanel", { name: "Version" }).scrollTop).toBe(0);
+
+      last.scrollIntoView = vi.fn();
+      narrow = true;
+      fireEvent(window, new Event("resize"));
+      expect(nav.getAttribute("aria-orientation")).toBe("horizontal");
+      expect(last.scrollIntoView).toHaveBeenCalledWith({ block: "nearest", inline: "nearest" });
+      fireEvent.keyDown(last, { key: "ArrowLeft" });
+      const receipts = within(nav).getByRole("tab", { name: "Run receipts" });
+      expect(document.activeElement).toBe(receipts);
+      fireEvent.keyDown(receipts, { key: "Home" });
+      expect(document.activeElement).toBe(first);
+      expect(first.getAttribute("aria-selected")).toBe("true");
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("turns pausing and resuming routines on and off in Sending, off by default, kept in this browser", async () => {
     renderAt("/");
     const { dialog } = await openFromSidebar();

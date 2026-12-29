@@ -61,6 +61,10 @@ describe("Launcher", () => {
     // The demo's newest run you started is blog's.
     expect(chip().getAttribute("aria-label")).toBe("To blog. Pick another agent");
     expect(el.placeholder).toBe("Message blog, or type @ to pick an agent");
+    const mode = document.getElementById(el.getAttribute("aria-describedby")!);
+    expect(mode?.textContent).toMatch(/^Sends to blog/);
+    expect(mode?.classList.contains("hint-shortcuts")).toBe(false);
+    expect(screen.getByText(/^Shift\+Enter for a new line/).classList.contains("hint-shortcuts")).toBe(true);
     expect(screen.getByRole("group", { name: "Recent agents" })).toBeTruthy();
   });
 
@@ -525,6 +529,18 @@ describe("Sending to several agents", () => {
 
 
 describe("Launcher files (DECISIONS 133)", () => {
+  it("keeps the send destination visible when a file is refused but the words can go", async () => {
+    renderAt("/new");
+    const el = await box();
+    fireEvent.change(el, { target: { value: "Check this" } });
+    const page = new File(["page"], "page.html", { type: "text/html" });
+    fireEvent.paste(el, { clipboardData: { files: [page], getData: () => "" } });
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toContain("cannot send page.html");
+    const mode = screen.getByText(/^Sends to blog/);
+    expect(el.getAttribute("aria-describedby")).toBe(`${mode.id} ${alert.id}`);
+  });
+
   it("sends a pasted screenshot to each agent picked, by id, under one Undo", async () => {
     const data = demoData(now);
     const sendPrompt = vi.spyOn(data, "sendPrompt");

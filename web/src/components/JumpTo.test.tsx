@@ -42,6 +42,44 @@ describe("fuzzyMatch", () => {
 });
 
 describe("Jump to (Cmd+K)", () => {
+  it("keeps focus in the dialog and scrolls the active option into view", async () => {
+    renderAt("/");
+    const input = await openJump();
+    const next = within(screen.getByRole("listbox")).getAllByRole("option")[1]!;
+    next.scrollIntoView = vi.fn();
+    fireEvent.keyDown(input, { key: "ArrowDown" });
+    expect(next.scrollIntoView).toHaveBeenCalledWith({ block: "nearest" });
+    expect(input.getAttribute("aria-activedescendant")).toBe(next.id);
+    for (const shiftKey of [false, true]) {
+      expect(fireEvent.keyDown(input, { key: "Tab", shiftKey })).toBe(false);
+      expect(document.activeElement).toBe(input);
+    }
+  });
+
+  it("leaves confirmation and cancellation to the input method", async () => {
+    const history = renderAt("/");
+    const input = await openJump();
+    fireEvent.change(input, { target: { value: "@blog Draft" } });
+    fireEvent.keyDown(input, { key: "Enter", isComposing: true });
+    fireEvent.keyDown(input, { key: "Escape", isComposing: true });
+    expect(document.activeElement).toBe(input);
+    expect(history.location.pathname).toBe("/");
+    fireEvent.keyDown(input, { key: "Escape" });
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it.each(["/", "/settings"])("keeps shortcuts from opening a second window behind Settings at %s", async (path) => {
+    const history = renderAt(path);
+    await screen.findByRole("list", { name: "Agents" });
+    if (path === "/") fireEvent.keyDown(window, { key: ",", metaKey: true });
+    const settings = await screen.findByRole("dialog", { name: "Settings" });
+    fireEvent.keyDown(window, { key: "k", ctrlKey: true });
+    fireEvent.keyDown(window, { key: "O", shiftKey: true, metaKey: true });
+    expect(screen.getAllByRole("dialog")).toEqual([settings]);
+    expect(settings.contains(document.activeElement)).toBe(true);
+    expect(history.location.pathname).toBe(path);
+  });
+
   it("opens on Cmd+K, filters, and goes to the chosen agent on Enter", async () => {
     const history = createMemoryHistory({ initialEntries: ["/"] });
     render(<App data={demoData(now)} since={new Date(now.getTime() - 7 * 86_400_000)} now={now} history={history} demo />);
@@ -183,6 +221,43 @@ describe("Jump to: favorites (DECISIONS 114)", () => {
 });
 
 describe("Jump to: what agents made and linked (DECISIONS 153)", () => {
+  it("waits for the current search before letting Enter open an output", async () => {
+    const open = vi.spyOn(window, "open").mockReturnValue(null);
+    try {
+      renderAt("/");
+      const input = await openJump();
+      fireEvent.change(input, { target: { value: "linear twice" } });
+      await screen.findByText(/SEM-57: Scorer/, { selector: ".jump-option-label" });
+      fireEvent.change(input, { target: { value: "that linkedin post" } });
+      expect(within(screen.getByRole("listbox")).queryByRole("option")).toBeNull();
+      expect(screen.getByText("Looking.")).toBeTruthy();
+      fireEvent.keyDown(input, { key: "ArrowDown" });
+      fireEvent.keyDown(input, { key: "Enter" });
+      expect(open).not.toHaveBeenCalled();
+      const first = await screen.findByText("a post on on-call load", { selector: ".jump-option-label" });
+      expect(input.getAttribute("aria-activedescendant")).toBe(first.closest("li")?.id);
+      fireEvent.keyDown(input, { key: "Enter" });
+      expect(open).toHaveBeenCalledTimes(1);
+    } finally {
+      open.mockRestore();
+    }
+  });
+
+  it.each([
+    ["outputs", ["listOutputs"]],
+    ["chats", ["listChats"]],
+    ["chats or outputs", ["listChats", "listOutputs"]],
+  ])("distinguishes a failed search of %s from no matches", async (what, calls) => {
+    const down = Object.fromEntries(calls.map((c) => [c, vi.fn().mockRejectedValue(new Error("offline"))]));
+    renderAt("/", { ...demoData(now), ...down });
+    const input = await openJump();
+    fireEvent.change(input, { target: { value: "zzqx nothing" } });
+    const words = `Semper could not search ${what}.`;
+    expect(await within(screen.getByRole("listbox")).findByText(words, {}, { timeout: 3000 })).toBeTruthy();
+    expect(screen.getByText(words, { selector: '[role="status"]' })).toBeTruthy();
+    expect(screen.queryByText("Nothing matches.")).toBeNull();
+  });
+
   it("lists the outputs the words match under the agents, with the agent they came from", async () => {
     renderAt("/");
     const input = await openJump();

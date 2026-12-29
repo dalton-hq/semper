@@ -54,8 +54,15 @@ describe("app.css", () => {
   });
 
   it("keeps the words that say why Send is off on a phone, and leaves out only the tips", () => {
-    expect(rule("  .composer-hint:not([role=\"alert\"], .composer-hint-link),\n  .launcher-hint:not([role=\"alert\"]),\n  .sb-link .kbd,\n  .sb-new .kbd").display).toBe("none");
+    expect(rule("  .hint-shortcuts,\n  .sb-link .kbd,\n  .sb-new .kbd").display).toBe("none");
     expect(css).not.toMatch(/\n {2}\.(composer|launcher)-hint,/);
+  });
+
+  it("lets the @ and / lists open out of the message box, which scrolls on a short screen", () => {
+    expect(rule(".composer-wrap")["overflow-y"]).toBe("auto");
+    expect(rule(".composer-wrap:has(.box-picker)").overflow).toBe("visible");
+    // And never past the top of a phone held sideways.
+    expect(rule(".box-picker .picker-list")["max-height"]).toBe("min(300px, calc(100dvh - 140px))");
   });
 
   it("shows the composer's focus as one hairline in the quiet text color, not a doubled ring", () => {

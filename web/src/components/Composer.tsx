@@ -444,13 +444,18 @@ export function Composer({ botKey, botName, onSend, onUndo, notes = [], route, c
   };
 
   const hint = commands ? (
-    <p className="composer-hint">Enter to send. Shift+Enter for a new line. @ sends it to another agent instead. / lists commands.</p>
+    <p className="composer-hint hint-shortcuts">Enter to send. Shift+Enter for a new line. @ sends it to another agent instead. / lists commands.</p>
   ) : (
-    <p className="composer-hint">Enter to send. Shift+Enter for a new line. Paste or drop a screenshot to attach it.</p>
+    <p className="composer-hint hint-shortcuts">Enter to send. Shift+Enter for a new line. Paste or drop a screenshot to attach it.</p>
   );
   // What Enter does when it does not send to this agent (DECISIONS 211).
   const boxLine = commands && intent.kind !== "send" ? forwardWhy || threadLine(intent, commands.facts, commands.holdMs, chosen.map((t) => ({ name: t.bot.name, provider: providerName(t.bot.provider) }))) : "";
   const answering = (modelAsk !== undefined && modelAsk.state.phase !== "idle") || ask?.data !== undefined || (ask?.error ?? null) !== null || ask?.isPending === true;
+  // What Enter does for an agent that reports to Semper: a run through its routine, or a wait.
+  const routed = route !== undefined ? composerLine(route, botName, place) : undefined;
+  const goesTo = routed ? (reach?.blocked ? reach.text : routed) : place === "page" ? newWorkLine({ provider }) : undefined;
+  // The line under the box, when it says more than the keyboard tips: the box names it as its description.
+  const hintId = boxLine || stopped || tooLong || att.notice || cannotTake || att.keeping || goesTo ? `${COMPOSER_ID}-hint` : undefined;
   const activeId = mention ? (current >= 0 ? `${listId}-${current}` : undefined) : menuRows.length > 0 && menuCurrent >= 0 ? `${menuId}-${menuCurrent}` : undefined;
   // Suggest tasks (DECISIONS 260): a starter over an empty box while the agent is quiet: not working, nothing docked for you.
   // On an agent's own page, not in one of its chats (DECISIONS 334): tasks are the agent's.
@@ -556,7 +561,7 @@ export function Composer({ botKey, botName, onSend, onUndo, notes = [], route, c
           rows={1}
           value={text}
           placeholder={`Message ${botName}`}
-          aria-describedby={tooLong ? `${COMPOSER_ID}-long` : boxLine ? `${COMPOSER_ID}-line` : undefined}
+          aria-describedby={hintId}
           aria-controls={mention ? listId : menuRows.length > 0 ? menuId : undefined}
           aria-activedescendant={activeId}
           aria-autocomplete={commands ? "list" : undefined}
@@ -586,32 +591,29 @@ export function Composer({ botKey, botName, onSend, onUndo, notes = [], route, c
       {verb && commands ? <CommandHold verbKey={verb.key} what={verb.what} provider={commands.facts.provider} /> : null}
       {commands ? <NoteHoldLine hold={commands.pin} holdMs={commands.holdMs} /> : null}
       {boxLine ? (
-        <p className="composer-hint box-line" id={`${COMPOSER_ID}-line`} data-intent={intent.kind} role={forwardWhy ? "alert" : undefined}>
+        <p className="composer-hint box-line" id={hintId} data-intent={intent.kind} role={forwardWhy ? "alert" : undefined}>
           {boxLine}
         </p>
       ) : stopped ? (
-        <p className="composer-hint" role="status">
+        <p className="composer-hint" id={hintId} role="status">
           {stopped}
         </p>
       ) : tooLong ? (
-        <p className="composer-hint" id={`${COMPOSER_ID}-long`} role="alert">
+        <p className="composer-hint" id={hintId} role="alert">
           This is longer than {MAX_PROMPT.toLocaleString("en-US")} characters. Shorten it to send.
         </p>
       ) : att.notice || cannotTake ? (
-        <p className="composer-hint composer-hint-files" role="alert">
+        <p className="composer-hint composer-hint-files" id={hintId} role="alert">
           {att.notice || cannotTake}
         </p>
       ) : att.keeping ? (
-        <p className="composer-hint" role="status">
+        <p className="composer-hint" id={hintId} role="status">
           Keeping the {att.files.length === 1 ? "file" : "files"} on this computer. Send is on once they are kept.
         </p>
-      ) : route !== undefined && composerLine(route, botName, place) ? (
-        // What Enter does for an agent that reports to Semper: a run through its routine, or a wait.
-        <p className="composer-hint">
-          {reach?.blocked ? reach.text : composerLine(route, botName, place)} Enter to send. Shift+Enter for a new line.
+      ) : goesTo ? (
+        <p className="composer-hint" id={hintId}>
+          {goesTo} <span className="hint-shortcuts">Enter to send. Shift+Enter for a new line.</span>
         </p>
-      ) : place === "page" && newWorkLine({ provider }) ? (
-        <p className="composer-hint">{newWorkLine({ provider })} Enter to send. Shift+Enter for a new line.</p>
       ) : (
         hint
       )}

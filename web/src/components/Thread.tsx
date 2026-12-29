@@ -22,7 +22,7 @@ import {
 } from "../gen/semper/v1/semper_pb";
 import { SEMPER_PROVIDER } from "../lib/bots";
 import { LOCAL_PROVIDER } from "../lib/ownBots";
-import { useHookNames, useRunMessages, useSiteIconsOn, useSnapshot, useThreadRuns } from "../lib/data";
+import { useHookNames, useRunReads, useSiteIconsOn, useSnapshot, useThreadRuns } from "../lib/data";
 import { sentByKeepGoing } from "../lib/keepGoing";
 import { cardsShown, renderBotText } from "../lib/markdown";
 import { useCountdownClock, useNow } from "../lib/now";
@@ -587,8 +587,20 @@ function RunFooter({
   );
 }
 
+export function ThreadReadError({ message, retry }: { message: string; retry: () => void }) {
+  return (
+    <p className="thread-error" role="alert">
+      <span>{message}</span>
+      <button type="button" className="button" onClick={() => retry()}>
+        Retry
+      </button>
+    </p>
+  );
+}
+
 interface RunBlockProps {
   item: RunItem;
+  retryRead?: () => void;
   now: Date;
   focused: boolean;
   question?: Interrupt;
@@ -603,7 +615,7 @@ interface RunBlockProps {
   appBotId?: string;
 }
 
-function RunBlock({ item, now, focused, question, botKey, botName, interrupts, provider, reported, script, appBotId }: RunBlockProps) {
+function RunBlock({ item, retryRead, now, focused, question, botKey, botName, interrupts, provider, reported, script, appBotId }: RunBlockProps) {
   const { run, messages } = item;
   const vias = useMemo(() => viaShown(messages ?? []), [messages]);
   const authors = useMemo(() => authorShown(messages ?? []), [messages]);
@@ -695,29 +707,27 @@ function RunBlock({ item, now, focused, question, botKey, botName, interrupts, p
         <SentToLine list={handed?.get(sourceKey("run"))} lead="Sent its report to" />
       </div>
       <RunWorkLine work={work} />
-      {flow === undefined ? (
-        <p className="msg-time">Reading the messages.</p>
-      ) : (
-        flow.map((m) => (
-          <MessageView
-            key={m.entryId}
-            m={m}
-            showVia={vias.has(m.entryId)}
-            showAuthor={authors.has(m.entryId)}
-            item={item}
-            botKey={botKey}
-            botName={botName}
-            interrupts={interrupts}
-            provider={provider}
-            cards={cardUrls}
-            reported={reported}
-            appBotId={appBotId}
-            ownWord={talk && !own && !local ? ownWord : undefined}
-            prose={local && !script}
-            yours={yours}
-          />
-        ))
-      )}
+      {retryRead ? <ThreadReadError message="Semper could not load these messages." retry={retryRead} /> : null}
+      {!flow && !retryRead ? <p className="msg-time">Reading the messages.</p> : null}
+      {flow?.map((m) => (
+        <MessageView
+          key={m.entryId}
+          m={m}
+          showVia={vias.has(m.entryId)}
+          showAuthor={authors.has(m.entryId)}
+          item={item}
+          botKey={botKey}
+          botName={botName}
+          interrupts={interrupts}
+          provider={provider}
+          cards={cardUrls}
+          reported={reported}
+          appBotId={appBotId}
+          ownWord={talk && !own && !local ? ownWord : undefined}
+          prose={local && !script}
+          yours={yours}
+        />
+      ))}
       <RunFooter run={run} artifacts={artifacts} reported={fromReport} question={question} botName={botName} />
       {outputsSent.map(([k, list]) => (
         <SentToLine key={k} list={list} lead={`Sent ${outputTitle(run, k.slice("output:".length))} to`} />
@@ -914,15 +924,17 @@ export function Thread({
   const boxKey = chat?.boxKey ?? bot.botKey;
   const list = useMemo(() => runs.data?.pages.flatMap((p) => p.runs) ?? [], [runs.data]);
   const ids = useMemo(() => list.map((r) => r.id), [list]);
-  const loaded = useRunMessages(ids);
-  const messages = useMemo(() => {
-    const m = new Map<string, Message[]>();
+  const reads = useRunReads(ids);
+  const { messages, retries } = useMemo(() => {
+    const messages = new Map<string, Message[]>();
+    const retries = new Map<string, () => void>();
     ids.forEach((id, i) => {
-      const got = loaded[i]?.messages;
-      if (got) m.set(id, got);
+      const read = reads[i];
+      if (read?.data) messages.set(id, read.data.messages);
+      if (read?.retry) retries.set(id, read.retry);
     });
-    return m;
-  }, [ids, loaded]);
+    return { messages, retries };
+  }, [ids, reads]);
   const items = useMemo(() => buildThread(list, messages, duties, { complete: !runs.hasNextPage }), [list, messages, duties, runs.hasNextPage]);
 
   // A send stays on screen until its message shows up in the thread.
@@ -930,11 +942,11 @@ export function Thread({
   const handed = useMemo(() => {
     const m = new Map<string, Map<string, HandedOff[]>>();
     ids.forEach((id, i) => {
-      const list = loaded[i]?.handedOff;
+      const list = reads[i]?.data?.handedOff;
       if (list && list.length > 0) m.set(id, handedOffBy(list));
     });
     return m;
-  }, [ids, loaded]);
+  }, [ids, reads]);
   const replying = useMemo<Replying>(
     () => ({ canReply, byId: new Map(all.filter((m) => m.entryId).map((m) => [m.entryId, m])), handed, boxKey }),
     [canReply, all, handed, boxKey],
@@ -958,26 +970,29 @@ export function Thread({
   const scroller = useRef<HTMLDivElement>(null);
   const sentinel = useRef<HTMLDivElement>(null);
   const { hasNextPage, isFetchingNextPage, fetchNextPage } = runs;
+  // After a failed page, both automatic paths wait for an explicit retry.
+  const canPage = hasNextPage && !runs.isFetching && !runs.isError;
   useEffect(() => {
     const el = sentinel.current;
-    if (!el || !hasNextPage || typeof IntersectionObserver === "undefined") return;
+    if (!el || !canPage || typeof IntersectionObserver === "undefined") return;
     const io = new IntersectionObserver(
       (entries) => {
-        if (entries.some((e) => e.isIntersecting) && !isFetchingNextPage) void fetchNextPage();
+        if (entries.some((e) => e.isIntersecting)) void fetchNextPage();
       },
       { root: scroller.current, rootMargin: "400px 0px 0px 0px" },
     );
     io.observe(el);
     return () => io.disconnect();
-  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
+  }, [canPage, fetchNextPage]);
 
   // The deep link: page back until the run is loaded, then show it once.
   const shownFocus = useRef<string | undefined>(undefined);
   const focusItem = focusRunId ? items.find((i): i is RunItem => i.kind === "run" && i.run.id === focusRunId) : undefined;
   useEffect(() => {
-    if (!focusRunId || focusItem || runs.isPending) return;
-    if (hasNextPage && !isFetchingNextPage) void fetchNextPage();
-  }, [focusRunId, focusItem, runs.isPending, hasNextPage, isFetchingNextPage, fetchNextPage]);
+    if (!focusRunId || focusItem) return;
+    if (canPage) void fetchNextPage();
+    else if (runs.isFetchNextPageError) sentinel.current?.scrollIntoView?.({ block: "start" });
+  }, [focusRunId, focusItem, canPage, runs.isFetchNextPageError, fetchNextPage]);
   const focusKey = focusRunId ? `${focusRunId}|${focusEntryId ?? ""}|${focusNonce ?? 0}` : undefined;
   useEffect(() => {
     if (!focusRunId || !focusKey || !focusItem || focusItem.messages === undefined || shownFocus.current === focusKey) return;
@@ -995,11 +1010,11 @@ export function Thread({
   useEffect(() => flushMark());
 
   if (runs.isPending) return <p className="state-line thread">Reading the thread.</p>;
-  if (runs.isError) {
+  if (!runs.data) {
     return (
-      <p className="state-line thread" role="alert">
-        Semper could not load this thread. Reload the page to try again.
-      </p>
+      <div className="state-line thread">
+        <ThreadReadError message="Semper could not load this thread." retry={runs.refetch} />
+      </div>
     );
   }
 
@@ -1009,7 +1024,11 @@ export function Thread({
     <div className="thread" id={SCROLLER_ID} ref={scroller}>
       <div className="thread-inner column">
         <div ref={sentinel} aria-hidden="true" />
-        {hasNextPage ? (
+        {runs.isFetchNextPageError ? (
+          <ThreadReadError message="Semper could not load older runs." retry={fetchNextPage} />
+        ) : runs.isRefetchError ? (
+          <ThreadReadError message="Semper could not refresh this thread." retry={runs.refetch} />
+        ) : hasNextPage ? (
           <div className="thread-older">
             <button type="button" className="button button-quiet" disabled={isFetchingNextPage} onClick={() => void fetchNextPage()}>
               {isFetchingNextPage ? "Loading older runs" : "Load older runs"}
@@ -1051,6 +1070,7 @@ export function Thread({
             <RunBlock
               key={it.key}
               item={it}
+              retryRead={retries.get(it.run.id)}
               now={now}
               focused={it.run.id === focusRunId}
               question={questions.get(it.run.id)}
