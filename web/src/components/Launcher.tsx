@@ -245,6 +245,7 @@ export function Launcher({ variant, startPicking = false }: Props) {
   const tooLong = longest > MAX_PROMPT;
   const fileWhy = filesWhy(mode, chosen, att.files, limitsOf);
   useLimitsAgain(mode === "send" && fileWhy !== "");
+  const problem = tooLong ? `This is longer than ${MAX_PROMPT.toLocaleString("en-US")} characters. Shorten it to send.` : att.notice || fileWhy;
   const ready = readyAttachments(att.files);
   const canSend =
     (body !== "" || (mode === "send" && (att.files.length > 0 || cites.length > 0))) &&
@@ -589,7 +590,7 @@ export function Launcher({ variant, startPicking = false }: Props) {
           rows={variant === "full" ? 3 : 1}
           value={text}
           placeholder={placeholder}
-          aria-describedby={hintId}
+          aria-describedby={problem ? `${hintId} ${hintId}-problem` : hintId}
           aria-controls={picker?.mention ? listId : undefined}
           aria-autocomplete="list"
           aria-activedescendant={picker?.mention ? activeId : undefined}
@@ -781,22 +782,16 @@ export function Launcher({ variant, startPicking = false }: Props) {
         </p>
       ) : null}
 
-      {tooLong ? (
-        <p className="launcher-hint" id={hintId} role="alert">
-          This is longer than {MAX_PROMPT.toLocaleString("en-US")} characters. Shorten it to send.
+      <p className="launcher-hint launcher-mode" id={hintId} data-mode={mode}>
+        {line}
+      </p>
+      {problem ? (
+        <p className="launcher-hint composer-hint-files" id={`${hintId}-problem`} role="alert">
+          {problem}
         </p>
-      ) : att.notice || fileWhy ? (
-        <p className="launcher-hint composer-hint-files" id={hintId} role="alert">
-          {att.notice || fileWhy}
-        </p>
-      ) : (
-        <>
-          <p className="launcher-hint launcher-mode" id={hintId} data-mode={mode}>
-            {line}
-          </p>
-          {variant === "full" ? <p className="launcher-hint">Shift+Enter for a new line. @ picks an agent. /ask asks Semper. /note pins a note.</p> : null}
-        </>
-      )}
+      ) : variant === "full" ? (
+        <p className="launcher-hint hint-shortcuts">Shift+Enter for a new line. @ picks an agent. /ask asks Semper. /note pins a note.</p>
+      ) : null}
 
       <NoteHoldLine hold={hold} holdMs={sends.holdMs} />
 

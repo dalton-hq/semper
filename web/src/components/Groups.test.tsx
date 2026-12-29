@@ -48,6 +48,16 @@ describe("Groups in the sidebar", () => {
 });
 
 describe("A group's page", () => {
+  it("explains the current recipients and a disabled send at the message box", async () => {
+    renderAt(`/group/${LAUNCH}`);
+    const el = await groupBox();
+    const hint = () => document.getElementById(el.getAttribute("aria-describedby")!)?.textContent;
+    expect(hint()).toContain("3 runs.");
+    for (const member of memberBoxes()) fireEvent.click(member);
+    expect(hint()).toBe("Tick at least one agent.");
+    expect((screen.getByRole("button", { name: "Send to 0" }) as HTMLButtonElement).disabled).toBe(true);
+  });
+
   it("says who gets a message, then sends to each under one Undo on the multi-agent page", async () => {
     const sendPrompt = vi.fn().mockResolvedValue(create(SendPromptResponseSchema, { nonce: "n", state: SendState.ACCEPTED }));
     const { history } = renderAt(`/group/${LAUNCH}`, { ...demoData(now), sendPrompt });

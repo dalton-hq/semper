@@ -53,6 +53,24 @@ function twoAsks(): SemperData {
 }
 
 describe("The docked ask folds", () => {
+  it("brings Undo into view when a key answers a long draft", async () => {
+    renderAt("/agent/hermes:demo-social");
+    const d = await dock();
+    const scrolled: Element[] = [];
+    const original = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = function () {
+      scrolled.push(this);
+    };
+    try {
+      fireEvent.keyDown(document.body, { key: "1" });
+      const undo = within(d).getByRole("button", { name: "Undo" });
+      expect(scrolled.some((el) => el.contains(undo))).toBe(true);
+      fireEvent.click(undo);
+    } finally {
+      Element.prototype.scrollIntoView = original;
+    }
+  });
+
   it("opens whole, and its fold button says so and points at what it hides", async () => {
     renderAt("/agent/hermes:demo-social");
     const d = await dock();

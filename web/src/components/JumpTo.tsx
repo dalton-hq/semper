@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { Fragment, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { useNavigate, useRouterState } from "@tanstack/react-router";
 import type { Bot, Output } from "../gen/semper/v1/semper_pb";
 import { isAway } from "../lib/agents";
@@ -19,6 +19,7 @@ import { AgentMark } from "./AgentMark";
 import { membersOf } from "../lib/members";
 import { outputFacet, OutputMark } from "./AgentOutputs";
 import { openAsks } from "./AskCard";
+import { Dialog } from "./Dialog";
 import { LightShape } from "./Light";
 
 interface Option {
@@ -90,16 +91,9 @@ export function JumpTo({
   // By id, not by place: chats and outputs come in while the person moves.
   const [active, setActive] = useState<string>();
   const listId = useId();
-  const input = useRef<HTMLInputElement>(null);
-  const before = useRef<Element | null>(null);
-
-  useEffect(() => {
-    before.current = document.activeElement;
-    input.current?.focus();
-    return () => {
-      if (before.current instanceof HTMLElement) before.current.focus();
-    };
-  }, []);
+  const picked = useRef<HTMLLIElement>(null);
+  /** The mouse picked the row: it is in view already, and the list must not move under the pointer. */
+  const byMouse = useRef(false);
 
   const mention = parseMention(query);
   const now = useNow(60_000);
@@ -107,6 +101,8 @@ export function JumpTo({
   const chats = useFoundChats(query, ASK_CHATS, SEARCH_LETTERS, search);
   const outputs = useOutputs({ botKey: "", query, facet: "", limit: OUTPUTS }, search, SEARCH_LETTERS);
   const looking = chats.looking || outputs.looking;
+  // Outputs found for the words before never wait under Enter.
+  const made = search && !outputs.behind ? outputs.data?.outputs : undefined;
   const options = useMemo(() => {
     const interrupts = snap.data?.interrupts ?? [];
     const toAgent = (key: string) => void navigate({ to: "/agent/$botKey", params: { botKey: key } });
@@ -225,7 +221,7 @@ export function JumpTo({
       chat: c,
       go: () => void navigate({ to: "/agent/$botKey/chat/$chatId", params: { botKey: c.chat.botKey, chatId: c.chat.id } }),
     }));
-    const found: Option[] = (search ? (outputs.data?.outputs ?? []) : []).map((o) => {
+    const found: Option[] = (made ?? []).map((o) => {
       const at = toDate(o.at);
       return {
         id: `output:${o.botKey}:${o.url}`,
@@ -239,10 +235,16 @@ export function JumpTo({
     });
     return [...rows, ...views.filter((o) => fuzzyMatch(query, o.label)), ...inChats, ...found];
     // mention is derived from query.
-  }, [agents, answers, setFavorite, mention?.name, mention?.text, navigate, onSettings, onStopAll, path, query, sends, snap.data, search, chats.chats, chats.looking, outputs.data, now]);
+  }, [agents, answers, setFavorite, mention?.name, mention?.text, navigate, onSettings, onStopAll, path, query, sends, snap.data, search, chats.chats, chats.looking, made, now]);
 
   const current = Math.max(0, options.findIndex((o) => o.id === active));
   const matches = options.filter((o) => !o.sub).length;
+  const pickedId = options[current]?.id;
+  // In view when the arrows move it, and when rows come in above it.
+  useLayoutEffect(() => {
+    if (!byMouse.current) picked.current?.scrollIntoView?.({ block: "nearest" });
+  }, [current, pickedId, query]);
+
   const choose = (o: Option | undefined, toRun = false) => {
     if (!o) return;
     onClose();
@@ -250,13 +252,23 @@ export function JumpTo({
     else o.go();
   };
 
+  const hover = (o: Option) => {
+    byMouse.current = true;
+    setActive(o.id);
+  };
+
   const moveTo = (i: number) => {
+    byMouse.current = false;
     const to = Math.max(0, Math.min(options.length - 1, i));
     setActive(options[to]?.id);
-    document.getElementById(`${listId}-${to}`)?.scrollIntoView?.({ block: "nearest" });
   };
 
   const onKey = (e: KeyboardEvent<HTMLInputElement>) => {
+    // An input method's own Enter confirms the text, and its Escape drops it: neither is for the dialog.
+    if (e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229) {
+      e.stopPropagation();
+      return;
+    }
     if (e.key === "ArrowDown") {
       e.preventDefault();
       moveTo(current + 1);
@@ -266,104 +278,124 @@ export function JumpTo({
     } else if (e.key === "Enter") {
       e.preventDefault();
       choose(options[current], e.shiftKey);
-    } else if (e.key === "Escape") {
-      e.preventDefault();
-      onClose();
     }
   };
 
+  const failed = [chats.failed ? "chats" : "", search && !looking && outputs.isError ? "outputs" : ""].filter(Boolean).join(" or ");
+  let empty = "Nothing matches.";
+  if (mention) empty = "No agent or group goes by that name.";
+  else if (looking) empty = "Looking.";
+  else if (failed) empty = `Semper could not search ${failed}.`;
+  let count = "";
+  if (search && !looking) {
+    if (matches === 0) count = failed ? empty : "No matches";
+    else count = matches === 1 ? "1 match" : `${matches} matches`;
+  }
+
   return (
-    <div className="jump" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="jump-box" role="dialog" aria-modal="true" aria-label="Jump to">
-        <input
-          ref={input}
-          className="jump-input"
-          role="combobox"
-          aria-expanded="true"
-          aria-controls={listId}
-          aria-activedescendant={options[current] ? `${listId}-${current}` : undefined}
-          aria-label="Jump to an agent, a chat, a view or an output"
-          placeholder="Jump to an agent, a chat, a view or an output, or @agent message"
-          value={query}
-          onChange={(e) => {
-            setQuery(e.target.value);
-            setActive(undefined);
-          }}
-          onKeyDown={onKey}
-        />
-        <ul className="jump-list" id={listId} role="listbox" aria-label="Places">
-          {options.length === 0 ? (
-            <li className="jump-empty">{mention ? "No agent or group goes by that name." : looking ? "Looking." : "Nothing matches."}</li>
-          ) : (
-            options.map((o, i) => {
-              if (!o.output && !o.chat) {
-                return (
-                  <li
-                    key={o.id}
-                    id={`${listId}-${i}`}
-                    role="option"
-                    aria-selected={i === current}
-                    className="jump-option"
-                    data-sub={o.sub || undefined}
-                    onMouseMove={() => setActive(o.id)}
-                    onClick={() => choose(o)}
-                  >
-                    <span className="light-slot">{o.agent && !o.sub ? <LightShape state={o.agent.light} /> : null}</span>
-                    <span className="jump-option-label">{o.label}</span>
-                    <span className="jump-option-note">{o.note}</span>
-                  </li>
-                );
-              }
-              const { output, chat } = o;
-              const line = chat ? chat.line : output?.context && output.context !== o.label ? output.context : (output?.host ?? "");
-              const option = (
+    <Dialog className="jump-box" labelledBy={`${listId}-title`} onClose={onClose}>
+      <h2 className="sr-only" id={`${listId}-title`}>
+        Jump to
+      </h2>
+      <input
+        data-autofocus
+        className="jump-input"
+        role="combobox"
+        aria-expanded="true"
+        aria-controls={listId}
+        aria-activedescendant={options[current] ? `${listId}-${current}` : undefined}
+        aria-label="Jump to an agent, a chat, a view or an output"
+        placeholder="Jump to an agent, a chat, a view or an output, or @agent message"
+        value={query}
+        onChange={(e) => {
+          byMouse.current = false;
+          setQuery(e.target.value);
+          setActive(undefined);
+        }}
+        onKeyDown={onKey}
+      />
+      <ul
+        className="jump-list"
+        id={listId}
+        role="listbox"
+        aria-label="Places"
+        aria-busy={looking}
+        tabIndex={-1}
+        onMouseDown={(e) => e.preventDefault()}
+      >
+        {options.length === 0 ? (
+          <li className="jump-empty" role="presentation">{empty}</li>
+        ) : (
+          options.map((o, i) => {
+            if (!o.output && !o.chat) {
+              return (
                 <li
                   key={o.id}
+                  ref={i === current ? picked : undefined}
                   id={`${listId}-${i}`}
                   role="option"
                   aria-selected={i === current}
-                  className="jump-option jump-output"
-                  onMouseMove={() => setActive(o.id)}
-                  onClick={(e) => choose(o, e.shiftKey)}
+                  className="jump-option"
+                  data-sub={o.sub || undefined}
+                  onMouseMove={() => hover(o)}
+                  onClick={() => choose(o)}
                 >
-                  {output ? (
-                    <OutputMark facet={outputFacet(output)} url={output.url} />
-                  ) : (
-                    <span className="light-slot">{chat ? <LightShape state={chat.light} /> : null}</span>
-                  )}
-                  <span className="jump-output-text">
-                    <span className="jump-output-head">
-                      <span className="jump-option-label">{o.label}</span>
-                      {chat ? <span className="sr-only">, {chat.lightWords}, </span> : null}
-                      <span className="jump-output-when num">{o.note}</span>
-                    </span>
-                    <span className="jump-output-from">
-                      <OutputAgent botKey={output?.botKey ?? chat?.chat.botKey ?? ""} bots={snap.data?.bots ?? []} />
-                      <span className="jump-output-line">{line}</span>
-                    </span>
-                  </span>
+                  <span className="light-slot">{o.agent && !o.sub ? <LightShape state={o.agent.light} /> : null}</span>
+                  <span className="jump-option-label">{o.label}</span>
+                  <span className="jump-option-note">{o.note}</span>
                 </li>
               );
-              const before = options[i - 1];
-              return (output ? before?.output : before?.chat) ? (
-                option
-              ) : (
-                <Fragment key={o.id}>
-                  <li role="presentation" className="jump-group">
-                    {output ? "What agents made and linked" : "Chats"}
-                  </li>
-                  {option}
-                </Fragment>
-              );
-            })
-          )}
-        </ul>
-        <p className="sr-only" role="status">
-          {search && !looking ? (matches === 0 ? "No matches" : matches === 1 ? "1 match" : `${matches} matches`) : ""}
-        </p>
-        {options[current]?.output ? <p className="jump-hint">Enter opens it. Shift+Enter goes to the run it came from.</p> : null}
-      </div>
-    </div>
+            }
+            const { output, chat } = o;
+            const line = chat ? chat.line : output?.context && output.context !== o.label ? output.context : (output?.host ?? "");
+            const option = (
+              <li
+                key={o.id}
+                ref={i === current ? picked : undefined}
+                id={`${listId}-${i}`}
+                role="option"
+                aria-selected={i === current}
+                className="jump-option jump-output"
+                onMouseMove={() => hover(o)}
+                onClick={(e) => choose(o, e.shiftKey)}
+              >
+                {output ? (
+                  <OutputMark facet={outputFacet(output)} url={output.url} />
+                ) : (
+                  <span className="light-slot">{chat ? <LightShape state={chat.light} /> : null}</span>
+                )}
+                <span className="jump-output-text">
+                  <span className="jump-output-head">
+                    <span className="jump-option-label">{o.label}</span>
+                    {chat ? <span className="sr-only">, {chat.lightWords}, </span> : null}
+                    <span className="jump-output-when num">{o.note}</span>
+                  </span>
+                  <span className="jump-output-from">
+                    <OutputAgent botKey={output?.botKey ?? chat?.chat.botKey ?? ""} bots={snap.data?.bots ?? []} />
+                    <span className="jump-output-line">{line}</span>
+                  </span>
+                </span>
+              </li>
+            );
+            const before = options[i - 1];
+            return (output ? before?.output : before?.chat) ? (
+              option
+            ) : (
+              <Fragment key={o.id}>
+                <li role="presentation" className="jump-group">
+                  {output ? "What agents made and linked" : "Chats"}
+                </li>
+                {option}
+              </Fragment>
+            );
+          })
+        )}
+      </ul>
+      <p className="sr-only" role="status">
+        {count}
+      </p>
+      {options[current]?.output ? <p className="jump-hint">Enter opens it. Shift+Enter goes to the run it came from.</p> : null}
+    </Dialog>
   );
 }
 

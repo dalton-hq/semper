@@ -146,17 +146,20 @@ function Layout() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || e.isComposing) return;
       const mod = e.metaKey || e.ctrlKey;
+      // A shortcut must not move focus or start a new chat behind a modal.
+      const modal = mod && document.querySelector('[aria-modal="true"]');
       if (mod && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        setJumpOpen(true);
+        if (!modal) setJumpOpen(true);
       } else if (mod && !e.shiftKey && !e.altKey && e.key === ",") {
         e.preventDefault();
-        openSettings();
+        if (!modal) openSettings();
       } else if (mod && e.shiftKey && !e.altKey && e.key.toLowerCase() === "o") {
         // New chat. Cmd+N belongs to the browser; Shift+Cmd+O is what chat apps use on the web.
         e.preventDefault();
-        void navigate({ to: "/new" }).then(() => document.getElementById(LAUNCHER_ID)?.focus());
+        if (!modal) void navigate({ to: "/new" }).then(() => document.getElementById(LAUNCHER_ID)?.focus());
       } else if (e.key === "Escape") {
         closeDrawer();
       }

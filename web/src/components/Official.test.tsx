@@ -62,7 +62,7 @@ describe("official mode: scout's thread", () => {
       expect(run.textContent!.split(said)).toHaveLength(2);
     }
     expect(screen.queryByText("inferred")).toBeNull();
-    expect(screen.getByText(/^Waits in Semper until scout checks in\. Enter to send\./)).toBeTruthy();
+    expect(document.querySelector(".composer-hint")!.textContent).toMatch(/^Waits in Semper until scout checks in\. Enter to send\./);
   });
 
   it("shows what the agent wrote as text: no markdown, no links made from it", async () => {
@@ -111,7 +111,7 @@ describe("official mode: scout's thread", () => {
       },
     };
     renderAt(`/agent/${SCOUT}`, data);
-    const line = (await screen.findByText("Waits in Semper until scout checks in.")).closest(".msg-held")!;
+    const line = (await screen.findByText("Waits in Semper until scout checks in.", { selector: ".msg-held, .msg-held *" })).closest(".msg-held")!;
     const link = within(line as HTMLElement).getByRole("link", { name: "Send it now in Grok Bot" });
     expect(link.getAttribute("href")).toBe("grokbot://app/v1/prompt?id=bot_scout1&text=Start%20with%20GitHub%20releases");
     // The top bar opens scout's chat with the same documented link, without text.
@@ -143,7 +143,7 @@ describe("official mode: scout's thread", () => {
     const mm = String(handed.getMinutes()).padStart(2, "0");
     const line = (await screen.findByText(`Handed over to scout at ${hh}:${mm}.`)).closest(".msg-held");
     expect(line).toBeTruthy();
-    expect(screen.queryByText("Waits in Semper until scout checks in.")).toBeNull();
+    expect(screen.queryByText("Waits in Semper until scout checks in.", { selector: ".msg-held, .msg-held *" })).toBeNull();
   });
 
   it("says a pickup once: the line under your message, not a second note (DECISIONS 328)", async () => {

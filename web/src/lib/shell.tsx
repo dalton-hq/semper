@@ -49,7 +49,7 @@ function writeSidebar(open: boolean): void {
   }
 }
 
-function isNarrow(): boolean {
+export function isNarrow(): boolean {
   return typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia(NARROW).matches;
 }
 

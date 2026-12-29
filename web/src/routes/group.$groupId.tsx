@@ -236,6 +236,7 @@ function GroupComposer({ group, bots, names }: { group: Group; bots: readonly Bo
         </label>
         <textarea
           id="group-composer"
+          aria-describedby="group-composer-hint"
           ref={box}
           rows={1}
           value={text}
@@ -260,17 +261,17 @@ function GroupComposer({ group, bots, names }: { group: Group; bots: readonly Bo
       </div>
       <NoteHoldLine hold={hold} holdMs={sends.holdMs} />
       {tooLong ? (
-        <p className="composer-hint" role="alert">
+        <p className="composer-hint" id="group-composer-hint" role="alert">
           This is longer than {MAX_PROMPT.toLocaleString("en-US")} characters with the note. Shorten it to send.
         </p>
       ) : att.notice || fileWhy ? (
-        <p className="composer-hint composer-hint-files" role="alert">
+        <p className="composer-hint composer-hint-files" id="group-composer-hint" role="alert">
           {att.notice || fileWhy}
         </p>
       ) : picked.length === 0 ? (
-        <p className="composer-hint">{ready.length === 0 ? "None of these agents can get messages now." : "Tick at least one agent."}</p>
+        <p className="composer-hint" id="group-composer-hint">{ready.length === 0 ? "None of these agents can get messages now." : "Tick at least one agent."}</p>
       ) : (
-        <p className="composer-hint">
+        <p className="composer-hint" id="group-composer-hint">
           Each agent gets it on its own, in its own thread. {runsOf} You can undo it for a few seconds.
         </p>
       )}

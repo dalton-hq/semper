@@ -1,6 +1,6 @@
 # Semper v0.1.1
 
-The desktop app updates itself, and messages arrive once. Everything else is as in [0.1.0](https://github.com/dalton-hq/semper/releases/tag/v0.1.0): what works, where each platform stands and the known limits.
+The desktop app updates itself, messages arrive once, and Semper fits small windows and phones better. Everything else is as in [0.1.0](https://github.com/dalton-hq/semper/releases/tag/v0.1.0): what works, where each platform stands and the known limits.
 
 ## If you have 0.1.0
 
@@ -23,6 +23,10 @@ Update once more the old way: 0.1.0 cannot do it by itself. From this version on
 - Grok Bot: when Semper cannot count the waiting messages, it tells the bot to fetch them, so none is missed.
 - The page keeps a confirmed result when an older answer comes late or gets lost. When it cannot know if a message arrived, it asks you to look at the thread before you send again.
 - Messages to a group keep their own buttons after a reload, and Undo leaves nothing in the sent list.
+- Small windows and phones: a long question scrolls over the message box instead of pushing it off the screen. The line that says who gets your message, and any error, stays in view. Names and chat titles take a line of their own instead of being cut. The `@` list fits a phone held sideways.
+- Settings: in a narrow window the open tab stays in view, and the arrow keys, Home and End reach every tab.
+- Jump to (`⌘K`): the list follows the row you pick, also in a short window. Enter never opens a result of the search before. It says when a search failed. Shortcuts wait until an open window closes.
+- When messages or older runs cannot load, the conversation stays and **Retry** is where they would be. A reload is no longer needed.
 
 ## Get it
 

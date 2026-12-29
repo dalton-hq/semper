@@ -86,7 +86,9 @@ describe("files in the agent's composer", () => {
     renderAgent(demoData(now));
     const el = await box();
     paste(el, [new File(["<html></html>"], "page.html", { type: "text/html" })]);
-    expect((await screen.findByRole("alert")).textContent).toMatch(/^Semper cannot send page\.html\./);
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toMatch(/^Semper cannot send page\.html\./);
+    expect(document.getElementById(el.getAttribute("aria-describedby")!)).toBe(alert);
     expect(screen.queryByRole("list", { name: "Files to send" })).toBeNull();
   });
 

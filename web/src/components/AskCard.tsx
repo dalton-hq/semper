@@ -527,12 +527,17 @@ function FormAsks({ form }: { form: AskForm }) {
 
 /** "Answering in 4 s", with Undo. */
 function HoldLine({ answer, onUndo }: { answer: LocalAnswer; onUndo: () => void }) {
+  const line = useRef<HTMLParagraphElement>(null);
+  // A number key can answer while the end of a draft is out of view.
+  useEffect(() => {
+    if (line.current?.closest(".ask-dock")) line.current.scrollIntoView?.({ block: "nearest" });
+  }, [answer]);
   const now = useCountdownClock(true);
   const left = answer.sendAt ? Math.max(1, Math.ceil((answer.sendAt.getTime() - now.getTime()) / 1000)) : 0;
   const whole = answer.sendAt ? Math.round((answer.sendAt.getTime() - answer.at.getTime()) / 1000) : 0;
   const verb = holdVerb(answer);
   return (
-    <p className="ask-line">
+    <p className="ask-line" ref={line}>
       <span aria-hidden="true">
         {verb} in {left} s
       </span>
