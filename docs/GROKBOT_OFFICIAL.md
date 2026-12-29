@@ -63,7 +63,7 @@ Everything an agent reports is its own word. Semper labels it "reported" and sho
 
 | Tool | When | What it does |
 | --- | --- | --- |
-| `semper_checkin {agent, run_title?}` | the start of every run | shows the agent working; says when answers wait |
+| `semper_checkin {agent, run_title?}` | the start of every run | shows the agent working and tells it to call `semper_answers` if anything waits or the count failed |
 | `semper_answers {agent}` | right after the check-in | hands over your answers and messages, once each |
 | `semper_ask {agent, question, options?, urgency?}` | when you must decide | puts the question in your Inbox; returns an `ask_id` at once and never waits |
 | `semper_report {agent, status, summary, links?, deadline?}` | the end of every run | `done`, `failed`, `blocked` (the summary says what it needs) or `working`; one line, under 280 characters |

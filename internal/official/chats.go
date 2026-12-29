@@ -193,11 +193,11 @@ func (t *tools) chatOf(ctx context.Context, key, raw string) (chat, other string
 // waiting counts what waits for this chat, those for no chat in particular
 // among them, and lists the agent's other chats with something waiting. An
 // answer a script comes back for is no news to anyone else (DECISIONS 357).
-func (t *tools) waiting(ctx context.Context, key, chat string) (mine int, others []elsewhere) {
+func (t *tools) waiting(ctx context.Context, key, chat string) (mine int, others []elsewhere, counted bool) {
 	all, err := t.s.opt.Chats.Waiting(ctx, t.p.ID, key)
 	if err != nil {
 		t.s.opt.Logger.Warn("could not count what waits", "platform", t.p.ID, "agent", key, "err", err)
-		return 0, nil
+		return 0, nil, false
 	}
 	for _, w := range all {
 		switch {
@@ -207,7 +207,7 @@ func (t *tools) waiting(ctx context.Context, key, chat string) (mine int, others
 			others = append(others, elsewhere{Chat: w.ChatID, Title: w.Title, Waiting: w.N})
 		}
 	}
-	return mine, others
+	return mine, others, true
 }
 
 // elsewhereWords tells an agent of its other chats with something waiting. A
