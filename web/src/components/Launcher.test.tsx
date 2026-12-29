@@ -4,7 +4,7 @@ import { act, fireEvent, render, screen, waitFor, within } from "@testing-librar
 import { createMemoryHistory } from "@tanstack/react-router";
 import { App } from "../App";
 import { demoData } from "../demo/snapshot";
-import { BotSchema, ListRunsResponseSchema, SendPromptResponseSchema, SendState } from "../gen/semper/v1/semper_pb";
+import { BotSchema, ListBatchesResponseSchema, ListRunsResponseSchema, SendPromptResponseSchema, SendState } from "../gen/semper/v1/semper_pb";
 import type { SemperData } from "../lib/data";
 import { today } from "../test/build";
 import { resetFiles } from "../lib/attachments";
@@ -373,8 +373,10 @@ describe("Sending to several agents", () => {
     fireEvent.keyDown(el, { key: "Enter" });
     act(() => vi.advanceTimersByTime(4_999));
     expect(sendPrompt).not.toHaveBeenCalled();
+    expect(window.localStorage.getItem("semper.batches")).toBeNull();
     act(() => vi.advanceTimersByTime(1));
     expect(sendPrompt).toHaveBeenCalledTimes(3);
+    expect(window.localStorage.getItem("semper.batches")).toContain("Check in");
     const reqs = sendPrompt.mock.calls.map((c) => c[0] as { botKey: string; text: string; clientRequestId: string; batchId: string });
     expect(reqs.map((r) => r.botKey)).toEqual(["claude:demo-triage", "hermes:demo-muninn", "hermes:demo-research"]);
     expect(reqs.every((r) => r.text === "Check in")).toBe(true);
@@ -425,6 +427,44 @@ describe("Sending to several agents", () => {
     const muninnIds = sendPrompt.mock.calls.map((c) => c[0] as { botKey: string; clientRequestId: string }).filter((r) => r.botKey === "hermes:demo-muninn");
     expect(muninnIds).toHaveLength(2);
     expect(muninnIds[0]!.clientRequestId).not.toBe(muninnIds[1]!.clientRequestId);
+  });
+
+  it("never offers an old group's controls for a new message after a reload", async () => {
+    vi.useFakeTimers({ now, toFake: ["Date"] });
+    const old = { id: "b-old", text: "Yesterday", at: now.getTime() - 60_000, botKeys: ["claude:demo-blog", "claude:demo-triage"], keys: ["send-1", "send-2"] };
+    window.localStorage.setItem("semper.batches", JSON.stringify([old]));
+    const { history } = renderAt("/new", demoData(now), 60_000);
+    const el = await box();
+    atPick(el, "trg");
+    fireEvent.change(el, { target: { value: "Today" } });
+    fireEvent.keyDown(el, { key: "Enter" });
+    expect(await screen.findByRole("button", { name: "Send now" })).toBeTruthy();
+    const current = history.location.pathname;
+    await act(async () => history.push("/sent/b-old"));
+    expect(await screen.findByText("Yesterday", { selector: ".bubble" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Send now" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Undo" })).toBeNull();
+    expect(screen.queryAllByText("Waiting")).toHaveLength(0);
+    await act(async () => history.push(current));
+    fireEvent.click(await screen.findByRole("button", { name: "Undo" }));
+    expect((await box()).value).toBe("Today");
+    expect(window.localStorage.getItem("semper.batches")).not.toContain("Today");
+    expect(window.localStorage.getItem("semper.batches")).toContain("Yesterday");
+  });
+
+  it("shows the recorded delivery outcomes after a reload, one per agent even after a retry", async () => {
+    const sends = [
+      { botKey: "hermes:demo-muninn", clientRequestId: "r1", state: SendState.REJECTED, error: "Busy" },
+      { botKey: "claude:demo-triage", clientRequestId: "r2", state: SendState.REJECTED, error: "Offline" },
+      { botKey: "hermes:demo-muninn", clientRequestId: "r3", state: SendState.UNKNOWN },
+    ];
+    const listBatches = async () => create(ListBatchesResponseSchema, { batches: [{ id: "b-past", text: "Check in", sends }] });
+    renderAt("/sent/b-past", { ...demoData(now), listBatches });
+    await screen.findByText("Check in", { selector: ".bubble" });
+    expect(cardNames()).toEqual(["muninn", "triage"]);
+    expect(within(card("muninn")).getByText(/before sending again/)).toBeTruthy();
+    expect(within(card("triage")).getByText("Not sent: Offline.")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Retry" })).toBeNull();
   });
 
   it("keeps the view after a reload, from what this browser remembers", async () => {

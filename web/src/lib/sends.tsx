@@ -129,7 +129,8 @@ export function SendsProvider({ children, newId = randomId, clock = systemClock,
   const [batches, setBatches] = useState(() => readBatches(clock()));
   const current = useRef(all);
   current.current = all;
-  const keySeq = useRef(0);
+  // Only released messages belong in the browser's history.
+  const heldBatches = useRef(new Map<string, SentBatch>());
   const timers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
 
   const attempt = useCallback(
@@ -153,7 +154,7 @@ export function SendsProvider({ children, newId = randomId, clock = systemClock,
           chatId: p.chatId ?? "",
           client: thisClient(),
         });
-        dispatch({ type: "answer", key: p.key, state: res.state, error: res.error });
+        dispatch({ type: "answer", clientRequestId: p.clientRequestId, state: res.state, error: res.error });
         if (res.state !== SendState.REJECTED) {
           // The live stream also says so; this keeps the thread fresh without it.
           void queryClient.invalidateQueries({ queryKey: queryKeys.runs(p.botKey) });
@@ -162,8 +163,8 @@ export function SendsProvider({ children, newId = randomId, clock = systemClock,
           for (const h of handoffs) if (h.runId) void queryClient.invalidateQueries({ queryKey: queryKeys.run(h.runId) });
         }
       } catch (e) {
-        if (refused(e)) dispatch({ type: "answer", key: p.key, state: SendState.REJECTED, error: reason(e) });
-        else dispatch({ type: "lost", key: p.key, error: reason(e) });
+        if (refused(e)) dispatch({ type: "answer", clientRequestId: p.clientRequestId, state: SendState.REJECTED, error: reason(e) });
+        else dispatch({ type: "lost", clientRequestId: p.clientRequestId, error: reason(e) });
       }
     },
     [data, queryClient],
@@ -179,6 +180,11 @@ export function SendsProvider({ children, newId = randomId, clock = systemClock,
       timers.current.delete(hold);
       const members = current.current.filter((x) => holdOf(x) === hold && x.phase === "holding");
       if (members.length === 0) return;
+      const batch = heldBatches.current.get(hold);
+      if (batch) {
+        heldBatches.current.delete(hold);
+        saveBatch(batch);
+      }
       // Mark them before an answer can arrive, so the reducer sees them as sending.
       const ids = new Set(members.map((m) => m.key));
       current.current = current.current.map((x) => (ids.has(x.key) ? { ...x, phase: "sending" as const, sendAt: undefined } : x));
@@ -196,26 +202,25 @@ export function SendsProvider({ children, newId = randomId, clock = systemClock,
       text: string,
       draftKey?: string,
       replyToEntryId?: string,
-      opts: ManyOptions & { replyTo?: ReplyTo; suggestionId?: string; backRunId?: string; chatId?: string } = {},
-    ): { batch?: string; at: Date; keys: string[] } => {
-      const { groupId, draftText, perAgent, attachments, citations, replyTo, suggest, suggestionId, backRunId, chatId } = opts;
+      opts: ManyOptions & { batch?: string; replyTo?: ReplyTo; suggestionId?: string; backRunId?: string; chatId?: string } = {},
+    ): { at: Date; keys: string[] } => {
+      const { batch, groupId, draftText, perAgent, attachments, citations, replyTo, suggest, suggestionId, backRunId, chatId } = opts;
       const at = clock();
       if (botKeys.length === 0) return { at, keys: [] };
-      // Batch ids outlive a reload (lib/batch.ts), so they are random, not a count.
-      // A send to a group is a batch even when it reaches one agent, so the group's history has it.
-      const batch = botKeys.length > 1 || groupId ? `b-${newId()}` : undefined;
       const made = botKeys.map((botKey): PendingSend => {
-        keySeq.current += 1;
+        // Saved batches keep these keys across reloads. Use the first request
+        // id as a stable key so a different send can never inherit its controls.
+        const clientRequestId = newId();
         const own = perAgent?.[botKey];
         return {
-          key: `send-${keySeq.current}`,
+          key: clientRequestId,
           botKey,
           chatId: chatId || undefined,
           text: own?.text ?? text,
           noteIds: own && own.noteIds.length > 0 ? [...own.noteIds] : undefined,
           at,
           // One request id per agent: each send is its own, for retries too.
-          clientRequestId: newId(),
+          clientRequestId,
           phase: holdMs > 0 ? "holding" : "sending",
           sendAt: holdMs > 0 ? new Date(at.getTime() + holdMs) : undefined,
           error: "",
@@ -240,7 +245,7 @@ export function SendsProvider({ children, newId = randomId, clock = systemClock,
       const first = made[0]!;
       if (holdMs > 0) timers.current.set(holdOf(first), setTimeout(() => release(first.key), holdMs));
       else for (const p of made) void attempt(p);
-      return { batch, at, keys: made.map((p) => p.key) };
+      return { at, keys: made.map((p) => p.key) };
     },
     [attempt, clock, holdMs, newId, release],
   );
@@ -263,15 +268,15 @@ export function SendsProvider({ children, newId = randomId, clock = systemClock,
   );
   const sendMany = useCallback(
     (botKeys: readonly string[], text: string, draftKey?: string, opts: ManyOptions = {}): SentBatch => {
-      const { groupId } = opts;
-      const made = start(botKeys, text, draftKey, undefined, opts);
-      const requests = made.keys.map((k) => current.current.find((p) => p.key === k)?.clientRequestId ?? "");
-      const b: SentBatch = { id: made.batch ?? `b-${newId()}`, text, at: made.at.getTime(), botKeys: [...botKeys], keys: made.keys, requests, groupId };
-      saveBatch(b);
+      const id = `b-${newId()}`;
+      const { at, keys } = start(botKeys, text, draftKey, undefined, { ...opts, batch: id });
+      const b: SentBatch = { id, text, at: at.getTime(), botKeys: [...botKeys], keys, requests: keys, groupId: opts.groupId };
+      if (holdMs > 0) heldBatches.current.set(id, b);
+      else saveBatch(b);
       setBatches((list) => [b, ...list.filter((x) => x.id !== b.id)]);
       return b;
     },
-    [start, newId],
+    [start, newId, holdMs],
   );
 
   const undo = useCallback((key: string) => {
@@ -284,6 +289,7 @@ export function SendsProvider({ children, newId = randomId, clock = systemClock,
     const members = new Set(current.current.filter((x) => holdOf(x) === hold && x.phase === "holding").map((x) => x.key));
     current.current = current.current.filter((x) => !members.has(x.key));
     for (const k of members) dispatch({ type: "discard", key: k });
+    if (heldBatches.current.delete(hold)) setBatches((list) => list.filter((b) => b.id !== hold));
     // Suggest tasks, Start and Send back were not typed: nothing goes back in the box.
     if (p.suggest || p.suggestionId || p.backRunId) return;
     restoreDraft(p.draftKey ?? p.botKey, p.draftText ?? p.text);

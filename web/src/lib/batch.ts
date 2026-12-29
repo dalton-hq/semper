@@ -5,7 +5,7 @@
 // time matching stays only for sends made before Semper knew their run.
 // Pure, apart from the storage helpers at the end, which keep the last few
 // batches in this browser so the view opens at once after a reload.
-import { MessageRole, type Batch, type GetRunResponse, type Message, type Run } from "../gen/semper/v1/semper_pb";
+import { MessageRole, SendState, type Batch, type GetRunResponse, type Message, type Run, type SendStatus } from "../gen/semper/v1/semper_pb";
 import { fromAgent } from "./groupchat";
 import { toMs } from "./proto";
 
@@ -24,23 +24,39 @@ export interface SentBatch {
   groupId?: string;
 }
 
+/** How one send of a past message went, in a few words. */
+export function sendLine(s: SendStatus): string {
+  switch (s.state) {
+    case SendState.ACCEPTED:
+      return "Sent";
+    case SendState.HELD:
+      return "Waits in Semper until it checks in.";
+    case SendState.REJECTED:
+      return s.error ? `Not sent: ${s.error.replace(/\.$/, "")}.` : "Not sent.";
+    case SendState.UNKNOWN:
+      return "Semper did not hear back. Look in its thread before sending again.";
+    default:
+      return "Sending";
+  }
+}
+
+/** One card per agent, in the original order. Retrying a refusal adds another send to the same batch. */
+export function latestSends(b: Batch): SendStatus[] {
+  return [...new Map(b.sends.map((s) => [s.botKey, s])).values()];
+}
+
 /** A batch as the daemon recorded it (ListBatches), for a page this browser does not remember. */
 export function fromServer(b: Batch): SentBatch {
+  const sends = latestSends(b);
   return {
     id: b.id,
     text: b.text,
     at: toMs(b.at) ?? 0,
-    botKeys: b.sends.map((s) => s.botKey),
+    botKeys: sends.map((s) => s.botKey),
     keys: [],
-    requests: b.sends.map((s) => s.clientRequestId),
+    requests: sends.map((s) => s.clientRequestId),
     groupId: b.groupId || undefined,
   };
-}
-
-/** The run one agent's copy landed in, from the daemon's record of the batch, or "" while unknown. */
-export function runFromServer(b: Batch | undefined, botKey: string, request: string | undefined): string {
-  const s = b?.sends.find((x) => (request ? x.clientRequestId === request : x.botKey === botKey));
-  return s?.runId ?? "";
 }
 
 /**
@@ -115,7 +131,9 @@ export function readBatches(now: Date = new Date()): SentBatch[] {
 export function saveBatch(b: SentBatch): void {
   try {
     const rest = readBatches(new Date(b.at)).filter((x) => x.id !== b.id);
-    window.localStorage.setItem(KEY, JSON.stringify([b, ...rest].slice(0, MAX_BATCHES)));
+    // Send now can release a later message while an older one still waits.
+    const newest = [b, ...rest].sort((a, b) => b.at - a.at).slice(0, MAX_BATCHES);
+    window.localStorage.setItem(KEY, JSON.stringify(newest));
   } catch {
     // Storage is blocked: the view works until the page reloads.
   }

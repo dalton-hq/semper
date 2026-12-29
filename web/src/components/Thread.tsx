@@ -827,17 +827,17 @@ export function PendingBubble({ p, botName, onRetry, onDiscard, onUndo, onSendNo
           </button>
         </div>
       ) : (
-        <div className="msg-meta" role={p.phase === "failed" ? "alert" : "status"}>
+        <div className="msg-meta" role={p.phase === "failed" || p.phase === "unknown" ? "alert" : "status"}>
           <span>{sendWords(p)}</span>
           {p.phase === "failed" ? (
-            <>
-              <button type="button" className="button" onClick={onRetry}>
-                Retry
-              </button>
-              <button type="button" className="button button-quiet" onClick={onDiscard}>
-                Discard
-              </button>
-            </>
+            <button type="button" className="button" onClick={onRetry}>
+              Retry
+            </button>
+          ) : null}
+          {p.phase === "failed" || p.phase === "unknown" ? (
+            <button type="button" className="button button-quiet" onClick={onDiscard}>
+              Discard
+            </button>
           ) : null}
         </div>
       )}

@@ -93,6 +93,14 @@ describe("saved batches", () => {
     expect(kept[0]!.id).toBe(`b${MAX_BATCHES + 2}`);
   });
 
+  it("keeps the newest messages first when Send now releases one ahead of older messages", () => {
+    const now = at.getTime();
+    for (let i = 0; i <= MAX_BATCHES; i++) saveBatch(batch(`b${i}`, now - i));
+    const kept = readBatches(at);
+    expect(kept[0]?.id).toBe("b0");
+    expect(kept.at(-1)?.id).toBe(`b${MAX_BATCHES - 1}`);
+  });
+
   it("keeps each agent's request id, and reads batches saved before it had them", () => {
     saveBatch({ ...batch("b1", at.getTime()), requests: ["r1", "r2"], groupId: "grp_1" });
     window.localStorage.setItem("semper.batches", JSON.stringify([...JSON.parse(window.localStorage.getItem("semper.batches")!), batch("old", at.getTime() - 1)]));

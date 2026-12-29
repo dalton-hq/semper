@@ -1,7 +1,7 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { ConnectError } from "@connectrpc/connect";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
-import type { Batch, Bot, Message, Run } from "../gen/semper/v1/semper_pb";
+import { SendState, type Batch, type Bot, type Message, type Run, type SendStatus } from "../gen/semper/v1/semper_pb";
 import { AgentMark } from "../components/AgentMark";
 import { CiteLayer, UserText } from "../components/Cite";
 import { citeAttrs } from "../lib/citeDom";
@@ -10,7 +10,7 @@ import { LAUNCHER_ID } from "../components/Launcher";
 import { LightShape } from "../components/Light";
 import { Topbar } from "../components/Topbar";
 import { agentLight } from "../lib/agents";
-import { findReply, fromServer, readBatches, replyInRun, runFromServer, type SentBatch } from "../lib/batch";
+import { findReply, fromServer, readBatches, replyInRun, sendLine, type SentBatch } from "../lib/batch";
 import { useBatch, useRun, useRunMessages, useSaveGroup, useSiteIconsOn, useSnapshot, useThreadRuns } from "../lib/data";
 import { defaultGroupName, quickName } from "../lib/groups";
 import { rememberPicks } from "../lib/launcher";
@@ -43,6 +43,7 @@ interface CardView {
   replies: readonly Message[];
   /** Under the name when there is no reply yet. */
   line: string;
+  alert?: boolean;
 }
 
 interface Found {
@@ -53,10 +54,17 @@ interface Found {
 }
 
 /** Where one agent's copy stands: held, sending, refused, delivered, working, answered. */
-function cardView(bot: Bot | undefined, idle: LightState, p: PendingSend | undefined, found: Found | undefined): CardView {
+function cardView(bot: Bot | undefined, idle: LightState, p: PendingSend | undefined, found: Found | undefined, recorded: SendStatus | undefined): CardView {
   if (p?.phase === "holding") return { light: idle, state: "", replies: [], line: "Waiting" };
   if (p?.phase === "sending") return { light: idle, state: "", replies: [], line: "Sending" };
-  if (p?.phase === "failed") return { light: "failed", state: "", replies: [], line: sendWords(p) };
+  if (p?.phase === "failed" || (p?.phase === "unknown" && !found?.run)) {
+    return { light: "failed", state: "", replies: [], line: sendWords(p), alert: true };
+  }
+  if (p?.phase === "held" && !found?.run) return { light: idle, state: "", replies: [], line: heldLine(bot?.name ?? "the agent") };
+  if (!p && recorded && recorded.state !== SendState.ACCEPTED && !found?.run) {
+    const failed = recorded.state === SendState.UNKNOWN || recorded.state === SendState.REJECTED;
+    return { light: failed ? "failed" : idle, state: "", replies: [], line: sendLine(recorded), alert: failed };
+  }
   if (!found?.run) return { light: idle, state: "", replies: [], line: bot?.gone ? "Removed from its app." : "Sent. Waiting for its answer." };
   if (found.held) return { light: idle, state: "", replies: [], line: heldLine(bot?.name ?? "the agent") };
   const light = runLight(found.run);
@@ -90,18 +98,21 @@ function AgentCard({ batch, index, server }: { batch: SentBatch; index: number; 
   const sends = useLauncherSends();
   const snap = useSnapshot();
   const key = batch.keys[index];
-  const p = key ? sends.all.find((x) => x.key === key) : undefined;
+  const p = key ? sends.all.find((x) => x.batch === batch.id && x.key === key) : undefined;
   const bot = snap.data?.bots.find((b) => b.botKey === botKey);
   const name = bot?.name ?? botKey.split(":").pop() ?? botKey;
   const lastRun = snap.data ? allRuns(snap.data).find((r) => r.botKey === botKey) : undefined;
 
   // Your message, once the agent has it: the run it landed in (DECISIONS 034).
-  const delivered = p === undefined || p.phase === "sent" || p.phase === "held";
-  const runId = p?.runId || runFromServer(server, botKey, batch.requests?.[index]);
+  const delivered = p === undefined || p.phase === "sent" || p.phase === "held" || p.phase === "unknown";
+  // A retry gets a new request id. After a reload the saved keys may still
+  // name the original refusal, so use the agent's last attempt in this batch.
+  const recorded = server?.sends.findLast((s) => s.botKey === botKey && (!p || s.clientRequestId === p.clientRequestId));
+  const runId = p?.runId || recorded?.runId;
   const landed = useRun(delivered && runId ? runId : undefined);
   const byText = useFoundByText(batch, botKey, delivered && !runId && batch.requests === undefined);
   const found = runId ? (landed.data ? replyInRun(landed.data, batch.text) : undefined) : byText;
-  const view = cardView(bot, bot ? agentLight(bot, lastRun) : "quiet", p, found);
+  const view = cardView(bot, bot ? agentLight(bot, lastRun) : "quiet", p, found, recorded);
   const siteIcons = useSiteIconsOn();
   const runOf = found?.run?.id ?? "";
   // Words cited from its answer wait in your next message to it (DECISIONS 155).
@@ -130,7 +141,7 @@ function AgentCard({ batch, index, server }: { batch: SentBatch; index: number; 
             ))}
           </div>
         ) : (
-          <p className="sent-card-line" data-tone={p?.phase === "failed" ? "alert" : undefined} role={p?.phase === "failed" ? "alert" : undefined}>
+          <p className="sent-card-line" data-tone={view.alert ? "alert" : undefined} role={view.alert ? "alert" : undefined}>
             {view.line}
           </p>
         )}
@@ -214,7 +225,7 @@ export function SentView({ batchId }: { batchId: string }) {
   const server = useBatch(batchId);
   const local = sends.batches.find((b) => b.id === batchId) ?? readBatches().find((b) => b.id === batchId);
   const batch = local ?? (server.data ? fromServer(server.data) : undefined);
-  const holding = batch ? sends.all.find((p) => batch.keys.includes(p.key) && p.phase === "holding") : undefined;
+  const holding = sends.all.find((p) => p.batch === batchId && p.phase === "holding");
   const now = useCountdownClock(holding !== undefined);
 
   if (snap.isPending || (!local && server.isPending)) return <Loading />;

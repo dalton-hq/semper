@@ -196,6 +196,18 @@ describe("Sending", () => {
     expect(ids[0]).toBe(ids[1]);
   });
 
+  it("asks you to check the thread once delivery checks run out, without offering a blind retry", async () => {
+    const sendPrompt = vi.fn().mockResolvedValue(create(SendPromptResponseSchema, { state: SendState.UNKNOWN }));
+    renderAgent({ ...demoData(now), sendPrompt });
+    await type("Write it up");
+    const row = within(bubble("Write it up"));
+    expect(await row.findByText(/Look at the thread before sending it again/)).toBeTruthy();
+    expect(row.queryByRole("button", { name: "Retry" })).toBeNull();
+    fireEvent.click(row.getByRole("button", { name: "Discard" }));
+    expect(screen.queryByText("Write it up", { selector: ".bubble" })).toBeNull();
+    expect(sendPrompt).toHaveBeenCalledTimes(1);
+  });
+
   it("lets you discard a message that was not sent", async () => {
     const demo = demoData(now);
     const sendPrompt = vi.fn().mockResolvedValue(create(SendPromptResponseSchema, { state: SendState.REJECTED, error: "No" }));
