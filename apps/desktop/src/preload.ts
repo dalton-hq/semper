@@ -2,7 +2,8 @@
 // marks the page as the desktop app, so the window controls get room, and
 // gives it one small bridge: hand a notification to the main process, and
 // hear which page a click on one should open, say that Semper does not
-// answer or that the page is not signed in, or read and change whether Semper opens at login. The page gets no
+// answer or that the page is not signed in, read and change whether Semper
+// opens at login, or follow an update of the app and restart into it. The page gets no
 // Node or Electron access beyond that. The page does not exist yet when this
 // runs, so the mark waits for it.
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from "electron";
@@ -31,6 +32,19 @@ contextBridge.exposeInMainWorld("semperDesktop", {
   openAtLogin: {
     get: () => ipcRenderer.invoke("semper:open-at-login"),
     set: (on: boolean) => ipcRenderer.invoke("semper:open-at-login", on === true),
+  },
+  // Updating this app (DECISIONS 406). Each answers where the update stands, or null where the app cannot do it.
+  // The main process decides what is downloaded and from where; the page only names the version it heard of.
+  update: {
+    get: () => ipcRenderer.invoke("semper:update", "get"),
+    look: (version: string) => ipcRenderer.invoke("semper:update", "look", version),
+    retry: () => ipcRenderer.invoke("semper:update", "retry"),
+    restart: () => ipcRenderer.invoke("semper:update", "restart"),
+    onChange: (listener: (state: unknown) => void) => {
+      const handler = (_e: IpcRendererEvent, state: unknown) => listener(state);
+      ipcRenderer.on("semper:update-state", handler);
+      return () => ipcRenderer.removeListener("semper:update-state", handler);
+    },
   },
   // What the system did with each note: shown, or refused with its reason.
   onNotifyResult: (listener: (result: { group: string; shown: boolean; error?: string }) => void) => {

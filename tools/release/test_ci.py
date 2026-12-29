@@ -49,6 +49,13 @@ class ReleaseFilesTests(unittest.TestCase):
         self.assertIn(f"path: {folder}", flow)
         self.assertNotRegex(flow, r"(?<![\w-])assets/")
 
+    def test_the_draft_gets_what_installed_apps_update_from(self):
+        """Without the lists and the parts, Restart to update never comes (DECISIONS 406)."""
+        flow = (ROOT / ".github/workflows/release.yml").read_text()
+        for path in ["apps/desktop/out/latest*.yml", "apps/desktop/out/Semper-*.blockmap", "path: dist/mac/*"]:
+            self.assertIn(path, flow)
+        self.assertIn("tools/release/release.py mac dist/mac", flow)
+
 
 if __name__ == "__main__":
     unittest.main()

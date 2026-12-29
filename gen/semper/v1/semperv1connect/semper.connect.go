@@ -170,6 +170,9 @@ const (
 	// SemperServiceSetVersionCheckProcedure is the fully-qualified name of the SemperService's
 	// SetVersionCheck RPC.
 	SemperServiceSetVersionCheckProcedure = "/semper.v1.SemperService/SetVersionCheck"
+	// SemperServiceCheckVersionProcedure is the fully-qualified name of the SemperService's
+	// CheckVersion RPC.
+	SemperServiceCheckVersionProcedure = "/semper.v1.SemperService/CheckVersion"
 	// SemperServiceGetSiteIconsProcedure is the fully-qualified name of the SemperService's
 	// GetSiteIcons RPC.
 	SemperServiceGetSiteIconsProcedure = "/semper.v1.SemperService/GetSiteIcons"
@@ -459,6 +462,10 @@ type SemperServiceClient interface {
 	// Turns the daily check for a newer Semper on or off, kept in config.toml, so every app
 	// on this Semper agrees. Off: no request at all from then on.
 	SetVersionCheck(context.Context, *connect.Request[v1.SetVersionCheckRequest]) (*connect.Response[v1.SetVersionCheckResponse], error)
+	// Settings' "Check now" (DECISIONS 406): asks GitHub at once, by the same request as the
+	// daily check, and answers with what it learned. A check from the last minute stands. It
+	// asks nothing while the switch is off, or in a Semper that never checks.
+	CheckVersion(context.Context, *connect.Request[v1.CheckVersionRequest]) (*connect.Response[v1.CheckVersionResponse], error)
 	// Whether links show their site's own icon (DECISIONS 195): a read of the switch. The
 	// icons themselves are images the daemon serves at /siteicons/<host>, not an RPC, so
 	// the page shows them with <img> and the browser caches them.
@@ -911,6 +918,12 @@ func NewSemperServiceClient(httpClient connect.HTTPClient, baseURL string, opts 
 			connect.WithSchema(semperServiceMethods.ByName("SetVersionCheck")),
 			connect.WithClientOptions(opts...),
 		),
+		checkVersion: connect.NewClient[v1.CheckVersionRequest, v1.CheckVersionResponse](
+			httpClient,
+			baseURL+SemperServiceCheckVersionProcedure,
+			connect.WithSchema(semperServiceMethods.ByName("CheckVersion")),
+			connect.WithClientOptions(opts...),
+		),
 		getSiteIcons: connect.NewClient[v1.GetSiteIconsRequest, v1.GetSiteIconsResponse](
 			httpClient,
 			baseURL+SemperServiceGetSiteIconsProcedure,
@@ -1267,6 +1280,7 @@ type semperServiceClient struct {
 	listOutputs               *connect.Client[v1.ListOutputsRequest, v1.ListOutputsResponse]
 	getVersionStatus          *connect.Client[v1.GetVersionStatusRequest, v1.GetVersionStatusResponse]
 	setVersionCheck           *connect.Client[v1.SetVersionCheckRequest, v1.SetVersionCheckResponse]
+	checkVersion              *connect.Client[v1.CheckVersionRequest, v1.CheckVersionResponse]
 	getSiteIcons              *connect.Client[v1.GetSiteIconsRequest, v1.GetSiteIconsResponse]
 	setSiteIcons              *connect.Client[v1.SetSiteIconsRequest, v1.SetSiteIconsResponse]
 	getOfficialSetup          *connect.Client[v1.GetOfficialSetupRequest, v1.GetOfficialSetupResponse]
@@ -1543,6 +1557,11 @@ func (c *semperServiceClient) GetVersionStatus(ctx context.Context, req *connect
 // SetVersionCheck calls semper.v1.SemperService.SetVersionCheck.
 func (c *semperServiceClient) SetVersionCheck(ctx context.Context, req *connect.Request[v1.SetVersionCheckRequest]) (*connect.Response[v1.SetVersionCheckResponse], error) {
 	return c.setVersionCheck.CallUnary(ctx, req)
+}
+
+// CheckVersion calls semper.v1.SemperService.CheckVersion.
+func (c *semperServiceClient) CheckVersion(ctx context.Context, req *connect.Request[v1.CheckVersionRequest]) (*connect.Response[v1.CheckVersionResponse], error) {
+	return c.checkVersion.CallUnary(ctx, req)
 }
 
 // GetSiteIcons calls semper.v1.SemperService.GetSiteIcons.
@@ -1933,6 +1952,10 @@ type SemperServiceHandler interface {
 	// Turns the daily check for a newer Semper on or off, kept in config.toml, so every app
 	// on this Semper agrees. Off: no request at all from then on.
 	SetVersionCheck(context.Context, *connect.Request[v1.SetVersionCheckRequest]) (*connect.Response[v1.SetVersionCheckResponse], error)
+	// Settings' "Check now" (DECISIONS 406): asks GitHub at once, by the same request as the
+	// daily check, and answers with what it learned. A check from the last minute stands. It
+	// asks nothing while the switch is off, or in a Semper that never checks.
+	CheckVersion(context.Context, *connect.Request[v1.CheckVersionRequest]) (*connect.Response[v1.CheckVersionResponse], error)
 	// Whether links show their site's own icon (DECISIONS 195): a read of the switch. The
 	// icons themselves are images the daemon serves at /siteicons/<host>, not an RPC, so
 	// the page shows them with <img> and the browser caches them.
@@ -2381,6 +2404,12 @@ func NewSemperServiceHandler(svc SemperServiceHandler, opts ...connect.HandlerOp
 		connect.WithSchema(semperServiceMethods.ByName("SetVersionCheck")),
 		connect.WithHandlerOptions(opts...),
 	)
+	semperServiceCheckVersionHandler := connect.NewUnaryHandler(
+		SemperServiceCheckVersionProcedure,
+		svc.CheckVersion,
+		connect.WithSchema(semperServiceMethods.ByName("CheckVersion")),
+		connect.WithHandlerOptions(opts...),
+	)
 	semperServiceGetSiteIconsHandler := connect.NewUnaryHandler(
 		SemperServiceGetSiteIconsProcedure,
 		svc.GetSiteIcons,
@@ -2779,6 +2808,8 @@ func NewSemperServiceHandler(svc SemperServiceHandler, opts ...connect.HandlerOp
 			semperServiceGetVersionStatusHandler.ServeHTTP(w, r)
 		case SemperServiceSetVersionCheckProcedure:
 			semperServiceSetVersionCheckHandler.ServeHTTP(w, r)
+		case SemperServiceCheckVersionProcedure:
+			semperServiceCheckVersionHandler.ServeHTTP(w, r)
 		case SemperServiceGetSiteIconsProcedure:
 			semperServiceGetSiteIconsHandler.ServeHTTP(w, r)
 		case SemperServiceSetSiteIconsProcedure:
@@ -3068,6 +3099,10 @@ func (UnimplementedSemperServiceHandler) GetVersionStatus(context.Context, *conn
 
 func (UnimplementedSemperServiceHandler) SetVersionCheck(context.Context, *connect.Request[v1.SetVersionCheckRequest]) (*connect.Response[v1.SetVersionCheckResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("semper.v1.SemperService.SetVersionCheck is not implemented"))
+}
+
+func (UnimplementedSemperServiceHandler) CheckVersion(context.Context, *connect.Request[v1.CheckVersionRequest]) (*connect.Response[v1.CheckVersionResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("semper.v1.SemperService.CheckVersion is not implemented"))
 }
 
 func (UnimplementedSemperServiceHandler) GetSiteIcons(context.Context, *connect.Request[v1.GetSiteIconsRequest]) (*connect.Response[v1.GetSiteIconsResponse], error) {

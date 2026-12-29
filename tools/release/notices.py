@@ -17,9 +17,10 @@ file. What ships:
   linked (modernc.org/libc carries musl's and netdb's this way).
 - The web app inside it: web/package.json's dependencies, and theirs, read from
   web/node_modules. Not the dev dependencies (Vite, Vitest, TypeScript).
-- The desktop apps: Electron. apps/desktop has no runtime dependencies of its
-  own. Chromium's and Node.js's notices come with Electron as
-  LICENSES.chromium.html, which the apps carry next to this file.
+- The desktop apps: Electron, and apps/desktop/package.json's dependencies with
+  theirs, the same way (what updates the app, DECISIONS 406). Chromium's and
+  Node.js's notices come with Electron as LICENSES.chromium.html, which the
+  apps carry next to this file.
 - Files from others in Semper's own code: THIRD_PARTY_NOTICES.md, as it is.
 
 A package with no license text, a license this script does not know, or a
@@ -528,7 +529,7 @@ SECTIONS = (
     "1. Files from others in Semper's own code",
     "2. Go modules in the semper program",
     "3. npm packages in the web app, inside the semper program",
-    "4. Electron, in the desktop apps only",
+    "4. Electron and npm packages, in the desktop apps only",
 )
 
 
@@ -541,9 +542,9 @@ def _block(p: Package) -> list[str]:
     return out + [""]
 
 
-def render(go_pkgs: list[Package], web_pkgs: list[Package], electron_pkg: Package, own: str) -> str:
-    """The whole file. The same packages always give the same bytes."""
-    everything = [*go_pkgs, *web_pkgs, electron_pkg]
+def render(go_pkgs: list[Package], web_pkgs: list[Package], desktop_pkgs: list[Package], own: str) -> str:
+    """The whole file. The same packages always give the same bytes. Electron is desktop_pkgs' first."""
+    everything = [*go_pkgs, *web_pkgs, *desktop_pkgs]
     w_name = max(len(p.name) for p in everything)
     w_version = max(len(p.version) for p in everything)
 
@@ -570,7 +571,7 @@ def render(go_pkgs: list[Package], web_pkgs: list[Package], electron_pkg: Packag
         *rows(web_pkgs),
         "",
         "The desktop apps:",
-        *rows([electron_pkg]),
+        *rows(desktop_pkgs),
         "",
         RULE, SECTIONS[0], RULE, "",
         own, "",
@@ -593,9 +594,11 @@ def render(go_pkgs: list[Package], web_pkgs: list[Package], electron_pkg: Packag
         "Electron's own license is below. Chromium and Node.js, inside Electron, come",
         "with their own notices in LICENSES.chromium.html, which every Semper desktop",
         "app carries next to this file, with Electron's license as LICENSE.electron.txt.",
+        "After it: the desktop app's own runtime dependencies and theirs.",
         "",
     ]
-    out += _block(electron_pkg)
+    for p in desktop_pkgs:
+        out += _block(p)
     return "\n".join(out).rstrip("\n") + "\n"
 
 
@@ -637,6 +640,8 @@ def generate(root: Path, targets: list[tuple[str, str]], go: str = "go", run: Ru
     problems += more
     electron_pkg, more = electron(root / "apps" / "desktop")
     problems += more
+    desktop_pkgs, more = npm_packages(root / "apps" / "desktop")
+    problems += more
     if problems or electron_pkg is None:
         raise NoticesError(
             "Semper cannot ship these as they are:\n"
@@ -646,8 +651,8 @@ def generate(root: Path, targets: list[tuple[str, str]], go: str = "go", run: Ru
         )
     own = clean_text((root / "THIRD_PARTY_NOTICES.md").read_bytes())
     modules = len(go_pkgs) - (1 if go_pkgs and go_pkgs[0].name == "Go standard library" else 0)
-    summary = f"{modules} Go modules and the Go standard library, {len(web_pkgs)} npm packages, Electron {electron_pkg.version}"
-    return render(go_pkgs, web_pkgs, electron_pkg, own), summary
+    summary = f"{modules} Go modules and the Go standard library, {len(web_pkgs)} npm packages in the web app, Electron {electron_pkg.version} and {len(desktop_pkgs)} npm packages in the desktop apps"
+    return render(go_pkgs, web_pkgs, [electron_pkg, *desktop_pkgs], own), summary
 
 
 def check(root: Path, targets: list[tuple[str, str]], go: str = "go", run: Runner = run_cmd) -> str:

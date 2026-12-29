@@ -60,6 +60,7 @@ import {
   GetServerInfoResponseSchema,
   GetOwnBotSetupResponseSchema,
   SetVersionCheckResponseSchema,
+  CheckVersionResponseSchema,
   GetSiteIconsResponseSchema,
   SetSiteIconsResponseSchema,
   VersionStatusSchema,
@@ -1874,6 +1875,10 @@ export function demoData(now: Date = new Date(), opts: DemoOptions = {}): Semper
     async setSiteIcons(req) {
       siteIcons = req.enabled ?? false;
       return create(SetSiteIconsResponseSchema, { siteIcons: siteIconsStatus() });
+    },
+    // The made-up GitHub says the same thing again.
+    async checkVersion() {
+      return create(CheckVersionResponseSchema, { status: versionStatus() });
     },
     async setVersionCheck(req) {
       versionCheck = req.enabled ?? false;

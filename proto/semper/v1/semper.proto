@@ -166,6 +166,10 @@ service SemperService {
   // Turns the daily check for a newer Semper on or off, kept in config.toml, so every app
   // on this Semper agrees. Off: no request at all from then on.
   rpc SetVersionCheck(SetVersionCheckRequest) returns (SetVersionCheckResponse);
+  // Settings' "Check now" (DECISIONS 406): asks GitHub at once, by the same request as the
+  // daily check, and answers with what it learned. A check from the last minute stands. It
+  // asks nothing while the switch is off, or in a Semper that never checks.
+  rpc CheckVersion(CheckVersionRequest) returns (CheckVersionResponse);
 
   // Whether links show their site's own icon (DECISIONS 195): a read of the switch. The
   // icons themselves are images the daemon serves at /siteicons/<host>, not an RPC, so
@@ -2238,6 +2242,12 @@ message SetVersionCheckRequest {
 }
 
 message SetVersionCheckResponse {
+  VersionStatus status = 1;
+}
+
+message CheckVersionRequest {}
+
+message CheckVersionResponse {
   VersionStatus status = 1;
 }
 

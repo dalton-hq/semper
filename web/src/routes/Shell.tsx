@@ -36,7 +36,8 @@ import { ShellProvider, useShell } from "../lib/shell";
 import { quickGroups, sidebarGroups } from "../lib/groups";
 import { NO_AGENTS, inboxCount, sidebarAgents } from "../lib/sidebar";
 import { useTabBadge } from "../lib/tabBadge";
-import { sidebarVersion } from "../lib/version";
+import { useAppUpdate, useFollowNewer } from "../lib/appUpdate";
+import { newerRelease, sidebarVersion } from "../lib/version";
 
 /** The layout: the sidebar of agents and one view. */
 export function Shell() {
@@ -54,6 +55,9 @@ function Layout() {
   const providerStatus = useProviderStatus();
   // A newer Semper, as the daemon last heard from GitHub (DECISIONS 157).
   const versionStatus = useVersionStatus();
+  // The desktop app fetches it and restarts into it on a click (DECISIONS 406).
+  const appUpdate = useAppUpdate();
+  useFollowNewer(newerRelease(versionStatus.data) ? versionStatus.data?.newer?.version : undefined, versionStatus.dataUpdatedAt);
   // Lab mode (DECISIONS 235): a scratch Semper says so on every screen.
   const serverInfo = useServerInfo();
   const now = useNow();
@@ -189,7 +193,8 @@ function Layout() {
         settingsOpen={settingsShown}
         demo={demo}
         lab={serverInfo.data?.lab}
-        newRelease={sidebarVersion(versionStatus.data)}
+        newRelease={sidebarVersion(versionStatus.data, appUpdate.state)}
+        onUpdate={appUpdate.restart}
       />
       {shell.sidebarOpen ? <SidebarEdge width={shell.sidebarWidth} onWidth={shell.setSidebarWidth} /> : null}
       <div className="sb-backdrop" aria-hidden="true" onClick={closeDrawer} />

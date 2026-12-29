@@ -11,3 +11,10 @@ minimumReleaseAge: 20160
 # electron-builder, for Squirrel, which Semper does not use (DECISIONS 075).
 allowBuilds:
   electron-winstaller: false
+
+# Two small packages under electron-updater that Semper does not ship as they
+# are (DECISIONS 406): npm's lazy-val comes without its license's text, and
+# argparse is only for js-yaml's command line. vendor/ has what takes their place.
+overrides:
+  electron-updater>lazy-val: file:vendor/lazy-val
+  js-yaml>argparse: file:vendor/argparse

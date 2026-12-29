@@ -1,0 +1,7 @@
+{
+  "name": "argparse",
+  "version": "2.0.1-semper",
+  "description": "Stands in for argparse, which only js-yaml's command line needs. Semper reads YAML with js-yaml's library (DECISIONS 406).",
+  "license": "Apache-2.0",
+  "main": "index.js"
+}

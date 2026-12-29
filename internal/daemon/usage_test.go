@@ -49,6 +49,44 @@ func TestSpellcheckIsTheDesktopApps(t *testing.T) {
 	}
 }
 
+// The app's update is true of the desktop app as it is (DECISIONS 406): where
+// it may ask, what it says of itself, and that nothing installs without a
+// click. When one of them changes, this fails until AppUpdate says so.
+func TestAppUpdateIsTheDesktopApps(t *testing.T) {
+	read := func(name string) string {
+		b, err := os.ReadFile("../../apps/desktop/src/" + name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return string(b)
+	}
+	rules, engine := read("update.ts"), read("updater.ts")
+	for _, want := range []string{`"/dalton-hq/semper/releases"`, `u.hostname === "github.com"`, `".githubusercontent.com"`, "\"User-Agent\": `semper/${version}`"} {
+		if !strings.Contains(rules, want) {
+			t.Errorf("update.ts no longer has %s: change AppUpdate", want)
+		}
+	}
+	for _, want := range []string{"autoInstallOnAppQuit = false", "autoDownload = false"} {
+		if !strings.Contains(engine, want) {
+			t.Errorf("updater.ts no longer has %s: change AppUpdate", want)
+		}
+	}
+	for goos, cache := range map[string]string{"darwin": "~/Library/Caches/", "windows": "~/AppData/Local/", "linux": "~/.cache/"} {
+		tool := AppUpdate(goos, "0.1.0")
+		if err := tool.Check(); err != nil {
+			t.Fatal(err)
+		}
+		if !tool.DesktopOnly || len(tool.Hosts) != 2 || tool.Identity[0].Value != "semper/0.1.0" || !strings.HasPrefix(tool.Files[0].Path, cache) {
+			t.Errorf("%s: %+v", goos, tool)
+		}
+		for _, c := range tool.Reads {
+			if !c.Uncounted {
+				t.Errorf("%s: the app's request is not counted by the daemon", c.Key)
+			}
+		}
+	}
+}
+
 func TestThisComputerNamesTheServerAndTheSocket(t *testing.T) {
 	tool := ThisComputer(7724)
 	if err := tool.Check(); err != nil {

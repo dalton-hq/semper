@@ -21,6 +21,9 @@ const (
 	// that slept still checks within the hour once a day has passed, which a
 	// 24 h timer would not: timers stop while the computer sleeps.
 	DefaultTick = time.Hour
+	// againAfter is how long an answer stands when a person asks for a check
+	// (CheckNow): pressing twice sends one request.
+	againAfter = time.Minute
 )
 
 // WhyNotDev is what a development build says instead of checking.
@@ -79,6 +82,8 @@ type Checker struct {
 	release bool
 	whyNot  string
 	wake    chan struct{}
+
+	asking sync.Mutex // held while a GET is on its way: one at a time
 
 	mu        sync.Mutex
 	enabled   bool
@@ -208,14 +213,44 @@ func (c *Checker) Run(ctx context.Context) {
 func (c *Checker) now() time.Time { return c.o.Now().Round(0) }
 
 func (c *Checker) checkIfDue(ctx context.Context) {
+	c.asking.Lock()
+	defer c.asking.Unlock()
 	c.mu.Lock()
 	now := c.now()
 	due := c.tried.IsZero() || now.Sub(c.tried) >= c.o.Every || now.Before(c.tried)
-	if !c.enabled || !due {
-		c.mu.Unlock()
-		return
+	due = due && c.enabled
+	c.mu.Unlock()
+	if due {
+		_ = c.ask(ctx) // "no news": logged once, and shown nowhere
 	}
-	c.tried, c.busy = now, true
+}
+
+// CheckNow asks GitHub at once, because a person pressed Check now (DECISIONS
+// 406), and says what it learned. An answer from the last minute stands. It
+// asks nothing while the switch is off, or when this Semper never checks. A
+// failure is returned, and what was known before it stands.
+func (c *Checker) CheckNow(ctx context.Context) (Status, error) {
+	if c.whyNot != "" {
+		return c.Status(), nil
+	}
+	c.asking.Lock()
+	defer c.asking.Unlock()
+	c.mu.Lock()
+	since := c.now().Sub(c.checkedAt)
+	stands := !c.checkedAt.IsZero() && since >= 0 && since < againAfter
+	enabled := c.enabled
+	c.mu.Unlock()
+	if !enabled || stands {
+		return c.Status(), nil
+	}
+	err := c.ask(ctx)
+	return c.Status(), err
+}
+
+// ask makes the one GET and keeps what it says. The caller holds asking.
+func (c *Checker) ask(ctx context.Context) error {
+	c.mu.Lock()
+	c.tried, c.busy = c.now(), true
 	c.mu.Unlock()
 
 	rel, err := c.o.Fetch(ctx)
@@ -228,13 +263,13 @@ func (c *Checker) checkIfDue(ctx context.Context) {
 	c.busy = false
 	if err != nil {
 		if ctx.Err() != nil {
-			return // Semper is stopping
+			return err // Semper is stopping, or the page is gone
 		}
 		if why := reason(err); why != c.logged {
 			c.logged = why
 			c.o.Logger.Debug("no news about a newer Semper", "reason", why, "err", err)
 		}
-		return
+		return err
 	}
 	c.logged = ""
 	c.checkedAt = c.now()
@@ -243,9 +278,10 @@ func (c *Checker) checkIfDue(ctx context.Context) {
 			c.o.Logger.Info("a newer Semper is out", "version", rel.Version, "running", Shown(c.o.Running), "page", ReleasePage)
 		}
 		c.newer = &rel
-		return
+		return nil
 	}
 	c.newer = nil
+	return nil
 }
 
 // heard tells the watcher what the latest release turns off, outside the lock.

@@ -466,11 +466,12 @@ GO_PKGS = [
 ]
 WEB_PKGS = [notices.Package("react", "19.3.1", "MIT", (lf("LICENSE", "React's MIT", "MIT"), lf("NOTICE", "React notice", "NOTICE")))]
 ELECTRON = notices.Package("Electron", "44.10.1", "MIT", (lf("LICENSE", "Electron's MIT", "MIT"),))
+DESKTOP_PKGS = [ELECTRON, notices.Package("electron-updater", "6.8.11", "MIT", (lf("LICENSE", "The updater's MIT", "MIT"),))]
 
 
 class RenderTest(unittest.TestCase):
     def render(self):
-        return notices.render(GO_PKGS, WEB_PKGS, ELECTRON, "# Third-party notices\n\nLobeHub MIT.\n")
+        return notices.render(GO_PKGS, WEB_PKGS, DESKTOP_PKGS, "# Third-party notices\n\nLobeHub MIT.\n")
 
     def test_lists_every_package_then_each_text_in_full(self):
         out = self.render()
@@ -481,7 +482,8 @@ class RenderTest(unittest.TestCase):
         self.assertRegex(out, r"connectrpc\.com/connect +v1\.18\.1 +Apache-2\.0\n")
         self.assertRegex(out, r"react +19\.3\.1 +MIT\n")
         self.assertRegex(out, r"Electron +44\.10\.1 +MIT\n")
-        for text in ["Go license", "Apache text", "React's MIT", "React notice", "Electron's MIT", "LobeHub MIT."]:
+        self.assertRegex(out, r"electron-updater +6\.8\.11 +MIT\n")
+        for text in ["Go license", "Apache text", "React's MIT", "React notice", "Electron's MIT", "The updater's MIT", "LobeHub MIT."]:
             self.assertIn(text, out)
         # Sections in order: Semper's own files from others, Go, the web app, Electron.
         order = [out.index(s) for s in ["1. Files from others in Semper's own code", "2. Go modules", "3. npm packages", "4. Electron"]]
@@ -495,8 +497,8 @@ class RenderTest(unittest.TestCase):
 
 class CheckTest(Fixture):
     def test_a_stale_file_names_the_packages_that_changed(self):
-        new = notices.render(GO_PKGS, WEB_PKGS, ELECTRON, "notes")
-        old = notices.render(GO_PKGS[:1], WEB_PKGS, ELECTRON, "notes")
+        new = notices.render(GO_PKGS, WEB_PKGS, DESKTOP_PKGS, "notes")
+        old = notices.render(GO_PKGS[:1], WEB_PKGS, DESKTOP_PKGS, "notes")
         path = self.write(self.tmp / "THIRD_PARTY_LICENSES.txt", old)
         msg = notices.stale(path, new)
         self.assertIn("is out of date", msg)
@@ -508,8 +510,8 @@ class CheckTest(Fixture):
         self.assertIn("make notices", notices.stale(self.tmp / "nope.txt", "x\n"))
 
     def test_a_text_only_change_is_stale_too(self):
-        new = notices.render(GO_PKGS, WEB_PKGS, ELECTRON, "notes v2")
-        old = self.write(self.tmp / "old.txt", notices.render(GO_PKGS, WEB_PKGS, ELECTRON, "notes v1"))
+        new = notices.render(GO_PKGS, WEB_PKGS, DESKTOP_PKGS, "notes v2")
+        old = self.write(self.tmp / "old.txt", notices.render(GO_PKGS, WEB_PKGS, DESKTOP_PKGS, "notes v1"))
         self.assertIn("make notices", notices.stale(old, new))
 
 

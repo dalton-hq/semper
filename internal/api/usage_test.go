@@ -32,6 +32,7 @@ func usageTools() []usage.Tool {
 		{ID: "version-check", Name: "GitHub release check", Section: usage.Semper, Reads: []usage.Call{{Key: "GET /repos/x/releases/latest"}}},
 		{ID: "ask-anthropic", Name: "Ask, Anthropic", Section: usage.Semper},
 		{ID: "ask-local", Name: "Ask, local", Section: usage.Semper},
+		{ID: "app-update", Name: "Desktop app update", Section: usage.Semper, DesktopOnly: true},
 		{ID: "this-computer", Name: "This computer", Section: usage.Computer, Inbound: []usage.Inbound{{Address: "127.0.0.1:7724"}}},
 	}
 }
@@ -57,8 +58,8 @@ func TestGetUsageJoinsDeclarationsAndCounts(t *testing.T) {
 	if !u.StartedAt.AsTime().Equal(now) || u.Os != "darwin" || u.Demo {
 		t.Errorf("started %v, os %q, demo %v", u.StartedAt.AsTime(), u.Os, u.Demo)
 	}
-	if len(u.Tools) != 6 {
-		t.Fatalf("tools = %d, want 6", len(u.Tools))
+	if len(u.Tools) != 7 {
+		t.Fatalf("tools = %d, want 7", len(u.Tools))
 	}
 	g := u.Tools[0]
 	if g.Id != "testbot" || g.Section != semperv1.UsageSection_USAGE_SECTION_PLATFORM || !g.Active {
@@ -84,6 +85,9 @@ func TestGetUsageJoinsDeclarationsAndCounts(t *testing.T) {
 	}
 	if v := u.Tools[2]; !v.Active {
 		t.Errorf("the version check is on: %+v", v)
+	}
+	if a := u.Tools[5]; !a.Active || !a.DesktopAppOnly {
+		t.Errorf("the app updates itself while the check is on: %+v", a)
 	}
 	if a := u.Tools[3]; a.Active {
 		t.Error("no Ask model is set up")
@@ -121,6 +125,9 @@ func TestGetUsageSaysWhyTheCheckIsOffAndWhereTheModelRuns(t *testing.T) {
 	v := res.Msg.Tools[2]
 	if v.Active || v.WhyOff != "The demo does not check for new versions." {
 		t.Errorf("version check = active %v, why %q", v.Active, v.WhyOff)
+	}
+	if a := res.Msg.Tools[5]; a.Active || a.WhyOff != v.WhyOff {
+		t.Errorf("the app's update follows the check: active %v, why %q", a.Active, a.WhyOff)
 	}
 	if a, l := res.Msg.Tools[3], res.Msg.Tools[4]; a.Active || !l.Active || l.Address != "http://127.0.0.1:11434/v1" {
 		t.Errorf("anthropic active %v, local active %v at %q", a.Active, l.Active, l.Address)

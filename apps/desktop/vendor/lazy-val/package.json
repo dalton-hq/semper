@@ -1,0 +1,7 @@
+{
+  "name": "lazy-val",
+  "version": "1.0.5-semper",
+  "description": "Semper's own Lazy for electron-updater: npm's lazy-val comes without the text of its license (DECISIONS 406).",
+  "license": "Apache-2.0",
+  "main": "index.js"
+}

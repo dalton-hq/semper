@@ -126,7 +126,7 @@ If you try one of the untested ones, tell us how it goes in an [issue](https://g
 - **Keys stay in your keychain.** Each goes only to its own platform's address, never after a redirect, and never into a log.
 - **Only the front door each platform offers.** Semper uses official APIs, or connectors you add yourself. It never reads another app's sign-in and never calls a private API. If a platform's maker asks us to stop, we switch it off.
 - **Nothing on the public internet.** Grok Bot reaches Semper over your own Tailscale network, with a key you can change at any time. The platforms that come soon need a public address for one door. It stays closed until you turn one of them on, and [CONNECTOR.md](docs/CONNECTOR.md) says exactly what is visible to whom.
-- **No telemetry.** Once a day Semper asks GitHub if there is a newer release, with nothing about you in the request. Settings turns that off.
+- **No telemetry.** Once a day Semper asks GitHub if there is a newer release, with nothing about you in the request. When there is one, the app downloads it from GitHub. Settings turns both off.
 - **See for yourself.** Settings, Usage lists every address Semper talks to and every call it makes, with a count.
 
 Found a security problem? See [SECURITY.md](SECURITY.md).
@@ -167,7 +167,7 @@ From the [newest release](https://github.com/dalton-hq/semper/releases/latest):
 
 To check a download, take the `checksums.txt` that names it from the same release: `sha256sum --ignore-missing -c <file>` (on macOS: `shasum -a 256 --ignore-missing -c <file>`).
 
-Semper looks for a new release once a day and says so in its sidebar. Settings, Version then shows the line that updates yours. `semper update` does it for the command. `curl -fsSL https://github.com/dalton-hq/semper/releases/latest/download/install.sh | sh -s -- --uninstall` says what goes, then asks. Your data in `~/.semper` stays. Before you uninstall, run `semper connect --remove`, and take `semper bot run` out of your scripts and cron jobs: a line that starts with it does not run without Semper.
+Semper looks for a new release once a day. The app gets it by itself, and its sidebar says when it is ready: click **Restart to update**. Nothing installs without that click. Version 0.1.0 cannot do this yet: update it once with the install line at the top, or with a new download. For the command, run `semper update`. Settings, Version has both, and **Check now**. `curl -fsSL https://github.com/dalton-hq/semper/releases/latest/download/install.sh | sh -s -- --uninstall` says what goes, then asks. Your data in `~/.semper` stays. Before you uninstall, run `semper connect --remove`, and take `semper bot run` out of your scripts and cron jobs: a line that starts with it does not run without Semper.
 
 ## Work on Semper
 

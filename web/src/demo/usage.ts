@@ -40,7 +40,7 @@ export function demoUsage(started: Date, now: Date, providers: readonly Provider
     let active = false;
     let whyOff = "";
     if (t.section === UsageSection.PLATFORM) active = p !== undefined && p.credentialSource !== "";
-    else if (t.id === "version-check") {
+    else if (t.id === "version-check" || t.id === "app-update") {
       active = version.checkEnabled && version.whyNot === "";
       whyOff = version.whyNot || (version.checkEnabled ? "" : "Off in Settings, Version.");
     } else if (t.id === "spellcheck" || t.id === "this-computer") active = true;

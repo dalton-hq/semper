@@ -14,6 +14,7 @@ What a release holds:
 | `semper_checksums.txt`, a copy of `semper_<version>_checksums.txt` under a name that never changes: the install command reads the newest version from it | the draft job: `release.py stable` | CI |
 | `install.sh`, a copy of `internal/install/install.sh`: the install command runs it from the newest release | the draft job | CI |
 | `Semper-<version>-mac-arm64.dmg`, `Semper-mac-arm64.dmg`, `Semper_<version>_mac_checksums.txt` | `make desktop-app` (DECISIONS 053, 143), signed with the maintainers' Developer ID and notarized, then `release.py stable` | CI, macOS, when the five Mac secrets are set (section C). Else a maintainer's Mac, by hand (step 8) |
+| What an installed app updates from: `latest.yml` and `Semper-<version>-win-x64.exe.blockmap`, `latest-linux.yml`, `latest-linux-arm64.yml`, `latest-mac.yml`, `Semper-<version>-mac-arm64.zip` and its `.blockmap` | the same builds (DECISIONS 406) | with the apps above |
 
 The version comes from the tag: `v0.1.0` is `0.1.0`. CI runs `tools/release/release.py build --require-tag`, which refuses anything but a clean tagged commit.
 
@@ -25,6 +26,13 @@ The version comes from the tag: `v0.1.0` is `0.1.0`. CI runs `tools/release/rele
 - **It is in every `semper` too:** `semper update` runs the copy inside the program (DECISIONS 377). So an old Semper updates with its old script: keep the names above for good.
 - **It takes only a Mac app signed by Dalton's Apple team and accepted by macOS.** An ad hoc DMG is refused with one sentence. The team is written in `signed()` in the script: change it there if the maintainers' Apple team ever changes, one release before the new team signs.
 - **To try it on files that are not published,** serve them the way GitHub does and name that place in `SEMPER_RELEASES`. Only the tests, CI and this guide use it (step 9 has the commands). It needs `--app-dir` or `--bin-dir`: then the script cannot reach the Semper you use.
+
+**Restart to update.** From the release after the first one that has it, an installed app gets the newest release by itself and installs it on a click (DECISIONS 406). It takes `latest*.yml` from the release marked latest, and the files that list names.
+
+- **A release without them, or with a wrong one, breaks the click for everyone on an older Semper.** `release.py stable` checks each list against the files next to it and stops, so run it, and upload what it checked.
+- **A Semper whose updater is broken cannot be fixed by an update.** People then have to download by hand. So run `make desktop-update-check` before each release: on a Mac with the Developer ID it updates a trial app for real, twice, from a stand-in for GitHub on this computer, and never touches the Semper you use.
+- **Never take a published release's files away or replace them.** Someone may be downloading them. Publish the next one.
+- **Keep the signer.** macOS updates an app only to one with the same signer: an app signed by another Apple team is refused.
 
 **Third-party licenses.** Every build carries `THIRD_PARTY_LICENSES.txt`, the licenses of the code from others inside it (DECISIONS 161): each `semper` archive next to the program, the Windows and Linux apps next to the executable, the Mac app in `Contents/Resources`, with Electron's `LICENSE.electron.txt` and Chromium's `LICENSES.chromium.html` beside it in the apps. The program serves it too, at `/licenses.txt` (Settings, Version, Open-source licenses). The file is committed at `internal/licenses/THIRD_PARTY_LICENSES.txt`; `make notices` writes it, and `make check`, `make release` and `make desktop-app` stop when it is stale or when a dependency has no license text, an unknown license or a copyleft one. The message names each package. See `THIRD_PARTY_NOTICES.md` for where it ships.
 
@@ -129,15 +137,12 @@ What each setting is:
 
    ```sh
    git checkout v0.1.0
-   make desktop-app
-   rm -rf dist/mac && mkdir -p dist/mac
-   cp apps/desktop/out/Semper.dmg dist/mac/Semper-0.1.0-mac-arm64.dmg
-   python3 tools/release/release.py stable dist/mac --version 0.1.0   # adds Semper-mac-arm64.dmg and Semper_0.1.0_mac_checksums.txt
+   make release-mac    # signs, notarizes, and fills dist/mac: the DMG twice, its checksums, and what installed apps update from
    gh release upload v0.1.0 dist/mac/*
    git checkout main
    ```
 
-   With the Developer ID and `SEMPER_NOTARY_PROFILE` set (section C), `make desktop-app` signs and notarizes it here, and ends with `Gatekeeper accepts Semper.dmg`. Do not upload one that did not end that way: macOS stops it on every other Mac, and the install command refuses it.
+   With the Developer ID and `SEMPER_NOTARY_PROFILE` set (section C), `make release-mac` signs and notarizes it here, and stops when the app is not notarized. Its build ends with `Gatekeeper accepts Semper.dmg`. Do not upload one that did not end that way: macOS stops it on every other Mac, and the install command refuses it.
 
    Before you publish, download `Semper-mac-arm64.dmg` from the draft with a browser, so it carries the quarantine flag, and open it. It opens with no warning. If macOS stops it or calls it "damaged", the signature broke on the way: do not publish, and build it again.
 
@@ -171,6 +176,6 @@ What each setting is:
 ## Not automated yet
 
 - **Signing.** The Mac app is signed and notarized (section C). The Windows installer is not signed: it needs Azure Artifact Signing or a certificate. The `semper` command in the archives is not signed or notarized either: the install command checks its SHA-256, and macOS does not stop what `curl` downloads.
-- **Updates from inside the app.** Semper says when a newer release is out and gives the one line that installs it: `semper update`, brew's, or the install command (DECISIONS 157, 377). A person runs it. The Windows and Linux apps are a new download.
+- **Trying the update on Windows and Linux.** `make desktop-update-check` is for a Mac. An AppImage was tried by hand in a container, Windows and the `.deb` never. After publishing, click Restart to update once on each.
 - **An app for Intel Macs.** Intel Macs use the `darwin_amd64` command for now.
 - **The Homebrew tap, Scoop and winget**.

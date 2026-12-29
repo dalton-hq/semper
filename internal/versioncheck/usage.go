@@ -25,7 +25,7 @@ func Usage(version string) usage.Tool {
 		SignIn:   "None.",
 		Reads: []usage.Call{{Key: latestRoute, What: "Semper's newest published release, never a draft or a pre-release, and any line in its notes that starts " +
 			OffKey + ": the remote off switch, which turns a provider off in every Semper that checks, until a later release drops the line.",
-			When: usage.Duration(DefaultFirstDelay) + " after Semper starts, then at most " + usage.Every(DefaultEvery) + " (it looks " + usage.Every(DefaultTick) + ")."}},
+			When: usage.Duration(DefaultFirstDelay) + " after Semper starts, then at most " + usage.Every(DefaultEvery) + " (it looks " + usage.Every(DefaultTick) + "), and when you press Check now."}},
 		Never: []usage.Never{
 			{Key: "A credential, a cookie, a query", Why: "The request carries only the two headers below."},
 			{Key: "A development build, the demo", Why: "They do not check."},

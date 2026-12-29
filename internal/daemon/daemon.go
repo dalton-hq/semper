@@ -14,9 +14,11 @@ import (
 	"net/http"
 	"net/http/httputil"
 	"net/url"
+	"path"
 	"path/filepath"
 	"runtime"
 	"strconv"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"syscall"
@@ -521,7 +523,9 @@ func Run(ctx context.Context, o Options) error {
 		devCtl.startIfPaired(ctx)
 		defer devCtl.stop()
 	}
-	srv := &http.Server{Handler: guard.Wrap(mux, pages), ReadHeaderTimeout: 10 * time.Second}
+	closing, hangUp := context.WithCancel(ctx)
+	defer hangUp()
+	srv := &http.Server{Handler: endWatching(closing, guard.Wrap(mux, pages)), ReadHeaderTimeout: 10 * time.Second}
 	ctrl := &http.Server{Handler: controlHandler(guard, svc, bots.handler()), ReadHeaderTimeout: 10 * time.Second}
 
 	wg.Add(2)
@@ -544,6 +548,7 @@ func Run(ctx context.Context, o Options) error {
 	if off != nil {
 		off.sayWhatStaysOn()
 	}
+	hangUp()
 	shut, cancel := context.WithTimeout(context.Background(), shutTime)
 	defer cancel()
 	srv.Shutdown(shut)
@@ -554,6 +559,21 @@ func Run(ctx context.Context, o Options) error {
 
 // shutTime is how long the calls on their way have when Semper closes.
 const shutTime = 5 * time.Second
+
+// endWatching ends the calls that only watch (WatchEvents and its like) when
+// Semper closes. An open page's never end by themselves, and one alone would
+// hold Semper open for all of shutTime. Every other call may finish.
+func endWatching(closing context.Context, h http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if strings.HasPrefix(path.Base(r.URL.Path), "Watch") {
+			ctx, cancel := context.WithCancel(r.Context())
+			defer cancel()
+			defer context.AfterFunc(closing, cancel)()
+			r = r.WithContext(ctx)
+		}
+		h.ServeHTTP(w, r)
+	})
+}
 
 // siteIconsAPI is the switch for the API, nil when there is no fetcher.
 func siteIconsAPI(s *siteicon.Service) api.SiteIcons {

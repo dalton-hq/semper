@@ -14458,6 +14458,86 @@ func (x *SetVersionCheckResponse) GetStatus() *VersionStatus {
 	return nil
 }
 
+type CheckVersionRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CheckVersionRequest) Reset() {
+	*x = CheckVersionRequest{}
+	mi := &file_semper_v1_semper_proto_msgTypes[156]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CheckVersionRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CheckVersionRequest) ProtoMessage() {}
+
+func (x *CheckVersionRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_semper_v1_semper_proto_msgTypes[156]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CheckVersionRequest.ProtoReflect.Descriptor instead.
+func (*CheckVersionRequest) Descriptor() ([]byte, []int) {
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{156}
+}
+
+type CheckVersionResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Status        *VersionStatus         `protobuf:"bytes,1,opt,name=status,proto3" json:"status,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CheckVersionResponse) Reset() {
+	*x = CheckVersionResponse{}
+	mi := &file_semper_v1_semper_proto_msgTypes[157]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CheckVersionResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CheckVersionResponse) ProtoMessage() {}
+
+func (x *CheckVersionResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_semper_v1_semper_proto_msgTypes[157]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CheckVersionResponse.ProtoReflect.Descriptor instead.
+func (*CheckVersionResponse) Descriptor() ([]byte, []int) {
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{157}
+}
+
+func (x *CheckVersionResponse) GetStatus() *VersionStatus {
+	if x != nil {
+		return x.Status
+	}
+	return nil
+}
+
 type GetSiteIconsRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	unknownFields protoimpl.UnknownFields
@@ -14466,7 +14546,7 @@ type GetSiteIconsRequest struct {
 
 func (x *GetSiteIconsRequest) Reset() {
 	*x = GetSiteIconsRequest{}
-	mi := &file_semper_v1_semper_proto_msgTypes[156]
+	mi := &file_semper_v1_semper_proto_msgTypes[158]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -14478,7 +14558,7 @@ func (x *GetSiteIconsRequest) String() string {
 func (*GetSiteIconsRequest) ProtoMessage() {}
 
 func (x *GetSiteIconsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[156]
+	mi := &file_semper_v1_semper_proto_msgTypes[158]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -14491,7 +14571,7 @@ func (x *GetSiteIconsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetSiteIconsRequest.ProtoReflect.Descriptor instead.
 func (*GetSiteIconsRequest) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{156}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{158}
 }
 
 type GetSiteIconsResponse struct {
@@ -14503,7 +14583,7 @@ type GetSiteIconsResponse struct {
 
 func (x *GetSiteIconsResponse) Reset() {
 	*x = GetSiteIconsResponse{}
-	mi := &file_semper_v1_semper_proto_msgTypes[157]
+	mi := &file_semper_v1_semper_proto_msgTypes[159]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -14515,7 +14595,7 @@ func (x *GetSiteIconsResponse) String() string {
 func (*GetSiteIconsResponse) ProtoMessage() {}
 
 func (x *GetSiteIconsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[157]
+	mi := &file_semper_v1_semper_proto_msgTypes[159]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -14528,7 +14608,7 @@ func (x *GetSiteIconsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetSiteIconsResponse.ProtoReflect.Descriptor instead.
 func (*GetSiteIconsResponse) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{157}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{159}
 }
 
 func (x *GetSiteIconsResponse) GetSiteIcons() *SiteIcons {
@@ -14547,7 +14627,7 @@ type SetSiteIconsRequest struct {
 
 func (x *SetSiteIconsRequest) Reset() {
 	*x = SetSiteIconsRequest{}
-	mi := &file_semper_v1_semper_proto_msgTypes[158]
+	mi := &file_semper_v1_semper_proto_msgTypes[160]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -14559,7 +14639,7 @@ func (x *SetSiteIconsRequest) String() string {
 func (*SetSiteIconsRequest) ProtoMessage() {}
 
 func (x *SetSiteIconsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[158]
+	mi := &file_semper_v1_semper_proto_msgTypes[160]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -14572,7 +14652,7 @@ func (x *SetSiteIconsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetSiteIconsRequest.ProtoReflect.Descriptor instead.
 func (*SetSiteIconsRequest) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{158}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{160}
 }
 
 func (x *SetSiteIconsRequest) GetEnabled() bool {
@@ -14591,7 +14671,7 @@ type SetSiteIconsResponse struct {
 
 func (x *SetSiteIconsResponse) Reset() {
 	*x = SetSiteIconsResponse{}
-	mi := &file_semper_v1_semper_proto_msgTypes[159]
+	mi := &file_semper_v1_semper_proto_msgTypes[161]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -14603,7 +14683,7 @@ func (x *SetSiteIconsResponse) String() string {
 func (*SetSiteIconsResponse) ProtoMessage() {}
 
 func (x *SetSiteIconsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[159]
+	mi := &file_semper_v1_semper_proto_msgTypes[161]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -14616,7 +14696,7 @@ func (x *SetSiteIconsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetSiteIconsResponse.ProtoReflect.Descriptor instead.
 func (*SetSiteIconsResponse) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{159}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{161}
 }
 
 func (x *SetSiteIconsResponse) GetSiteIcons() *SiteIcons {
@@ -14640,7 +14720,7 @@ type SiteIcons struct {
 
 func (x *SiteIcons) Reset() {
 	*x = SiteIcons{}
-	mi := &file_semper_v1_semper_proto_msgTypes[160]
+	mi := &file_semper_v1_semper_proto_msgTypes[162]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -14652,7 +14732,7 @@ func (x *SiteIcons) String() string {
 func (*SiteIcons) ProtoMessage() {}
 
 func (x *SiteIcons) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[160]
+	mi := &file_semper_v1_semper_proto_msgTypes[162]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -14665,7 +14745,7 @@ func (x *SiteIcons) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SiteIcons.ProtoReflect.Descriptor instead.
 func (*SiteIcons) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{160}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{162}
 }
 
 func (x *SiteIcons) GetEnabled() bool {
@@ -14711,7 +14791,7 @@ type VersionStatus struct {
 
 func (x *VersionStatus) Reset() {
 	*x = VersionStatus{}
-	mi := &file_semper_v1_semper_proto_msgTypes[161]
+	mi := &file_semper_v1_semper_proto_msgTypes[163]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -14723,7 +14803,7 @@ func (x *VersionStatus) String() string {
 func (*VersionStatus) ProtoMessage() {}
 
 func (x *VersionStatus) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[161]
+	mi := &file_semper_v1_semper_proto_msgTypes[163]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -14736,7 +14816,7 @@ func (x *VersionStatus) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VersionStatus.ProtoReflect.Descriptor instead.
 func (*VersionStatus) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{161}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{163}
 }
 
 func (x *VersionStatus) GetVersion() string {
@@ -14805,7 +14885,7 @@ type NewRelease struct {
 
 func (x *NewRelease) Reset() {
 	*x = NewRelease{}
-	mi := &file_semper_v1_semper_proto_msgTypes[162]
+	mi := &file_semper_v1_semper_proto_msgTypes[164]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -14817,7 +14897,7 @@ func (x *NewRelease) String() string {
 func (*NewRelease) ProtoMessage() {}
 
 func (x *NewRelease) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[162]
+	mi := &file_semper_v1_semper_proto_msgTypes[164]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -14830,7 +14910,7 @@ func (x *NewRelease) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NewRelease.ProtoReflect.Descriptor instead.
 func (*NewRelease) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{162}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{164}
 }
 
 func (x *NewRelease) GetVersion() string {
@@ -14897,7 +14977,7 @@ type OfficialSetup struct {
 
 func (x *OfficialSetup) Reset() {
 	*x = OfficialSetup{}
-	mi := &file_semper_v1_semper_proto_msgTypes[163]
+	mi := &file_semper_v1_semper_proto_msgTypes[165]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -14909,7 +14989,7 @@ func (x *OfficialSetup) String() string {
 func (*OfficialSetup) ProtoMessage() {}
 
 func (x *OfficialSetup) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[163]
+	mi := &file_semper_v1_semper_proto_msgTypes[165]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -14922,7 +15002,7 @@ func (x *OfficialSetup) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use OfficialSetup.ProtoReflect.Descriptor instead.
 func (*OfficialSetup) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{163}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{165}
 }
 
 func (x *OfficialSetup) GetAvailable() bool {
@@ -15042,7 +15122,7 @@ type OfficialTailscale struct {
 
 func (x *OfficialTailscale) Reset() {
 	*x = OfficialTailscale{}
-	mi := &file_semper_v1_semper_proto_msgTypes[164]
+	mi := &file_semper_v1_semper_proto_msgTypes[166]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -15054,7 +15134,7 @@ func (x *OfficialTailscale) String() string {
 func (*OfficialTailscale) ProtoMessage() {}
 
 func (x *OfficialTailscale) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[164]
+	mi := &file_semper_v1_semper_proto_msgTypes[166]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -15067,7 +15147,7 @@ func (x *OfficialTailscale) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use OfficialTailscale.ProtoReflect.Descriptor instead.
 func (*OfficialTailscale) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{164}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{166}
 }
 
 func (x *OfficialTailscale) GetInstalled() bool {
@@ -15114,7 +15194,7 @@ type OfficialAgent struct {
 
 func (x *OfficialAgent) Reset() {
 	*x = OfficialAgent{}
-	mi := &file_semper_v1_semper_proto_msgTypes[165]
+	mi := &file_semper_v1_semper_proto_msgTypes[167]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -15126,7 +15206,7 @@ func (x *OfficialAgent) String() string {
 func (*OfficialAgent) ProtoMessage() {}
 
 func (x *OfficialAgent) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[165]
+	mi := &file_semper_v1_semper_proto_msgTypes[167]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -15139,7 +15219,7 @@ func (x *OfficialAgent) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use OfficialAgent.ProtoReflect.Descriptor instead.
 func (*OfficialAgent) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{165}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{167}
 }
 
 func (x *OfficialAgent) GetKey() string {
@@ -15200,7 +15280,7 @@ type GetOfficialSetupRequest struct {
 
 func (x *GetOfficialSetupRequest) Reset() {
 	*x = GetOfficialSetupRequest{}
-	mi := &file_semper_v1_semper_proto_msgTypes[166]
+	mi := &file_semper_v1_semper_proto_msgTypes[168]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -15212,7 +15292,7 @@ func (x *GetOfficialSetupRequest) String() string {
 func (*GetOfficialSetupRequest) ProtoMessage() {}
 
 func (x *GetOfficialSetupRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[166]
+	mi := &file_semper_v1_semper_proto_msgTypes[168]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -15225,7 +15305,7 @@ func (x *GetOfficialSetupRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetOfficialSetupRequest.ProtoReflect.Descriptor instead.
 func (*GetOfficialSetupRequest) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{166}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{168}
 }
 
 func (x *GetOfficialSetupRequest) GetCheckTailscale() bool {
@@ -15244,7 +15324,7 @@ type GetOfficialSetupResponse struct {
 
 func (x *GetOfficialSetupResponse) Reset() {
 	*x = GetOfficialSetupResponse{}
-	mi := &file_semper_v1_semper_proto_msgTypes[167]
+	mi := &file_semper_v1_semper_proto_msgTypes[169]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -15256,7 +15336,7 @@ func (x *GetOfficialSetupResponse) String() string {
 func (*GetOfficialSetupResponse) ProtoMessage() {}
 
 func (x *GetOfficialSetupResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[167]
+	mi := &file_semper_v1_semper_proto_msgTypes[169]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -15269,7 +15349,7 @@ func (x *GetOfficialSetupResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetOfficialSetupResponse.ProtoReflect.Descriptor instead.
 func (*GetOfficialSetupResponse) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{167}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{169}
 }
 
 func (x *GetOfficialSetupResponse) GetSetup() *OfficialSetup {
@@ -15289,7 +15369,7 @@ type SetUpOfficialRequest struct {
 
 func (x *SetUpOfficialRequest) Reset() {
 	*x = SetUpOfficialRequest{}
-	mi := &file_semper_v1_semper_proto_msgTypes[168]
+	mi := &file_semper_v1_semper_proto_msgTypes[170]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -15301,7 +15381,7 @@ func (x *SetUpOfficialRequest) String() string {
 func (*SetUpOfficialRequest) ProtoMessage() {}
 
 func (x *SetUpOfficialRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[168]
+	mi := &file_semper_v1_semper_proto_msgTypes[170]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -15314,7 +15394,7 @@ func (x *SetUpOfficialRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetUpOfficialRequest.ProtoReflect.Descriptor instead.
 func (*SetUpOfficialRequest) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{168}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{170}
 }
 
 func (x *SetUpOfficialRequest) GetNewKey() bool {
@@ -15335,7 +15415,7 @@ type SetUpOfficialResponse struct {
 
 func (x *SetUpOfficialResponse) Reset() {
 	*x = SetUpOfficialResponse{}
-	mi := &file_semper_v1_semper_proto_msgTypes[169]
+	mi := &file_semper_v1_semper_proto_msgTypes[171]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -15347,7 +15427,7 @@ func (x *SetUpOfficialResponse) String() string {
 func (*SetUpOfficialResponse) ProtoMessage() {}
 
 func (x *SetUpOfficialResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[169]
+	mi := &file_semper_v1_semper_proto_msgTypes[171]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -15360,7 +15440,7 @@ func (x *SetUpOfficialResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetUpOfficialResponse.ProtoReflect.Descriptor instead.
 func (*SetUpOfficialResponse) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{169}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{171}
 }
 
 func (x *SetUpOfficialResponse) GetSetup() *OfficialSetup {
@@ -15394,7 +15474,7 @@ type SetOfficialAgentRequest struct {
 
 func (x *SetOfficialAgentRequest) Reset() {
 	*x = SetOfficialAgentRequest{}
-	mi := &file_semper_v1_semper_proto_msgTypes[170]
+	mi := &file_semper_v1_semper_proto_msgTypes[172]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -15406,7 +15486,7 @@ func (x *SetOfficialAgentRequest) String() string {
 func (*SetOfficialAgentRequest) ProtoMessage() {}
 
 func (x *SetOfficialAgentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[170]
+	mi := &file_semper_v1_semper_proto_msgTypes[172]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -15419,7 +15499,7 @@ func (x *SetOfficialAgentRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetOfficialAgentRequest.ProtoReflect.Descriptor instead.
 func (*SetOfficialAgentRequest) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{170}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{172}
 }
 
 func (x *SetOfficialAgentRequest) GetKey() string {
@@ -15466,7 +15546,7 @@ type SetOfficialAgentResponse struct {
 
 func (x *SetOfficialAgentResponse) Reset() {
 	*x = SetOfficialAgentResponse{}
-	mi := &file_semper_v1_semper_proto_msgTypes[171]
+	mi := &file_semper_v1_semper_proto_msgTypes[173]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -15478,7 +15558,7 @@ func (x *SetOfficialAgentResponse) String() string {
 func (*SetOfficialAgentResponse) ProtoMessage() {}
 
 func (x *SetOfficialAgentResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[171]
+	mi := &file_semper_v1_semper_proto_msgTypes[173]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -15491,7 +15571,7 @@ func (x *SetOfficialAgentResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetOfficialAgentResponse.ProtoReflect.Descriptor instead.
 func (*SetOfficialAgentResponse) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{171}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{173}
 }
 
 func (x *SetOfficialAgentResponse) GetSetup() *OfficialSetup {
@@ -15509,7 +15589,7 @@ type TurnOffOfficialRequest struct {
 
 func (x *TurnOffOfficialRequest) Reset() {
 	*x = TurnOffOfficialRequest{}
-	mi := &file_semper_v1_semper_proto_msgTypes[172]
+	mi := &file_semper_v1_semper_proto_msgTypes[174]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -15521,7 +15601,7 @@ func (x *TurnOffOfficialRequest) String() string {
 func (*TurnOffOfficialRequest) ProtoMessage() {}
 
 func (x *TurnOffOfficialRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[172]
+	mi := &file_semper_v1_semper_proto_msgTypes[174]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -15534,7 +15614,7 @@ func (x *TurnOffOfficialRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TurnOffOfficialRequest.ProtoReflect.Descriptor instead.
 func (*TurnOffOfficialRequest) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{172}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{174}
 }
 
 type TurnOffOfficialResponse struct {
@@ -15546,7 +15626,7 @@ type TurnOffOfficialResponse struct {
 
 func (x *TurnOffOfficialResponse) Reset() {
 	*x = TurnOffOfficialResponse{}
-	mi := &file_semper_v1_semper_proto_msgTypes[173]
+	mi := &file_semper_v1_semper_proto_msgTypes[175]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -15558,7 +15638,7 @@ func (x *TurnOffOfficialResponse) String() string {
 func (*TurnOffOfficialResponse) ProtoMessage() {}
 
 func (x *TurnOffOfficialResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[173]
+	mi := &file_semper_v1_semper_proto_msgTypes[175]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -15571,7 +15651,7 @@ func (x *TurnOffOfficialResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TurnOffOfficialResponse.ProtoReflect.Descriptor instead.
 func (*TurnOffOfficialResponse) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{173}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{175}
 }
 
 func (x *TurnOffOfficialResponse) GetSetup() *OfficialSetup {
@@ -15653,7 +15733,7 @@ type ConnectorSetup struct {
 
 func (x *ConnectorSetup) Reset() {
 	*x = ConnectorSetup{}
-	mi := &file_semper_v1_semper_proto_msgTypes[174]
+	mi := &file_semper_v1_semper_proto_msgTypes[176]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -15665,7 +15745,7 @@ func (x *ConnectorSetup) String() string {
 func (*ConnectorSetup) ProtoMessage() {}
 
 func (x *ConnectorSetup) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[174]
+	mi := &file_semper_v1_semper_proto_msgTypes[176]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -15678,7 +15758,7 @@ func (x *ConnectorSetup) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConnectorSetup.ProtoReflect.Descriptor instead.
 func (*ConnectorSetup) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{174}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{176}
 }
 
 func (x *ConnectorSetup) GetProvider() string {
@@ -15881,7 +15961,7 @@ type ConnectorStop struct {
 
 func (x *ConnectorStop) Reset() {
 	*x = ConnectorStop{}
-	mi := &file_semper_v1_semper_proto_msgTypes[175]
+	mi := &file_semper_v1_semper_proto_msgTypes[177]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -15893,7 +15973,7 @@ func (x *ConnectorStop) String() string {
 func (*ConnectorStop) ProtoMessage() {}
 
 func (x *ConnectorStop) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[175]
+	mi := &file_semper_v1_semper_proto_msgTypes[177]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -15906,7 +15986,7 @@ func (x *ConnectorStop) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConnectorStop.ProtoReflect.Descriptor instead.
 func (*ConnectorStop) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{175}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{177}
 }
 
 func (x *ConnectorStop) GetAt() string {
@@ -15958,7 +16038,7 @@ type ConnectorTunnel struct {
 
 func (x *ConnectorTunnel) Reset() {
 	*x = ConnectorTunnel{}
-	mi := &file_semper_v1_semper_proto_msgTypes[176]
+	mi := &file_semper_v1_semper_proto_msgTypes[178]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -15970,7 +16050,7 @@ func (x *ConnectorTunnel) String() string {
 func (*ConnectorTunnel) ProtoMessage() {}
 
 func (x *ConnectorTunnel) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[176]
+	mi := &file_semper_v1_semper_proto_msgTypes[178]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -15983,7 +16063,7 @@ func (x *ConnectorTunnel) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConnectorTunnel.ProtoReflect.Descriptor instead.
 func (*ConnectorTunnel) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{176}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{178}
 }
 
 func (x *ConnectorTunnel) GetState() string {
@@ -16055,7 +16135,7 @@ type ConnectorRelay struct {
 
 func (x *ConnectorRelay) Reset() {
 	*x = ConnectorRelay{}
-	mi := &file_semper_v1_semper_proto_msgTypes[177]
+	mi := &file_semper_v1_semper_proto_msgTypes[179]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -16067,7 +16147,7 @@ func (x *ConnectorRelay) String() string {
 func (*ConnectorRelay) ProtoMessage() {}
 
 func (x *ConnectorRelay) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[177]
+	mi := &file_semper_v1_semper_proto_msgTypes[179]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -16080,7 +16160,7 @@ func (x *ConnectorRelay) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConnectorRelay.ProtoReflect.Descriptor instead.
 func (*ConnectorRelay) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{177}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{179}
 }
 
 func (x *ConnectorRelay) GetState() string {
@@ -16125,7 +16205,7 @@ type ConnectorFunnel struct {
 
 func (x *ConnectorFunnel) Reset() {
 	*x = ConnectorFunnel{}
-	mi := &file_semper_v1_semper_proto_msgTypes[178]
+	mi := &file_semper_v1_semper_proto_msgTypes[180]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -16137,7 +16217,7 @@ func (x *ConnectorFunnel) String() string {
 func (*ConnectorFunnel) ProtoMessage() {}
 
 func (x *ConnectorFunnel) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[178]
+	mi := &file_semper_v1_semper_proto_msgTypes[180]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -16150,7 +16230,7 @@ func (x *ConnectorFunnel) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConnectorFunnel.ProtoReflect.Descriptor instead.
 func (*ConnectorFunnel) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{178}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{180}
 }
 
 func (x *ConnectorFunnel) GetInstalled() bool {
@@ -16199,7 +16279,7 @@ type ConnectorDoorCheck struct {
 
 func (x *ConnectorDoorCheck) Reset() {
 	*x = ConnectorDoorCheck{}
-	mi := &file_semper_v1_semper_proto_msgTypes[179]
+	mi := &file_semper_v1_semper_proto_msgTypes[181]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -16211,7 +16291,7 @@ func (x *ConnectorDoorCheck) String() string {
 func (*ConnectorDoorCheck) ProtoMessage() {}
 
 func (x *ConnectorDoorCheck) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[179]
+	mi := &file_semper_v1_semper_proto_msgTypes[181]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -16224,7 +16304,7 @@ func (x *ConnectorDoorCheck) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConnectorDoorCheck.ProtoReflect.Descriptor instead.
 func (*ConnectorDoorCheck) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{179}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{181}
 }
 
 func (x *ConnectorDoorCheck) GetOk() bool {
@@ -16267,7 +16347,7 @@ type ConnectorConnection struct {
 
 func (x *ConnectorConnection) Reset() {
 	*x = ConnectorConnection{}
-	mi := &file_semper_v1_semper_proto_msgTypes[180]
+	mi := &file_semper_v1_semper_proto_msgTypes[182]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -16279,7 +16359,7 @@ func (x *ConnectorConnection) String() string {
 func (*ConnectorConnection) ProtoMessage() {}
 
 func (x *ConnectorConnection) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[180]
+	mi := &file_semper_v1_semper_proto_msgTypes[182]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -16292,7 +16372,7 @@ func (x *ConnectorConnection) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConnectorConnection.ProtoReflect.Descriptor instead.
 func (*ConnectorConnection) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{180}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{182}
 }
 
 func (x *ConnectorConnection) GetId() string {
@@ -16351,7 +16431,7 @@ type ConnectorAgent struct {
 
 func (x *ConnectorAgent) Reset() {
 	*x = ConnectorAgent{}
-	mi := &file_semper_v1_semper_proto_msgTypes[181]
+	mi := &file_semper_v1_semper_proto_msgTypes[183]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -16363,7 +16443,7 @@ func (x *ConnectorAgent) String() string {
 func (*ConnectorAgent) ProtoMessage() {}
 
 func (x *ConnectorAgent) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[181]
+	mi := &file_semper_v1_semper_proto_msgTypes[183]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -16376,7 +16456,7 @@ func (x *ConnectorAgent) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConnectorAgent.ProtoReflect.Descriptor instead.
 func (*ConnectorAgent) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{181}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{183}
 }
 
 func (x *ConnectorAgent) GetKey() string {
@@ -16418,7 +16498,7 @@ type GetConnectorSetupRequest struct {
 
 func (x *GetConnectorSetupRequest) Reset() {
 	*x = GetConnectorSetupRequest{}
-	mi := &file_semper_v1_semper_proto_msgTypes[182]
+	mi := &file_semper_v1_semper_proto_msgTypes[184]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -16430,7 +16510,7 @@ func (x *GetConnectorSetupRequest) String() string {
 func (*GetConnectorSetupRequest) ProtoMessage() {}
 
 func (x *GetConnectorSetupRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[182]
+	mi := &file_semper_v1_semper_proto_msgTypes[184]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -16443,7 +16523,7 @@ func (x *GetConnectorSetupRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetConnectorSetupRequest.ProtoReflect.Descriptor instead.
 func (*GetConnectorSetupRequest) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{182}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{184}
 }
 
 func (x *GetConnectorSetupRequest) GetProvider() string {
@@ -16476,7 +16556,7 @@ type GetConnectorSetupResponse struct {
 
 func (x *GetConnectorSetupResponse) Reset() {
 	*x = GetConnectorSetupResponse{}
-	mi := &file_semper_v1_semper_proto_msgTypes[183]
+	mi := &file_semper_v1_semper_proto_msgTypes[185]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -16488,7 +16568,7 @@ func (x *GetConnectorSetupResponse) String() string {
 func (*GetConnectorSetupResponse) ProtoMessage() {}
 
 func (x *GetConnectorSetupResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[183]
+	mi := &file_semper_v1_semper_proto_msgTypes[185]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -16501,7 +16581,7 @@ func (x *GetConnectorSetupResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetConnectorSetupResponse.ProtoReflect.Descriptor instead.
 func (*GetConnectorSetupResponse) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{183}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{185}
 }
 
 func (x *GetConnectorSetupResponse) GetSetup() *ConnectorSetup {
@@ -16520,7 +16600,7 @@ type TurnOnConnectorRequest struct {
 
 func (x *TurnOnConnectorRequest) Reset() {
 	*x = TurnOnConnectorRequest{}
-	mi := &file_semper_v1_semper_proto_msgTypes[184]
+	mi := &file_semper_v1_semper_proto_msgTypes[186]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -16532,7 +16612,7 @@ func (x *TurnOnConnectorRequest) String() string {
 func (*TurnOnConnectorRequest) ProtoMessage() {}
 
 func (x *TurnOnConnectorRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[184]
+	mi := &file_semper_v1_semper_proto_msgTypes[186]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -16545,7 +16625,7 @@ func (x *TurnOnConnectorRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TurnOnConnectorRequest.ProtoReflect.Descriptor instead.
 func (*TurnOnConnectorRequest) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{184}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{186}
 }
 
 func (x *TurnOnConnectorRequest) GetProvider() string {
@@ -16564,7 +16644,7 @@ type TurnOnConnectorResponse struct {
 
 func (x *TurnOnConnectorResponse) Reset() {
 	*x = TurnOnConnectorResponse{}
-	mi := &file_semper_v1_semper_proto_msgTypes[185]
+	mi := &file_semper_v1_semper_proto_msgTypes[187]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -16576,7 +16656,7 @@ func (x *TurnOnConnectorResponse) String() string {
 func (*TurnOnConnectorResponse) ProtoMessage() {}
 
 func (x *TurnOnConnectorResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[185]
+	mi := &file_semper_v1_semper_proto_msgTypes[187]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -16589,7 +16669,7 @@ func (x *TurnOnConnectorResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TurnOnConnectorResponse.ProtoReflect.Descriptor instead.
 func (*TurnOnConnectorResponse) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{185}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{187}
 }
 
 func (x *TurnOnConnectorResponse) GetSetup() *ConnectorSetup {
@@ -16608,7 +16688,7 @@ type TurnOffConnectorRequest struct {
 
 func (x *TurnOffConnectorRequest) Reset() {
 	*x = TurnOffConnectorRequest{}
-	mi := &file_semper_v1_semper_proto_msgTypes[186]
+	mi := &file_semper_v1_semper_proto_msgTypes[188]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -16620,7 +16700,7 @@ func (x *TurnOffConnectorRequest) String() string {
 func (*TurnOffConnectorRequest) ProtoMessage() {}
 
 func (x *TurnOffConnectorRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[186]
+	mi := &file_semper_v1_semper_proto_msgTypes[188]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -16633,7 +16713,7 @@ func (x *TurnOffConnectorRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TurnOffConnectorRequest.ProtoReflect.Descriptor instead.
 func (*TurnOffConnectorRequest) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{186}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{188}
 }
 
 func (x *TurnOffConnectorRequest) GetProvider() string {
@@ -16652,7 +16732,7 @@ type TurnOffConnectorResponse struct {
 
 func (x *TurnOffConnectorResponse) Reset() {
 	*x = TurnOffConnectorResponse{}
-	mi := &file_semper_v1_semper_proto_msgTypes[187]
+	mi := &file_semper_v1_semper_proto_msgTypes[189]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -16664,7 +16744,7 @@ func (x *TurnOffConnectorResponse) String() string {
 func (*TurnOffConnectorResponse) ProtoMessage() {}
 
 func (x *TurnOffConnectorResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[187]
+	mi := &file_semper_v1_semper_proto_msgTypes[189]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -16677,7 +16757,7 @@ func (x *TurnOffConnectorResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TurnOffConnectorResponse.ProtoReflect.Descriptor instead.
 func (*TurnOffConnectorResponse) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{187}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{189}
 }
 
 func (x *TurnOffConnectorResponse) GetSetup() *ConnectorSetup {
@@ -16712,7 +16792,7 @@ type ConnectionRequest struct {
 
 func (x *ConnectionRequest) Reset() {
 	*x = ConnectionRequest{}
-	mi := &file_semper_v1_semper_proto_msgTypes[188]
+	mi := &file_semper_v1_semper_proto_msgTypes[190]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -16724,7 +16804,7 @@ func (x *ConnectionRequest) String() string {
 func (*ConnectionRequest) ProtoMessage() {}
 
 func (x *ConnectionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[188]
+	mi := &file_semper_v1_semper_proto_msgTypes[190]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -16737,7 +16817,7 @@ func (x *ConnectionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConnectionRequest.ProtoReflect.Descriptor instead.
 func (*ConnectionRequest) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{188}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{190}
 }
 
 func (x *ConnectionRequest) GetId() string {
@@ -16804,7 +16884,7 @@ type ListConnectionRequestsRequest struct {
 
 func (x *ListConnectionRequestsRequest) Reset() {
 	*x = ListConnectionRequestsRequest{}
-	mi := &file_semper_v1_semper_proto_msgTypes[189]
+	mi := &file_semper_v1_semper_proto_msgTypes[191]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -16816,7 +16896,7 @@ func (x *ListConnectionRequestsRequest) String() string {
 func (*ListConnectionRequestsRequest) ProtoMessage() {}
 
 func (x *ListConnectionRequestsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[189]
+	mi := &file_semper_v1_semper_proto_msgTypes[191]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -16829,7 +16909,7 @@ func (x *ListConnectionRequestsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListConnectionRequestsRequest.ProtoReflect.Descriptor instead.
 func (*ListConnectionRequestsRequest) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{189}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{191}
 }
 
 type ListConnectionRequestsResponse struct {
@@ -16851,7 +16931,7 @@ type ListConnectionRequestsResponse struct {
 
 func (x *ListConnectionRequestsResponse) Reset() {
 	*x = ListConnectionRequestsResponse{}
-	mi := &file_semper_v1_semper_proto_msgTypes[190]
+	mi := &file_semper_v1_semper_proto_msgTypes[192]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -16863,7 +16943,7 @@ func (x *ListConnectionRequestsResponse) String() string {
 func (*ListConnectionRequestsResponse) ProtoMessage() {}
 
 func (x *ListConnectionRequestsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[190]
+	mi := &file_semper_v1_semper_proto_msgTypes[192]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -16876,7 +16956,7 @@ func (x *ListConnectionRequestsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListConnectionRequestsResponse.ProtoReflect.Descriptor instead.
 func (*ListConnectionRequestsResponse) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{190}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{192}
 }
 
 func (x *ListConnectionRequestsResponse) GetRequests() []*ConnectionRequest {
@@ -16915,7 +16995,7 @@ type WatchConnectionRequestsRequest struct {
 
 func (x *WatchConnectionRequestsRequest) Reset() {
 	*x = WatchConnectionRequestsRequest{}
-	mi := &file_semper_v1_semper_proto_msgTypes[191]
+	mi := &file_semper_v1_semper_proto_msgTypes[193]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -16927,7 +17007,7 @@ func (x *WatchConnectionRequestsRequest) String() string {
 func (*WatchConnectionRequestsRequest) ProtoMessage() {}
 
 func (x *WatchConnectionRequestsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[191]
+	mi := &file_semper_v1_semper_proto_msgTypes[193]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -16940,7 +17020,7 @@ func (x *WatchConnectionRequestsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WatchConnectionRequestsRequest.ProtoReflect.Descriptor instead.
 func (*WatchConnectionRequestsRequest) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{191}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{193}
 }
 
 type WatchConnectionRequestsResponse struct {
@@ -16961,7 +17041,7 @@ type WatchConnectionRequestsResponse struct {
 
 func (x *WatchConnectionRequestsResponse) Reset() {
 	*x = WatchConnectionRequestsResponse{}
-	mi := &file_semper_v1_semper_proto_msgTypes[192]
+	mi := &file_semper_v1_semper_proto_msgTypes[194]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -16973,7 +17053,7 @@ func (x *WatchConnectionRequestsResponse) String() string {
 func (*WatchConnectionRequestsResponse) ProtoMessage() {}
 
 func (x *WatchConnectionRequestsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[192]
+	mi := &file_semper_v1_semper_proto_msgTypes[194]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -16986,7 +17066,7 @@ func (x *WatchConnectionRequestsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WatchConnectionRequestsResponse.ProtoReflect.Descriptor instead.
 func (*WatchConnectionRequestsResponse) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{192}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{194}
 }
 
 func (x *WatchConnectionRequestsResponse) GetRequests() []*ConnectionRequest {
@@ -17047,7 +17127,7 @@ type ExpiredConnectionRequest struct {
 
 func (x *ExpiredConnectionRequest) Reset() {
 	*x = ExpiredConnectionRequest{}
-	mi := &file_semper_v1_semper_proto_msgTypes[193]
+	mi := &file_semper_v1_semper_proto_msgTypes[195]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -17059,7 +17139,7 @@ func (x *ExpiredConnectionRequest) String() string {
 func (*ExpiredConnectionRequest) ProtoMessage() {}
 
 func (x *ExpiredConnectionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[193]
+	mi := &file_semper_v1_semper_proto_msgTypes[195]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -17072,7 +17152,7 @@ func (x *ExpiredConnectionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExpiredConnectionRequest.ProtoReflect.Descriptor instead.
 func (*ExpiredConnectionRequest) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{193}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{195}
 }
 
 func (x *ExpiredConnectionRequest) GetId() string {
@@ -17135,7 +17215,7 @@ type ConnectorAddressChange struct {
 
 func (x *ConnectorAddressChange) Reset() {
 	*x = ConnectorAddressChange{}
-	mi := &file_semper_v1_semper_proto_msgTypes[194]
+	mi := &file_semper_v1_semper_proto_msgTypes[196]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -17147,7 +17227,7 @@ func (x *ConnectorAddressChange) String() string {
 func (*ConnectorAddressChange) ProtoMessage() {}
 
 func (x *ConnectorAddressChange) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[194]
+	mi := &file_semper_v1_semper_proto_msgTypes[196]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -17160,7 +17240,7 @@ func (x *ConnectorAddressChange) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConnectorAddressChange.ProtoReflect.Descriptor instead.
 func (*ConnectorAddressChange) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{194}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{196}
 }
 
 func (x *ConnectorAddressChange) GetId() string {
@@ -17216,7 +17296,7 @@ type DismissAddressChangeRequest struct {
 
 func (x *DismissAddressChangeRequest) Reset() {
 	*x = DismissAddressChangeRequest{}
-	mi := &file_semper_v1_semper_proto_msgTypes[195]
+	mi := &file_semper_v1_semper_proto_msgTypes[197]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -17228,7 +17308,7 @@ func (x *DismissAddressChangeRequest) String() string {
 func (*DismissAddressChangeRequest) ProtoMessage() {}
 
 func (x *DismissAddressChangeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[195]
+	mi := &file_semper_v1_semper_proto_msgTypes[197]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -17241,7 +17321,7 @@ func (x *DismissAddressChangeRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DismissAddressChangeRequest.ProtoReflect.Descriptor instead.
 func (*DismissAddressChangeRequest) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{195}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{197}
 }
 
 func (x *DismissAddressChangeRequest) GetProvider() string {
@@ -17266,7 +17346,7 @@ type DismissAddressChangeResponse struct {
 
 func (x *DismissAddressChangeResponse) Reset() {
 	*x = DismissAddressChangeResponse{}
-	mi := &file_semper_v1_semper_proto_msgTypes[196]
+	mi := &file_semper_v1_semper_proto_msgTypes[198]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -17278,7 +17358,7 @@ func (x *DismissAddressChangeResponse) String() string {
 func (*DismissAddressChangeResponse) ProtoMessage() {}
 
 func (x *DismissAddressChangeResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[196]
+	mi := &file_semper_v1_semper_proto_msgTypes[198]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -17291,7 +17371,7 @@ func (x *DismissAddressChangeResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DismissAddressChangeResponse.ProtoReflect.Descriptor instead.
 func (*DismissAddressChangeResponse) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{196}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{198}
 }
 
 type AllowConnectionRequest struct {
@@ -17306,7 +17386,7 @@ type AllowConnectionRequest struct {
 
 func (x *AllowConnectionRequest) Reset() {
 	*x = AllowConnectionRequest{}
-	mi := &file_semper_v1_semper_proto_msgTypes[197]
+	mi := &file_semper_v1_semper_proto_msgTypes[199]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -17318,7 +17398,7 @@ func (x *AllowConnectionRequest) String() string {
 func (*AllowConnectionRequest) ProtoMessage() {}
 
 func (x *AllowConnectionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[197]
+	mi := &file_semper_v1_semper_proto_msgTypes[199]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -17331,7 +17411,7 @@ func (x *AllowConnectionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AllowConnectionRequest.ProtoReflect.Descriptor instead.
 func (*AllowConnectionRequest) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{197}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{199}
 }
 
 func (x *AllowConnectionRequest) GetProvider() string {
@@ -17357,7 +17437,7 @@ type AllowConnectionResponse struct {
 
 func (x *AllowConnectionResponse) Reset() {
 	*x = AllowConnectionResponse{}
-	mi := &file_semper_v1_semper_proto_msgTypes[198]
+	mi := &file_semper_v1_semper_proto_msgTypes[200]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -17369,7 +17449,7 @@ func (x *AllowConnectionResponse) String() string {
 func (*AllowConnectionResponse) ProtoMessage() {}
 
 func (x *AllowConnectionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[198]
+	mi := &file_semper_v1_semper_proto_msgTypes[200]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -17382,7 +17462,7 @@ func (x *AllowConnectionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AllowConnectionResponse.ProtoReflect.Descriptor instead.
 func (*AllowConnectionResponse) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{198}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{200}
 }
 
 func (x *AllowConnectionResponse) GetSetup() *ConnectorSetup {
@@ -17401,7 +17481,7 @@ type DenyConnectionRequest struct {
 
 func (x *DenyConnectionRequest) Reset() {
 	*x = DenyConnectionRequest{}
-	mi := &file_semper_v1_semper_proto_msgTypes[199]
+	mi := &file_semper_v1_semper_proto_msgTypes[201]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -17413,7 +17493,7 @@ func (x *DenyConnectionRequest) String() string {
 func (*DenyConnectionRequest) ProtoMessage() {}
 
 func (x *DenyConnectionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[199]
+	mi := &file_semper_v1_semper_proto_msgTypes[201]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -17426,7 +17506,7 @@ func (x *DenyConnectionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DenyConnectionRequest.ProtoReflect.Descriptor instead.
 func (*DenyConnectionRequest) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{199}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{201}
 }
 
 func (x *DenyConnectionRequest) GetProvider() string {
@@ -17445,7 +17525,7 @@ type DenyConnectionResponse struct {
 
 func (x *DenyConnectionResponse) Reset() {
 	*x = DenyConnectionResponse{}
-	mi := &file_semper_v1_semper_proto_msgTypes[200]
+	mi := &file_semper_v1_semper_proto_msgTypes[202]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -17457,7 +17537,7 @@ func (x *DenyConnectionResponse) String() string {
 func (*DenyConnectionResponse) ProtoMessage() {}
 
 func (x *DenyConnectionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[200]
+	mi := &file_semper_v1_semper_proto_msgTypes[202]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -17470,7 +17550,7 @@ func (x *DenyConnectionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DenyConnectionResponse.ProtoReflect.Descriptor instead.
 func (*DenyConnectionResponse) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{200}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{202}
 }
 
 func (x *DenyConnectionResponse) GetSetup() *ConnectorSetup {
@@ -17491,7 +17571,7 @@ type RevokeConnectorConnectionRequest struct {
 
 func (x *RevokeConnectorConnectionRequest) Reset() {
 	*x = RevokeConnectorConnectionRequest{}
-	mi := &file_semper_v1_semper_proto_msgTypes[201]
+	mi := &file_semper_v1_semper_proto_msgTypes[203]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -17503,7 +17583,7 @@ func (x *RevokeConnectorConnectionRequest) String() string {
 func (*RevokeConnectorConnectionRequest) ProtoMessage() {}
 
 func (x *RevokeConnectorConnectionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[201]
+	mi := &file_semper_v1_semper_proto_msgTypes[203]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -17516,7 +17596,7 @@ func (x *RevokeConnectorConnectionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RevokeConnectorConnectionRequest.ProtoReflect.Descriptor instead.
 func (*RevokeConnectorConnectionRequest) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{201}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{203}
 }
 
 func (x *RevokeConnectorConnectionRequest) GetProvider() string {
@@ -17542,7 +17622,7 @@ type RevokeConnectorConnectionResponse struct {
 
 func (x *RevokeConnectorConnectionResponse) Reset() {
 	*x = RevokeConnectorConnectionResponse{}
-	mi := &file_semper_v1_semper_proto_msgTypes[202]
+	mi := &file_semper_v1_semper_proto_msgTypes[204]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -17554,7 +17634,7 @@ func (x *RevokeConnectorConnectionResponse) String() string {
 func (*RevokeConnectorConnectionResponse) ProtoMessage() {}
 
 func (x *RevokeConnectorConnectionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[202]
+	mi := &file_semper_v1_semper_proto_msgTypes[204]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -17567,7 +17647,7 @@ func (x *RevokeConnectorConnectionResponse) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use RevokeConnectorConnectionResponse.ProtoReflect.Descriptor instead.
 func (*RevokeConnectorConnectionResponse) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{202}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{204}
 }
 
 func (x *RevokeConnectorConnectionResponse) GetSetup() *ConnectorSetup {
@@ -17592,7 +17672,7 @@ type SetConnectorDoorRequest struct {
 
 func (x *SetConnectorDoorRequest) Reset() {
 	*x = SetConnectorDoorRequest{}
-	mi := &file_semper_v1_semper_proto_msgTypes[203]
+	mi := &file_semper_v1_semper_proto_msgTypes[205]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -17604,7 +17684,7 @@ func (x *SetConnectorDoorRequest) String() string {
 func (*SetConnectorDoorRequest) ProtoMessage() {}
 
 func (x *SetConnectorDoorRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[203]
+	mi := &file_semper_v1_semper_proto_msgTypes[205]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -17617,7 +17697,7 @@ func (x *SetConnectorDoorRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetConnectorDoorRequest.ProtoReflect.Descriptor instead.
 func (*SetConnectorDoorRequest) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{203}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{205}
 }
 
 func (x *SetConnectorDoorRequest) GetProvider() string {
@@ -17650,7 +17730,7 @@ type SetConnectorDoorResponse struct {
 
 func (x *SetConnectorDoorResponse) Reset() {
 	*x = SetConnectorDoorResponse{}
-	mi := &file_semper_v1_semper_proto_msgTypes[204]
+	mi := &file_semper_v1_semper_proto_msgTypes[206]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -17662,7 +17742,7 @@ func (x *SetConnectorDoorResponse) String() string {
 func (*SetConnectorDoorResponse) ProtoMessage() {}
 
 func (x *SetConnectorDoorResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[204]
+	mi := &file_semper_v1_semper_proto_msgTypes[206]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -17675,7 +17755,7 @@ func (x *SetConnectorDoorResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetConnectorDoorResponse.ProtoReflect.Descriptor instead.
 func (*SetConnectorDoorResponse) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{204}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{206}
 }
 
 func (x *SetConnectorDoorResponse) GetSetup() *ConnectorSetup {
@@ -17695,7 +17775,7 @@ type GetCloudflaredRequest struct {
 
 func (x *GetCloudflaredRequest) Reset() {
 	*x = GetCloudflaredRequest{}
-	mi := &file_semper_v1_semper_proto_msgTypes[205]
+	mi := &file_semper_v1_semper_proto_msgTypes[207]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -17707,7 +17787,7 @@ func (x *GetCloudflaredRequest) String() string {
 func (*GetCloudflaredRequest) ProtoMessage() {}
 
 func (x *GetCloudflaredRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[205]
+	mi := &file_semper_v1_semper_proto_msgTypes[207]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -17720,7 +17800,7 @@ func (x *GetCloudflaredRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetCloudflaredRequest.ProtoReflect.Descriptor instead.
 func (*GetCloudflaredRequest) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{205}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{207}
 }
 
 func (x *GetCloudflaredRequest) GetProvider() string {
@@ -17739,7 +17819,7 @@ type GetCloudflaredResponse struct {
 
 func (x *GetCloudflaredResponse) Reset() {
 	*x = GetCloudflaredResponse{}
-	mi := &file_semper_v1_semper_proto_msgTypes[206]
+	mi := &file_semper_v1_semper_proto_msgTypes[208]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -17751,7 +17831,7 @@ func (x *GetCloudflaredResponse) String() string {
 func (*GetCloudflaredResponse) ProtoMessage() {}
 
 func (x *GetCloudflaredResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[206]
+	mi := &file_semper_v1_semper_proto_msgTypes[208]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -17764,7 +17844,7 @@ func (x *GetCloudflaredResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetCloudflaredResponse.ProtoReflect.Descriptor instead.
 func (*GetCloudflaredResponse) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{206}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{208}
 }
 
 func (x *GetCloudflaredResponse) GetSetup() *ConnectorSetup {
@@ -17782,7 +17862,7 @@ type GetUsageRequest struct {
 
 func (x *GetUsageRequest) Reset() {
 	*x = GetUsageRequest{}
-	mi := &file_semper_v1_semper_proto_msgTypes[207]
+	mi := &file_semper_v1_semper_proto_msgTypes[209]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -17794,7 +17874,7 @@ func (x *GetUsageRequest) String() string {
 func (*GetUsageRequest) ProtoMessage() {}
 
 func (x *GetUsageRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[207]
+	mi := &file_semper_v1_semper_proto_msgTypes[209]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -17807,7 +17887,7 @@ func (x *GetUsageRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetUsageRequest.ProtoReflect.Descriptor instead.
 func (*GetUsageRequest) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{207}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{209}
 }
 
 type GetUsageResponse struct {
@@ -17834,7 +17914,7 @@ type GetUsageResponse struct {
 
 func (x *GetUsageResponse) Reset() {
 	*x = GetUsageResponse{}
-	mi := &file_semper_v1_semper_proto_msgTypes[208]
+	mi := &file_semper_v1_semper_proto_msgTypes[210]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -17846,7 +17926,7 @@ func (x *GetUsageResponse) String() string {
 func (*GetUsageResponse) ProtoMessage() {}
 
 func (x *GetUsageResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[208]
+	mi := &file_semper_v1_semper_proto_msgTypes[210]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -17859,7 +17939,7 @@ func (x *GetUsageResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetUsageResponse.ProtoReflect.Descriptor instead.
 func (*GetUsageResponse) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{208}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{210}
 }
 
 func (x *GetUsageResponse) GetStartedAt() *timestamppb.Timestamp {
@@ -17954,7 +18034,7 @@ type UsageTool struct {
 
 func (x *UsageTool) Reset() {
 	*x = UsageTool{}
-	mi := &file_semper_v1_semper_proto_msgTypes[209]
+	mi := &file_semper_v1_semper_proto_msgTypes[211]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -17966,7 +18046,7 @@ func (x *UsageTool) String() string {
 func (*UsageTool) ProtoMessage() {}
 
 func (x *UsageTool) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[209]
+	mi := &file_semper_v1_semper_proto_msgTypes[211]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -17979,7 +18059,7 @@ func (x *UsageTool) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UsageTool.ProtoReflect.Descriptor instead.
 func (*UsageTool) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{209}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{211}
 }
 
 func (x *UsageTool) GetId() string {
@@ -18167,7 +18247,7 @@ type UsageHost struct {
 
 func (x *UsageHost) Reset() {
 	*x = UsageHost{}
-	mi := &file_semper_v1_semper_proto_msgTypes[210]
+	mi := &file_semper_v1_semper_proto_msgTypes[212]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -18179,7 +18259,7 @@ func (x *UsageHost) String() string {
 func (*UsageHost) ProtoMessage() {}
 
 func (x *UsageHost) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[210]
+	mi := &file_semper_v1_semper_proto_msgTypes[212]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -18192,7 +18272,7 @@ func (x *UsageHost) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UsageHost.ProtoReflect.Descriptor instead.
 func (*UsageHost) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{210}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{212}
 }
 
 func (x *UsageHost) GetHost() string {
@@ -18232,7 +18312,7 @@ type UsageCall struct {
 
 func (x *UsageCall) Reset() {
 	*x = UsageCall{}
-	mi := &file_semper_v1_semper_proto_msgTypes[211]
+	mi := &file_semper_v1_semper_proto_msgTypes[213]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -18244,7 +18324,7 @@ func (x *UsageCall) String() string {
 func (*UsageCall) ProtoMessage() {}
 
 func (x *UsageCall) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[211]
+	mi := &file_semper_v1_semper_proto_msgTypes[213]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -18257,7 +18337,7 @@ func (x *UsageCall) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UsageCall.ProtoReflect.Descriptor instead.
 func (*UsageCall) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{211}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{213}
 }
 
 func (x *UsageCall) GetKey() string {
@@ -18340,7 +18420,7 @@ type UsageNever struct {
 
 func (x *UsageNever) Reset() {
 	*x = UsageNever{}
-	mi := &file_semper_v1_semper_proto_msgTypes[212]
+	mi := &file_semper_v1_semper_proto_msgTypes[214]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -18352,7 +18432,7 @@ func (x *UsageNever) String() string {
 func (*UsageNever) ProtoMessage() {}
 
 func (x *UsageNever) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[212]
+	mi := &file_semper_v1_semper_proto_msgTypes[214]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -18365,7 +18445,7 @@ func (x *UsageNever) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UsageNever.ProtoReflect.Descriptor instead.
 func (*UsageNever) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{212}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{214}
 }
 
 func (x *UsageNever) GetKey() string {
@@ -18393,7 +18473,7 @@ type UsageHeader struct {
 
 func (x *UsageHeader) Reset() {
 	*x = UsageHeader{}
-	mi := &file_semper_v1_semper_proto_msgTypes[213]
+	mi := &file_semper_v1_semper_proto_msgTypes[215]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -18405,7 +18485,7 @@ func (x *UsageHeader) String() string {
 func (*UsageHeader) ProtoMessage() {}
 
 func (x *UsageHeader) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[213]
+	mi := &file_semper_v1_semper_proto_msgTypes[215]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -18418,7 +18498,7 @@ func (x *UsageHeader) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UsageHeader.ProtoReflect.Descriptor instead.
 func (*UsageHeader) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{213}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{215}
 }
 
 func (x *UsageHeader) GetName() string {
@@ -18453,7 +18533,7 @@ type UsageInbound struct {
 
 func (x *UsageInbound) Reset() {
 	*x = UsageInbound{}
-	mi := &file_semper_v1_semper_proto_msgTypes[214]
+	mi := &file_semper_v1_semper_proto_msgTypes[216]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -18465,7 +18545,7 @@ func (x *UsageInbound) String() string {
 func (*UsageInbound) ProtoMessage() {}
 
 func (x *UsageInbound) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[214]
+	mi := &file_semper_v1_semper_proto_msgTypes[216]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -18478,7 +18558,7 @@ func (x *UsageInbound) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UsageInbound.ProtoReflect.Descriptor instead.
 func (*UsageInbound) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{214}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{216}
 }
 
 func (x *UsageInbound) GetAddress() string {
@@ -18513,7 +18593,7 @@ type UsageSecret struct {
 
 func (x *UsageSecret) Reset() {
 	*x = UsageSecret{}
-	mi := &file_semper_v1_semper_proto_msgTypes[215]
+	mi := &file_semper_v1_semper_proto_msgTypes[217]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -18525,7 +18605,7 @@ func (x *UsageSecret) String() string {
 func (*UsageSecret) ProtoMessage() {}
 
 func (x *UsageSecret) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[215]
+	mi := &file_semper_v1_semper_proto_msgTypes[217]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -18538,7 +18618,7 @@ func (x *UsageSecret) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UsageSecret.ProtoReflect.Descriptor instead.
 func (*UsageSecret) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{215}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{217}
 }
 
 func (x *UsageSecret) GetService() string {
@@ -18573,7 +18653,7 @@ type UsageFile struct {
 
 func (x *UsageFile) Reset() {
 	*x = UsageFile{}
-	mi := &file_semper_v1_semper_proto_msgTypes[216]
+	mi := &file_semper_v1_semper_proto_msgTypes[218]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -18585,7 +18665,7 @@ func (x *UsageFile) String() string {
 func (*UsageFile) ProtoMessage() {}
 
 func (x *UsageFile) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[216]
+	mi := &file_semper_v1_semper_proto_msgTypes[218]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -18598,7 +18678,7 @@ func (x *UsageFile) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UsageFile.ProtoReflect.Descriptor instead.
 func (*UsageFile) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{216}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{218}
 }
 
 func (x *UsageFile) GetPath() string {
@@ -18632,7 +18712,7 @@ type UsageCode struct {
 
 func (x *UsageCode) Reset() {
 	*x = UsageCode{}
-	mi := &file_semper_v1_semper_proto_msgTypes[217]
+	mi := &file_semper_v1_semper_proto_msgTypes[219]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -18644,7 +18724,7 @@ func (x *UsageCode) String() string {
 func (*UsageCode) ProtoMessage() {}
 
 func (x *UsageCode) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[217]
+	mi := &file_semper_v1_semper_proto_msgTypes[219]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -18657,7 +18737,7 @@ func (x *UsageCode) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UsageCode.ProtoReflect.Descriptor instead.
 func (*UsageCode) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{217}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{219}
 }
 
 func (x *UsageCode) GetGroups() []*UsagePackages {
@@ -18684,7 +18764,7 @@ type UsagePackages struct {
 
 func (x *UsagePackages) Reset() {
 	*x = UsagePackages{}
-	mi := &file_semper_v1_semper_proto_msgTypes[218]
+	mi := &file_semper_v1_semper_proto_msgTypes[220]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -18696,7 +18776,7 @@ func (x *UsagePackages) String() string {
 func (*UsagePackages) ProtoMessage() {}
 
 func (x *UsagePackages) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[218]
+	mi := &file_semper_v1_semper_proto_msgTypes[220]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -18709,7 +18789,7 @@ func (x *UsagePackages) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UsagePackages.ProtoReflect.Descriptor instead.
 func (*UsagePackages) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{218}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{220}
 }
 
 func (x *UsagePackages) GetWhere() string {
@@ -18736,7 +18816,7 @@ type UsageOwnFile struct {
 
 func (x *UsageOwnFile) Reset() {
 	*x = UsageOwnFile{}
-	mi := &file_semper_v1_semper_proto_msgTypes[219]
+	mi := &file_semper_v1_semper_proto_msgTypes[221]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -18748,7 +18828,7 @@ func (x *UsageOwnFile) String() string {
 func (*UsageOwnFile) ProtoMessage() {}
 
 func (x *UsageOwnFile) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[219]
+	mi := &file_semper_v1_semper_proto_msgTypes[221]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -18761,7 +18841,7 @@ func (x *UsageOwnFile) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UsageOwnFile.ProtoReflect.Descriptor instead.
 func (*UsageOwnFile) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{219}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{221}
 }
 
 func (x *UsageOwnFile) GetWhat() string {
@@ -18786,7 +18866,7 @@ type PreviewStopAllRequest struct {
 
 func (x *PreviewStopAllRequest) Reset() {
 	*x = PreviewStopAllRequest{}
-	mi := &file_semper_v1_semper_proto_msgTypes[220]
+	mi := &file_semper_v1_semper_proto_msgTypes[222]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -18798,7 +18878,7 @@ func (x *PreviewStopAllRequest) String() string {
 func (*PreviewStopAllRequest) ProtoMessage() {}
 
 func (x *PreviewStopAllRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[220]
+	mi := &file_semper_v1_semper_proto_msgTypes[222]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -18811,7 +18891,7 @@ func (x *PreviewStopAllRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PreviewStopAllRequest.ProtoReflect.Descriptor instead.
 func (*PreviewStopAllRequest) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{220}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{222}
 }
 
 // One agent working now, and what Semper can do for it.
@@ -18834,7 +18914,7 @@ type StopTarget struct {
 
 func (x *StopTarget) Reset() {
 	*x = StopTarget{}
-	mi := &file_semper_v1_semper_proto_msgTypes[221]
+	mi := &file_semper_v1_semper_proto_msgTypes[223]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -18846,7 +18926,7 @@ func (x *StopTarget) String() string {
 func (*StopTarget) ProtoMessage() {}
 
 func (x *StopTarget) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[221]
+	mi := &file_semper_v1_semper_proto_msgTypes[223]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -18859,7 +18939,7 @@ func (x *StopTarget) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StopTarget.ProtoReflect.Descriptor instead.
 func (*StopTarget) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{221}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{223}
 }
 
 func (x *StopTarget) GetBotKey() string {
@@ -18936,7 +19016,7 @@ type StopRoutine struct {
 
 func (x *StopRoutine) Reset() {
 	*x = StopRoutine{}
-	mi := &file_semper_v1_semper_proto_msgTypes[222]
+	mi := &file_semper_v1_semper_proto_msgTypes[224]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -18948,7 +19028,7 @@ func (x *StopRoutine) String() string {
 func (*StopRoutine) ProtoMessage() {}
 
 func (x *StopRoutine) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[222]
+	mi := &file_semper_v1_semper_proto_msgTypes[224]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -18961,7 +19041,7 @@ func (x *StopRoutine) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StopRoutine.ProtoReflect.Descriptor instead.
 func (*StopRoutine) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{222}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{224}
 }
 
 func (x *StopRoutine) GetRoutineId() string {
@@ -18995,7 +19075,7 @@ type PreviewStopAllResponse struct {
 
 func (x *PreviewStopAllResponse) Reset() {
 	*x = PreviewStopAllResponse{}
-	mi := &file_semper_v1_semper_proto_msgTypes[223]
+	mi := &file_semper_v1_semper_proto_msgTypes[225]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -19007,7 +19087,7 @@ func (x *PreviewStopAllResponse) String() string {
 func (*PreviewStopAllResponse) ProtoMessage() {}
 
 func (x *PreviewStopAllResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[223]
+	mi := &file_semper_v1_semper_proto_msgTypes[225]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -19020,7 +19100,7 @@ func (x *PreviewStopAllResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PreviewStopAllResponse.ProtoReflect.Descriptor instead.
 func (*PreviewStopAllResponse) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{223}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{225}
 }
 
 func (x *PreviewStopAllResponse) GetTargets() []*StopTarget {
@@ -19049,7 +19129,7 @@ type StopAgent struct {
 
 func (x *StopAgent) Reset() {
 	*x = StopAgent{}
-	mi := &file_semper_v1_semper_proto_msgTypes[224]
+	mi := &file_semper_v1_semper_proto_msgTypes[226]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -19061,7 +19141,7 @@ func (x *StopAgent) String() string {
 func (*StopAgent) ProtoMessage() {}
 
 func (x *StopAgent) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[224]
+	mi := &file_semper_v1_semper_proto_msgTypes[226]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -19074,7 +19154,7 @@ func (x *StopAgent) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StopAgent.ProtoReflect.Descriptor instead.
 func (*StopAgent) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{224}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{226}
 }
 
 func (x *StopAgent) GetBotKey() string {
@@ -19111,7 +19191,7 @@ type StopAgentsRequest struct {
 
 func (x *StopAgentsRequest) Reset() {
 	*x = StopAgentsRequest{}
-	mi := &file_semper_v1_semper_proto_msgTypes[225]
+	mi := &file_semper_v1_semper_proto_msgTypes[227]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -19123,7 +19203,7 @@ func (x *StopAgentsRequest) String() string {
 func (*StopAgentsRequest) ProtoMessage() {}
 
 func (x *StopAgentsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[225]
+	mi := &file_semper_v1_semper_proto_msgTypes[227]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -19136,7 +19216,7 @@ func (x *StopAgentsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StopAgentsRequest.ProtoReflect.Descriptor instead.
 func (*StopAgentsRequest) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{225}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{227}
 }
 
 func (x *StopAgentsRequest) GetAgents() []*StopAgent {
@@ -19171,7 +19251,7 @@ type StopResult struct {
 
 func (x *StopResult) Reset() {
 	*x = StopResult{}
-	mi := &file_semper_v1_semper_proto_msgTypes[226]
+	mi := &file_semper_v1_semper_proto_msgTypes[228]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -19183,7 +19263,7 @@ func (x *StopResult) String() string {
 func (*StopResult) ProtoMessage() {}
 
 func (x *StopResult) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[226]
+	mi := &file_semper_v1_semper_proto_msgTypes[228]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -19196,7 +19276,7 @@ func (x *StopResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StopResult.ProtoReflect.Descriptor instead.
 func (*StopResult) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{226}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{228}
 }
 
 func (x *StopResult) GetBotKey() string {
@@ -19229,7 +19309,7 @@ type StopAgentsResponse struct {
 
 func (x *StopAgentsResponse) Reset() {
 	*x = StopAgentsResponse{}
-	mi := &file_semper_v1_semper_proto_msgTypes[227]
+	mi := &file_semper_v1_semper_proto_msgTypes[229]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -19241,7 +19321,7 @@ func (x *StopAgentsResponse) String() string {
 func (*StopAgentsResponse) ProtoMessage() {}
 
 func (x *StopAgentsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[227]
+	mi := &file_semper_v1_semper_proto_msgTypes[229]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -19254,7 +19334,7 @@ func (x *StopAgentsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StopAgentsResponse.ProtoReflect.Descriptor instead.
 func (*StopAgentsResponse) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{227}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{229}
 }
 
 func (x *StopAgentsResponse) GetResults() []*StopResult {
@@ -19275,7 +19355,7 @@ type AskShown struct {
 
 func (x *AskShown) Reset() {
 	*x = AskShown{}
-	mi := &file_semper_v1_semper_proto_msgTypes[228]
+	mi := &file_semper_v1_semper_proto_msgTypes[230]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -19287,7 +19367,7 @@ func (x *AskShown) String() string {
 func (*AskShown) ProtoMessage() {}
 
 func (x *AskShown) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[228]
+	mi := &file_semper_v1_semper_proto_msgTypes[230]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -19300,7 +19380,7 @@ func (x *AskShown) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AskShown.ProtoReflect.Descriptor instead.
 func (*AskShown) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{228}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{230}
 }
 
 func (x *AskShown) GetInterruptId() string {
@@ -19329,7 +19409,7 @@ type AnswerAsksRequest struct {
 
 func (x *AnswerAsksRequest) Reset() {
 	*x = AnswerAsksRequest{}
-	mi := &file_semper_v1_semper_proto_msgTypes[229]
+	mi := &file_semper_v1_semper_proto_msgTypes[231]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -19341,7 +19421,7 @@ func (x *AnswerAsksRequest) String() string {
 func (*AnswerAsksRequest) ProtoMessage() {}
 
 func (x *AnswerAsksRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[229]
+	mi := &file_semper_v1_semper_proto_msgTypes[231]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -19354,7 +19434,7 @@ func (x *AnswerAsksRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AnswerAsksRequest.ProtoReflect.Descriptor instead.
 func (*AnswerAsksRequest) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{229}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{231}
 }
 
 func (x *AnswerAsksRequest) GetAsks() []*AskShown {
@@ -19394,7 +19474,7 @@ type AnswerAsksResponse struct {
 
 func (x *AnswerAsksResponse) Reset() {
 	*x = AnswerAsksResponse{}
-	mi := &file_semper_v1_semper_proto_msgTypes[230]
+	mi := &file_semper_v1_semper_proto_msgTypes[232]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -19406,7 +19486,7 @@ func (x *AnswerAsksResponse) String() string {
 func (*AnswerAsksResponse) ProtoMessage() {}
 
 func (x *AnswerAsksResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[230]
+	mi := &file_semper_v1_semper_proto_msgTypes[232]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -19419,7 +19499,7 @@ func (x *AnswerAsksResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AnswerAsksResponse.ProtoReflect.Descriptor instead.
 func (*AnswerAsksResponse) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{230}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{232}
 }
 
 func (x *AnswerAsksResponse) GetAnswers() []*AnswerAskResponse {
@@ -19437,7 +19517,7 @@ type ListRulesRequest struct {
 
 func (x *ListRulesRequest) Reset() {
 	*x = ListRulesRequest{}
-	mi := &file_semper_v1_semper_proto_msgTypes[231]
+	mi := &file_semper_v1_semper_proto_msgTypes[233]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -19449,7 +19529,7 @@ func (x *ListRulesRequest) String() string {
 func (*ListRulesRequest) ProtoMessage() {}
 
 func (x *ListRulesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[231]
+	mi := &file_semper_v1_semper_proto_msgTypes[233]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -19462,7 +19542,7 @@ func (x *ListRulesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListRulesRequest.ProtoReflect.Descriptor instead.
 func (*ListRulesRequest) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{231}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{233}
 }
 
 // One standing rule the platform keeps, in its own terms.
@@ -19478,7 +19558,7 @@ type Rule struct {
 
 func (x *Rule) Reset() {
 	*x = Rule{}
-	mi := &file_semper_v1_semper_proto_msgTypes[232]
+	mi := &file_semper_v1_semper_proto_msgTypes[234]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -19490,7 +19570,7 @@ func (x *Rule) String() string {
 func (*Rule) ProtoMessage() {}
 
 func (x *Rule) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[232]
+	mi := &file_semper_v1_semper_proto_msgTypes[234]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -19503,7 +19583,7 @@ func (x *Rule) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Rule.ProtoReflect.Descriptor instead.
 func (*Rule) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{232}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{234}
 }
 
 func (x *Rule) GetWhat() string {
@@ -19545,7 +19625,7 @@ type AgentRules struct {
 
 func (x *AgentRules) Reset() {
 	*x = AgentRules{}
-	mi := &file_semper_v1_semper_proto_msgTypes[233]
+	mi := &file_semper_v1_semper_proto_msgTypes[235]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -19557,7 +19637,7 @@ func (x *AgentRules) String() string {
 func (*AgentRules) ProtoMessage() {}
 
 func (x *AgentRules) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[233]
+	mi := &file_semper_v1_semper_proto_msgTypes[235]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -19570,7 +19650,7 @@ func (x *AgentRules) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AgentRules.ProtoReflect.Descriptor instead.
 func (*AgentRules) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{233}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{235}
 }
 
 func (x *AgentRules) GetBotKey() string {
@@ -19612,7 +19692,7 @@ type PlatformRules struct {
 
 func (x *PlatformRules) Reset() {
 	*x = PlatformRules{}
-	mi := &file_semper_v1_semper_proto_msgTypes[234]
+	mi := &file_semper_v1_semper_proto_msgTypes[236]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -19624,7 +19704,7 @@ func (x *PlatformRules) String() string {
 func (*PlatformRules) ProtoMessage() {}
 
 func (x *PlatformRules) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[234]
+	mi := &file_semper_v1_semper_proto_msgTypes[236]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -19637,7 +19717,7 @@ func (x *PlatformRules) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PlatformRules.ProtoReflect.Descriptor instead.
 func (*PlatformRules) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{234}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{236}
 }
 
 func (x *PlatformRules) GetPlatform() string {
@@ -19698,7 +19778,7 @@ type ListRulesResponse struct {
 
 func (x *ListRulesResponse) Reset() {
 	*x = ListRulesResponse{}
-	mi := &file_semper_v1_semper_proto_msgTypes[235]
+	mi := &file_semper_v1_semper_proto_msgTypes[237]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -19710,7 +19790,7 @@ func (x *ListRulesResponse) String() string {
 func (*ListRulesResponse) ProtoMessage() {}
 
 func (x *ListRulesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[235]
+	mi := &file_semper_v1_semper_proto_msgTypes[237]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -19723,7 +19803,7 @@ func (x *ListRulesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListRulesResponse.ProtoReflect.Descriptor instead.
 func (*ListRulesResponse) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{235}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{237}
 }
 
 func (x *ListRulesResponse) GetPlatforms() []*PlatformRules {
@@ -19757,7 +19837,7 @@ type HistoryEntry struct {
 
 func (x *HistoryEntry) Reset() {
 	*x = HistoryEntry{}
-	mi := &file_semper_v1_semper_proto_msgTypes[236]
+	mi := &file_semper_v1_semper_proto_msgTypes[238]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -19769,7 +19849,7 @@ func (x *HistoryEntry) String() string {
 func (*HistoryEntry) ProtoMessage() {}
 
 func (x *HistoryEntry) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[236]
+	mi := &file_semper_v1_semper_proto_msgTypes[238]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -19782,7 +19862,7 @@ func (x *HistoryEntry) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HistoryEntry.ProtoReflect.Descriptor instead.
 func (*HistoryEntry) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{236}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{238}
 }
 
 func (x *HistoryEntry) GetSeq() int64 {
@@ -19896,7 +19976,7 @@ type ListHistoryRequest struct {
 
 func (x *ListHistoryRequest) Reset() {
 	*x = ListHistoryRequest{}
-	mi := &file_semper_v1_semper_proto_msgTypes[237]
+	mi := &file_semper_v1_semper_proto_msgTypes[239]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -19908,7 +19988,7 @@ func (x *ListHistoryRequest) String() string {
 func (*ListHistoryRequest) ProtoMessage() {}
 
 func (x *ListHistoryRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[237]
+	mi := &file_semper_v1_semper_proto_msgTypes[239]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -19921,7 +20001,7 @@ func (x *ListHistoryRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListHistoryRequest.ProtoReflect.Descriptor instead.
 func (*ListHistoryRequest) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{237}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{239}
 }
 
 func (x *ListHistoryRequest) GetQuery() string {
@@ -19969,7 +20049,7 @@ type ListHistoryResponse struct {
 
 func (x *ListHistoryResponse) Reset() {
 	*x = ListHistoryResponse{}
-	mi := &file_semper_v1_semper_proto_msgTypes[238]
+	mi := &file_semper_v1_semper_proto_msgTypes[240]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -19981,7 +20061,7 @@ func (x *ListHistoryResponse) String() string {
 func (*ListHistoryResponse) ProtoMessage() {}
 
 func (x *ListHistoryResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[238]
+	mi := &file_semper_v1_semper_proto_msgTypes[240]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -19994,7 +20074,7 @@ func (x *ListHistoryResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListHistoryResponse.ProtoReflect.Descriptor instead.
 func (*ListHistoryResponse) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{238}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{240}
 }
 
 func (x *ListHistoryResponse) GetEntries() []*HistoryEntry {
@@ -20019,7 +20099,7 @@ type GetServerInfoRequest struct {
 
 func (x *GetServerInfoRequest) Reset() {
 	*x = GetServerInfoRequest{}
-	mi := &file_semper_v1_semper_proto_msgTypes[239]
+	mi := &file_semper_v1_semper_proto_msgTypes[241]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -20031,7 +20111,7 @@ func (x *GetServerInfoRequest) String() string {
 func (*GetServerInfoRequest) ProtoMessage() {}
 
 func (x *GetServerInfoRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[239]
+	mi := &file_semper_v1_semper_proto_msgTypes[241]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -20044,7 +20124,7 @@ func (x *GetServerInfoRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetServerInfoRequest.ProtoReflect.Descriptor instead.
 func (*GetServerInfoRequest) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{239}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{241}
 }
 
 type GetServerInfoResponse struct {
@@ -20063,7 +20143,7 @@ type GetServerInfoResponse struct {
 
 func (x *GetServerInfoResponse) Reset() {
 	*x = GetServerInfoResponse{}
-	mi := &file_semper_v1_semper_proto_msgTypes[240]
+	mi := &file_semper_v1_semper_proto_msgTypes[242]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -20075,7 +20155,7 @@ func (x *GetServerInfoResponse) String() string {
 func (*GetServerInfoResponse) ProtoMessage() {}
 
 func (x *GetServerInfoResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[240]
+	mi := &file_semper_v1_semper_proto_msgTypes[242]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -20088,7 +20168,7 @@ func (x *GetServerInfoResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetServerInfoResponse.ProtoReflect.Descriptor instead.
 func (*GetServerInfoResponse) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{240}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{242}
 }
 
 func (x *GetServerInfoResponse) GetVersion() string {
@@ -20156,7 +20236,7 @@ type Device struct {
 
 func (x *Device) Reset() {
 	*x = Device{}
-	mi := &file_semper_v1_semper_proto_msgTypes[241]
+	mi := &file_semper_v1_semper_proto_msgTypes[243]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -20168,7 +20248,7 @@ func (x *Device) String() string {
 func (*Device) ProtoMessage() {}
 
 func (x *Device) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[241]
+	mi := &file_semper_v1_semper_proto_msgTypes[243]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -20181,7 +20261,7 @@ func (x *Device) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Device.ProtoReflect.Descriptor instead.
 func (*Device) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{241}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{243}
 }
 
 func (x *Device) GetId() string {
@@ -20262,7 +20342,7 @@ type StartPairingRequest struct {
 
 func (x *StartPairingRequest) Reset() {
 	*x = StartPairingRequest{}
-	mi := &file_semper_v1_semper_proto_msgTypes[242]
+	mi := &file_semper_v1_semper_proto_msgTypes[244]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -20274,7 +20354,7 @@ func (x *StartPairingRequest) String() string {
 func (*StartPairingRequest) ProtoMessage() {}
 
 func (x *StartPairingRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[242]
+	mi := &file_semper_v1_semper_proto_msgTypes[244]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -20287,7 +20367,7 @@ func (x *StartPairingRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StartPairingRequest.ProtoReflect.Descriptor instead.
 func (*StartPairingRequest) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{242}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{244}
 }
 
 type StartPairingResponse struct {
@@ -20311,7 +20391,7 @@ type StartPairingResponse struct {
 
 func (x *StartPairingResponse) Reset() {
 	*x = StartPairingResponse{}
-	mi := &file_semper_v1_semper_proto_msgTypes[243]
+	mi := &file_semper_v1_semper_proto_msgTypes[245]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -20323,7 +20403,7 @@ func (x *StartPairingResponse) String() string {
 func (*StartPairingResponse) ProtoMessage() {}
 
 func (x *StartPairingResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[243]
+	mi := &file_semper_v1_semper_proto_msgTypes[245]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -20336,7 +20416,7 @@ func (x *StartPairingResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StartPairingResponse.ProtoReflect.Descriptor instead.
 func (*StartPairingResponse) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{243}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{245}
 }
 
 func (x *StartPairingResponse) GetOfferId() string {
@@ -20397,7 +20477,7 @@ type WatchPairingRequest struct {
 
 func (x *WatchPairingRequest) Reset() {
 	*x = WatchPairingRequest{}
-	mi := &file_semper_v1_semper_proto_msgTypes[244]
+	mi := &file_semper_v1_semper_proto_msgTypes[246]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -20409,7 +20489,7 @@ func (x *WatchPairingRequest) String() string {
 func (*WatchPairingRequest) ProtoMessage() {}
 
 func (x *WatchPairingRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[244]
+	mi := &file_semper_v1_semper_proto_msgTypes[246]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -20422,7 +20502,7 @@ func (x *WatchPairingRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WatchPairingRequest.ProtoReflect.Descriptor instead.
 func (*WatchPairingRequest) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{244}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{246}
 }
 
 func (x *WatchPairingRequest) GetOfferId() string {
@@ -20449,7 +20529,7 @@ type WatchPairingResponse struct {
 
 func (x *WatchPairingResponse) Reset() {
 	*x = WatchPairingResponse{}
-	mi := &file_semper_v1_semper_proto_msgTypes[245]
+	mi := &file_semper_v1_semper_proto_msgTypes[247]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -20461,7 +20541,7 @@ func (x *WatchPairingResponse) String() string {
 func (*WatchPairingResponse) ProtoMessage() {}
 
 func (x *WatchPairingResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[245]
+	mi := &file_semper_v1_semper_proto_msgTypes[247]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -20474,7 +20554,7 @@ func (x *WatchPairingResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WatchPairingResponse.ProtoReflect.Descriptor instead.
 func (*WatchPairingResponse) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{245}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{247}
 }
 
 func (x *WatchPairingResponse) GetState() PairingState {
@@ -20543,7 +20623,7 @@ type ConfirmPairingRequest struct {
 
 func (x *ConfirmPairingRequest) Reset() {
 	*x = ConfirmPairingRequest{}
-	mi := &file_semper_v1_semper_proto_msgTypes[246]
+	mi := &file_semper_v1_semper_proto_msgTypes[248]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -20555,7 +20635,7 @@ func (x *ConfirmPairingRequest) String() string {
 func (*ConfirmPairingRequest) ProtoMessage() {}
 
 func (x *ConfirmPairingRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[246]
+	mi := &file_semper_v1_semper_proto_msgTypes[248]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -20568,7 +20648,7 @@ func (x *ConfirmPairingRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConfirmPairingRequest.ProtoReflect.Descriptor instead.
 func (*ConfirmPairingRequest) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{246}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{248}
 }
 
 func (x *ConfirmPairingRequest) GetOfferId() string {
@@ -20594,7 +20674,7 @@ type ConfirmPairingResponse struct {
 
 func (x *ConfirmPairingResponse) Reset() {
 	*x = ConfirmPairingResponse{}
-	mi := &file_semper_v1_semper_proto_msgTypes[247]
+	mi := &file_semper_v1_semper_proto_msgTypes[249]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -20606,7 +20686,7 @@ func (x *ConfirmPairingResponse) String() string {
 func (*ConfirmPairingResponse) ProtoMessage() {}
 
 func (x *ConfirmPairingResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[247]
+	mi := &file_semper_v1_semper_proto_msgTypes[249]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -20619,7 +20699,7 @@ func (x *ConfirmPairingResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConfirmPairingResponse.ProtoReflect.Descriptor instead.
 func (*ConfirmPairingResponse) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{247}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{249}
 }
 
 func (x *ConfirmPairingResponse) GetDevice() *Device {
@@ -20638,7 +20718,7 @@ type CancelPairingRequest struct {
 
 func (x *CancelPairingRequest) Reset() {
 	*x = CancelPairingRequest{}
-	mi := &file_semper_v1_semper_proto_msgTypes[248]
+	mi := &file_semper_v1_semper_proto_msgTypes[250]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -20650,7 +20730,7 @@ func (x *CancelPairingRequest) String() string {
 func (*CancelPairingRequest) ProtoMessage() {}
 
 func (x *CancelPairingRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[248]
+	mi := &file_semper_v1_semper_proto_msgTypes[250]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -20663,7 +20743,7 @@ func (x *CancelPairingRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CancelPairingRequest.ProtoReflect.Descriptor instead.
 func (*CancelPairingRequest) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{248}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{250}
 }
 
 func (x *CancelPairingRequest) GetOfferId() string {
@@ -20681,7 +20761,7 @@ type CancelPairingResponse struct {
 
 func (x *CancelPairingResponse) Reset() {
 	*x = CancelPairingResponse{}
-	mi := &file_semper_v1_semper_proto_msgTypes[249]
+	mi := &file_semper_v1_semper_proto_msgTypes[251]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -20693,7 +20773,7 @@ func (x *CancelPairingResponse) String() string {
 func (*CancelPairingResponse) ProtoMessage() {}
 
 func (x *CancelPairingResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[249]
+	mi := &file_semper_v1_semper_proto_msgTypes[251]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -20706,7 +20786,7 @@ func (x *CancelPairingResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CancelPairingResponse.ProtoReflect.Descriptor instead.
 func (*CancelPairingResponse) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{249}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{251}
 }
 
 type ListDevicesRequest struct {
@@ -20717,7 +20797,7 @@ type ListDevicesRequest struct {
 
 func (x *ListDevicesRequest) Reset() {
 	*x = ListDevicesRequest{}
-	mi := &file_semper_v1_semper_proto_msgTypes[250]
+	mi := &file_semper_v1_semper_proto_msgTypes[252]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -20729,7 +20809,7 @@ func (x *ListDevicesRequest) String() string {
 func (*ListDevicesRequest) ProtoMessage() {}
 
 func (x *ListDevicesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[250]
+	mi := &file_semper_v1_semper_proto_msgTypes[252]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -20742,7 +20822,7 @@ func (x *ListDevicesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListDevicesRequest.ProtoReflect.Descriptor instead.
 func (*ListDevicesRequest) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{250}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{252}
 }
 
 type ListDevicesResponse struct {
@@ -20755,7 +20835,7 @@ type ListDevicesResponse struct {
 
 func (x *ListDevicesResponse) Reset() {
 	*x = ListDevicesResponse{}
-	mi := &file_semper_v1_semper_proto_msgTypes[251]
+	mi := &file_semper_v1_semper_proto_msgTypes[253]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -20767,7 +20847,7 @@ func (x *ListDevicesResponse) String() string {
 func (*ListDevicesResponse) ProtoMessage() {}
 
 func (x *ListDevicesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[251]
+	mi := &file_semper_v1_semper_proto_msgTypes[253]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -20780,7 +20860,7 @@ func (x *ListDevicesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListDevicesResponse.ProtoReflect.Descriptor instead.
 func (*ListDevicesResponse) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{251}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{253}
 }
 
 func (x *ListDevicesResponse) GetDevices() []*Device {
@@ -20806,7 +20886,7 @@ type RevokeDeviceRequest struct {
 
 func (x *RevokeDeviceRequest) Reset() {
 	*x = RevokeDeviceRequest{}
-	mi := &file_semper_v1_semper_proto_msgTypes[252]
+	mi := &file_semper_v1_semper_proto_msgTypes[254]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -20818,7 +20898,7 @@ func (x *RevokeDeviceRequest) String() string {
 func (*RevokeDeviceRequest) ProtoMessage() {}
 
 func (x *RevokeDeviceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[252]
+	mi := &file_semper_v1_semper_proto_msgTypes[254]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -20831,7 +20911,7 @@ func (x *RevokeDeviceRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RevokeDeviceRequest.ProtoReflect.Descriptor instead.
 func (*RevokeDeviceRequest) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{252}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{254}
 }
 
 func (x *RevokeDeviceRequest) GetDeviceId() string {
@@ -20850,7 +20930,7 @@ type RevokeDeviceResponse struct {
 
 func (x *RevokeDeviceResponse) Reset() {
 	*x = RevokeDeviceResponse{}
-	mi := &file_semper_v1_semper_proto_msgTypes[253]
+	mi := &file_semper_v1_semper_proto_msgTypes[255]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -20862,7 +20942,7 @@ func (x *RevokeDeviceResponse) String() string {
 func (*RevokeDeviceResponse) ProtoMessage() {}
 
 func (x *RevokeDeviceResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[253]
+	mi := &file_semper_v1_semper_proto_msgTypes[255]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -20875,7 +20955,7 @@ func (x *RevokeDeviceResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RevokeDeviceResponse.ProtoReflect.Descriptor instead.
 func (*RevokeDeviceResponse) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{253}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{255}
 }
 
 func (x *RevokeDeviceResponse) GetDevice() *Device {
@@ -20901,7 +20981,7 @@ type DeviceSignature struct {
 
 func (x *DeviceSignature) Reset() {
 	*x = DeviceSignature{}
-	mi := &file_semper_v1_semper_proto_msgTypes[254]
+	mi := &file_semper_v1_semper_proto_msgTypes[256]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -20913,7 +20993,7 @@ func (x *DeviceSignature) String() string {
 func (*DeviceSignature) ProtoMessage() {}
 
 func (x *DeviceSignature) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[254]
+	mi := &file_semper_v1_semper_proto_msgTypes[256]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -20926,7 +21006,7 @@ func (x *DeviceSignature) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeviceSignature.ProtoReflect.Descriptor instead.
 func (*DeviceSignature) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{254}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{256}
 }
 
 func (x *DeviceSignature) GetDeviceId() string {
@@ -20969,7 +21049,7 @@ type ClaimRequest struct {
 
 func (x *ClaimRequest) Reset() {
 	*x = ClaimRequest{}
-	mi := &file_semper_v1_semper_proto_msgTypes[255]
+	mi := &file_semper_v1_semper_proto_msgTypes[257]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -20981,7 +21061,7 @@ func (x *ClaimRequest) String() string {
 func (*ClaimRequest) ProtoMessage() {}
 
 func (x *ClaimRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[255]
+	mi := &file_semper_v1_semper_proto_msgTypes[257]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -20994,7 +21074,7 @@ func (x *ClaimRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ClaimRequest.ProtoReflect.Descriptor instead.
 func (*ClaimRequest) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{255}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{257}
 }
 
 func (x *ClaimRequest) GetOfferId() string {
@@ -21048,7 +21128,7 @@ type ClaimResponse struct {
 
 func (x *ClaimResponse) Reset() {
 	*x = ClaimResponse{}
-	mi := &file_semper_v1_semper_proto_msgTypes[256]
+	mi := &file_semper_v1_semper_proto_msgTypes[258]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -21060,7 +21140,7 @@ func (x *ClaimResponse) String() string {
 func (*ClaimResponse) ProtoMessage() {}
 
 func (x *ClaimResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[256]
+	mi := &file_semper_v1_semper_proto_msgTypes[258]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -21073,7 +21153,7 @@ func (x *ClaimResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ClaimResponse.ProtoReflect.Descriptor instead.
 func (*ClaimResponse) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{256}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{258}
 }
 
 func (x *ClaimResponse) GetName() string {
@@ -21092,7 +21172,7 @@ type AwaitConfirmRequest struct {
 
 func (x *AwaitConfirmRequest) Reset() {
 	*x = AwaitConfirmRequest{}
-	mi := &file_semper_v1_semper_proto_msgTypes[257]
+	mi := &file_semper_v1_semper_proto_msgTypes[259]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -21104,7 +21184,7 @@ func (x *AwaitConfirmRequest) String() string {
 func (*AwaitConfirmRequest) ProtoMessage() {}
 
 func (x *AwaitConfirmRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[257]
+	mi := &file_semper_v1_semper_proto_msgTypes[259]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -21117,7 +21197,7 @@ func (x *AwaitConfirmRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AwaitConfirmRequest.ProtoReflect.Descriptor instead.
 func (*AwaitConfirmRequest) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{257}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{259}
 }
 
 func (x *AwaitConfirmRequest) GetOfferId() string {
@@ -21143,7 +21223,7 @@ type AwaitConfirmResponse struct {
 
 func (x *AwaitConfirmResponse) Reset() {
 	*x = AwaitConfirmResponse{}
-	mi := &file_semper_v1_semper_proto_msgTypes[258]
+	mi := &file_semper_v1_semper_proto_msgTypes[260]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -21155,7 +21235,7 @@ func (x *AwaitConfirmResponse) String() string {
 func (*AwaitConfirmResponse) ProtoMessage() {}
 
 func (x *AwaitConfirmResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[258]
+	mi := &file_semper_v1_semper_proto_msgTypes[260]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -21168,7 +21248,7 @@ func (x *AwaitConfirmResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AwaitConfirmResponse.ProtoReflect.Descriptor instead.
 func (*AwaitConfirmResponse) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{258}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{260}
 }
 
 func (x *AwaitConfirmResponse) GetState() PairingState {
@@ -21227,7 +21307,7 @@ type HookRule struct {
 
 func (x *HookRule) Reset() {
 	*x = HookRule{}
-	mi := &file_semper_v1_semper_proto_msgTypes[259]
+	mi := &file_semper_v1_semper_proto_msgTypes[261]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -21239,7 +21319,7 @@ func (x *HookRule) String() string {
 func (*HookRule) ProtoMessage() {}
 
 func (x *HookRule) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[259]
+	mi := &file_semper_v1_semper_proto_msgTypes[261]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -21252,7 +21332,7 @@ func (x *HookRule) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HookRule.ProtoReflect.Descriptor instead.
 func (*HookRule) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{259}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{261}
 }
 
 func (x *HookRule) GetFrom() []string {
@@ -21301,7 +21381,7 @@ type HookLimits struct {
 
 func (x *HookLimits) Reset() {
 	*x = HookLimits{}
-	mi := &file_semper_v1_semper_proto_msgTypes[260]
+	mi := &file_semper_v1_semper_proto_msgTypes[262]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -21313,7 +21393,7 @@ func (x *HookLimits) String() string {
 func (*HookLimits) ProtoMessage() {}
 
 func (x *HookLimits) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[260]
+	mi := &file_semper_v1_semper_proto_msgTypes[262]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -21326,7 +21406,7 @@ func (x *HookLimits) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HookLimits.ProtoReflect.Descriptor instead.
 func (*HookLimits) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{260}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{262}
 }
 
 func (x *HookLimits) GetPerHour() int32 {
@@ -21378,7 +21458,7 @@ type Hook struct {
 
 func (x *Hook) Reset() {
 	*x = Hook{}
-	mi := &file_semper_v1_semper_proto_msgTypes[261]
+	mi := &file_semper_v1_semper_proto_msgTypes[263]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -21390,7 +21470,7 @@ func (x *Hook) String() string {
 func (*Hook) ProtoMessage() {}
 
 func (x *Hook) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[261]
+	mi := &file_semper_v1_semper_proto_msgTypes[263]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -21403,7 +21483,7 @@ func (x *Hook) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Hook.ProtoReflect.Descriptor instead.
 func (*Hook) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{261}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{263}
 }
 
 func (x *Hook) GetId() string {
@@ -21571,7 +21651,7 @@ type HookEvent struct {
 
 func (x *HookEvent) Reset() {
 	*x = HookEvent{}
-	mi := &file_semper_v1_semper_proto_msgTypes[262]
+	mi := &file_semper_v1_semper_proto_msgTypes[264]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -21583,7 +21663,7 @@ func (x *HookEvent) String() string {
 func (*HookEvent) ProtoMessage() {}
 
 func (x *HookEvent) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[262]
+	mi := &file_semper_v1_semper_proto_msgTypes[264]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -21596,7 +21676,7 @@ func (x *HookEvent) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HookEvent.ProtoReflect.Descriptor instead.
 func (*HookEvent) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{262}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{264}
 }
 
 func (x *HookEvent) GetId() string {
@@ -21727,7 +21807,7 @@ type ListHooksRequest struct {
 
 func (x *ListHooksRequest) Reset() {
 	*x = ListHooksRequest{}
-	mi := &file_semper_v1_semper_proto_msgTypes[263]
+	mi := &file_semper_v1_semper_proto_msgTypes[265]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -21739,7 +21819,7 @@ func (x *ListHooksRequest) String() string {
 func (*ListHooksRequest) ProtoMessage() {}
 
 func (x *ListHooksRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[263]
+	mi := &file_semper_v1_semper_proto_msgTypes[265]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -21752,7 +21832,7 @@ func (x *ListHooksRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListHooksRequest.ProtoReflect.Descriptor instead.
 func (*ListHooksRequest) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{263}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{265}
 }
 
 func (x *ListHooksRequest) GetBotKey() string {
@@ -21772,7 +21852,7 @@ type ListHooksResponse struct {
 
 func (x *ListHooksResponse) Reset() {
 	*x = ListHooksResponse{}
-	mi := &file_semper_v1_semper_proto_msgTypes[264]
+	mi := &file_semper_v1_semper_proto_msgTypes[266]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -21784,7 +21864,7 @@ func (x *ListHooksResponse) String() string {
 func (*ListHooksResponse) ProtoMessage() {}
 
 func (x *ListHooksResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[264]
+	mi := &file_semper_v1_semper_proto_msgTypes[266]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -21797,7 +21877,7 @@ func (x *ListHooksResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListHooksResponse.ProtoReflect.Descriptor instead.
 func (*ListHooksResponse) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{264}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{266}
 }
 
 func (x *ListHooksResponse) GetHooks() []*Hook {
@@ -21825,7 +21905,7 @@ type SaveHookRequest struct {
 
 func (x *SaveHookRequest) Reset() {
 	*x = SaveHookRequest{}
-	mi := &file_semper_v1_semper_proto_msgTypes[265]
+	mi := &file_semper_v1_semper_proto_msgTypes[267]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -21837,7 +21917,7 @@ func (x *SaveHookRequest) String() string {
 func (*SaveHookRequest) ProtoMessage() {}
 
 func (x *SaveHookRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[265]
+	mi := &file_semper_v1_semper_proto_msgTypes[267]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -21850,7 +21930,7 @@ func (x *SaveHookRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SaveHookRequest.ProtoReflect.Descriptor instead.
 func (*SaveHookRequest) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{265}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{267}
 }
 
 func (x *SaveHookRequest) GetHook() *Hook {
@@ -21884,7 +21964,7 @@ type SaveHookResponse struct {
 
 func (x *SaveHookResponse) Reset() {
 	*x = SaveHookResponse{}
-	mi := &file_semper_v1_semper_proto_msgTypes[266]
+	mi := &file_semper_v1_semper_proto_msgTypes[268]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -21896,7 +21976,7 @@ func (x *SaveHookResponse) String() string {
 func (*SaveHookResponse) ProtoMessage() {}
 
 func (x *SaveHookResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[266]
+	mi := &file_semper_v1_semper_proto_msgTypes[268]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -21909,7 +21989,7 @@ func (x *SaveHookResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SaveHookResponse.ProtoReflect.Descriptor instead.
 func (*SaveHookResponse) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{266}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{268}
 }
 
 func (x *SaveHookResponse) GetHook() *Hook {
@@ -21937,7 +22017,7 @@ type SetHookStateRequest struct {
 
 func (x *SetHookStateRequest) Reset() {
 	*x = SetHookStateRequest{}
-	mi := &file_semper_v1_semper_proto_msgTypes[267]
+	mi := &file_semper_v1_semper_proto_msgTypes[269]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -21949,7 +22029,7 @@ func (x *SetHookStateRequest) String() string {
 func (*SetHookStateRequest) ProtoMessage() {}
 
 func (x *SetHookStateRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[267]
+	mi := &file_semper_v1_semper_proto_msgTypes[269]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -21962,7 +22042,7 @@ func (x *SetHookStateRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetHookStateRequest.ProtoReflect.Descriptor instead.
 func (*SetHookStateRequest) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{267}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{269}
 }
 
 func (x *SetHookStateRequest) GetHookId() string {
@@ -21995,7 +22075,7 @@ type SetHookStateResponse struct {
 
 func (x *SetHookStateResponse) Reset() {
 	*x = SetHookStateResponse{}
-	mi := &file_semper_v1_semper_proto_msgTypes[268]
+	mi := &file_semper_v1_semper_proto_msgTypes[270]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -22007,7 +22087,7 @@ func (x *SetHookStateResponse) String() string {
 func (*SetHookStateResponse) ProtoMessage() {}
 
 func (x *SetHookStateResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[268]
+	mi := &file_semper_v1_semper_proto_msgTypes[270]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -22020,7 +22100,7 @@ func (x *SetHookStateResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetHookStateResponse.ProtoReflect.Descriptor instead.
 func (*SetHookStateResponse) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{268}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{270}
 }
 
 func (x *SetHookStateResponse) GetHook() *Hook {
@@ -22039,7 +22119,7 @@ type RemoveHookRequest struct {
 
 func (x *RemoveHookRequest) Reset() {
 	*x = RemoveHookRequest{}
-	mi := &file_semper_v1_semper_proto_msgTypes[269]
+	mi := &file_semper_v1_semper_proto_msgTypes[271]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -22051,7 +22131,7 @@ func (x *RemoveHookRequest) String() string {
 func (*RemoveHookRequest) ProtoMessage() {}
 
 func (x *RemoveHookRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[269]
+	mi := &file_semper_v1_semper_proto_msgTypes[271]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -22064,7 +22144,7 @@ func (x *RemoveHookRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RemoveHookRequest.ProtoReflect.Descriptor instead.
 func (*RemoveHookRequest) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{269}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{271}
 }
 
 func (x *RemoveHookRequest) GetHookId() string {
@@ -22082,7 +22162,7 @@ type RemoveHookResponse struct {
 
 func (x *RemoveHookResponse) Reset() {
 	*x = RemoveHookResponse{}
-	mi := &file_semper_v1_semper_proto_msgTypes[270]
+	mi := &file_semper_v1_semper_proto_msgTypes[272]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -22094,7 +22174,7 @@ func (x *RemoveHookResponse) String() string {
 func (*RemoveHookResponse) ProtoMessage() {}
 
 func (x *RemoveHookResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[270]
+	mi := &file_semper_v1_semper_proto_msgTypes[272]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -22107,7 +22187,7 @@ func (x *RemoveHookResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RemoveHookResponse.ProtoReflect.Descriptor instead.
 func (*RemoveHookResponse) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{270}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{272}
 }
 
 type DecideHookEventsRequest struct {
@@ -22121,7 +22201,7 @@ type DecideHookEventsRequest struct {
 
 func (x *DecideHookEventsRequest) Reset() {
 	*x = DecideHookEventsRequest{}
-	mi := &file_semper_v1_semper_proto_msgTypes[271]
+	mi := &file_semper_v1_semper_proto_msgTypes[273]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -22133,7 +22213,7 @@ func (x *DecideHookEventsRequest) String() string {
 func (*DecideHookEventsRequest) ProtoMessage() {}
 
 func (x *DecideHookEventsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[271]
+	mi := &file_semper_v1_semper_proto_msgTypes[273]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -22146,7 +22226,7 @@ func (x *DecideHookEventsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DecideHookEventsRequest.ProtoReflect.Descriptor instead.
 func (*DecideHookEventsRequest) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{271}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{273}
 }
 
 func (x *DecideHookEventsRequest) GetHookId() string {
@@ -22180,7 +22260,7 @@ type DecideHookEventsResponse struct {
 
 func (x *DecideHookEventsResponse) Reset() {
 	*x = DecideHookEventsResponse{}
-	mi := &file_semper_v1_semper_proto_msgTypes[272]
+	mi := &file_semper_v1_semper_proto_msgTypes[274]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -22192,7 +22272,7 @@ func (x *DecideHookEventsResponse) String() string {
 func (*DecideHookEventsResponse) ProtoMessage() {}
 
 func (x *DecideHookEventsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[272]
+	mi := &file_semper_v1_semper_proto_msgTypes[274]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -22205,7 +22285,7 @@ func (x *DecideHookEventsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DecideHookEventsResponse.ProtoReflect.Descriptor instead.
 func (*DecideHookEventsResponse) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{272}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{274}
 }
 
 func (x *DecideHookEventsResponse) GetSent() int32 {
@@ -22232,7 +22312,7 @@ type ListHookEventsRequest struct {
 
 func (x *ListHookEventsRequest) Reset() {
 	*x = ListHookEventsRequest{}
-	mi := &file_semper_v1_semper_proto_msgTypes[273]
+	mi := &file_semper_v1_semper_proto_msgTypes[275]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -22244,7 +22324,7 @@ func (x *ListHookEventsRequest) String() string {
 func (*ListHookEventsRequest) ProtoMessage() {}
 
 func (x *ListHookEventsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[273]
+	mi := &file_semper_v1_semper_proto_msgTypes[275]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -22257,7 +22337,7 @@ func (x *ListHookEventsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListHookEventsRequest.ProtoReflect.Descriptor instead.
 func (*ListHookEventsRequest) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{273}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{275}
 }
 
 func (x *ListHookEventsRequest) GetHookId() string {
@@ -22283,7 +22363,7 @@ type ListHookEventsResponse struct {
 
 func (x *ListHookEventsResponse) Reset() {
 	*x = ListHookEventsResponse{}
-	mi := &file_semper_v1_semper_proto_msgTypes[274]
+	mi := &file_semper_v1_semper_proto_msgTypes[276]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -22295,7 +22375,7 @@ func (x *ListHookEventsResponse) String() string {
 func (*ListHookEventsResponse) ProtoMessage() {}
 
 func (x *ListHookEventsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[274]
+	mi := &file_semper_v1_semper_proto_msgTypes[276]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -22308,7 +22388,7 @@ func (x *ListHookEventsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListHookEventsResponse.ProtoReflect.Descriptor instead.
 func (*ListHookEventsResponse) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{274}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{276}
 }
 
 func (x *ListHookEventsResponse) GetEvents() []*HookEvent {
@@ -22337,7 +22417,7 @@ type Mailbox struct {
 
 func (x *Mailbox) Reset() {
 	*x = Mailbox{}
-	mi := &file_semper_v1_semper_proto_msgTypes[275]
+	mi := &file_semper_v1_semper_proto_msgTypes[277]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -22349,7 +22429,7 @@ func (x *Mailbox) String() string {
 func (*Mailbox) ProtoMessage() {}
 
 func (x *Mailbox) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[275]
+	mi := &file_semper_v1_semper_proto_msgTypes[277]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -22362,7 +22442,7 @@ func (x *Mailbox) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Mailbox.ProtoReflect.Descriptor instead.
 func (*Mailbox) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{275}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{277}
 }
 
 func (x *Mailbox) GetId() string {
@@ -22456,7 +22536,7 @@ type MailboxPreset struct {
 
 func (x *MailboxPreset) Reset() {
 	*x = MailboxPreset{}
-	mi := &file_semper_v1_semper_proto_msgTypes[276]
+	mi := &file_semper_v1_semper_proto_msgTypes[278]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -22468,7 +22548,7 @@ func (x *MailboxPreset) String() string {
 func (*MailboxPreset) ProtoMessage() {}
 
 func (x *MailboxPreset) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[276]
+	mi := &file_semper_v1_semper_proto_msgTypes[278]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -22481,7 +22561,7 @@ func (x *MailboxPreset) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MailboxPreset.ProtoReflect.Descriptor instead.
 func (*MailboxPreset) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{276}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{278}
 }
 
 func (x *MailboxPreset) GetId() string {
@@ -22534,7 +22614,7 @@ type ListMailboxesRequest struct {
 
 func (x *ListMailboxesRequest) Reset() {
 	*x = ListMailboxesRequest{}
-	mi := &file_semper_v1_semper_proto_msgTypes[277]
+	mi := &file_semper_v1_semper_proto_msgTypes[279]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -22546,7 +22626,7 @@ func (x *ListMailboxesRequest) String() string {
 func (*ListMailboxesRequest) ProtoMessage() {}
 
 func (x *ListMailboxesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[277]
+	mi := &file_semper_v1_semper_proto_msgTypes[279]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -22559,7 +22639,7 @@ func (x *ListMailboxesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListMailboxesRequest.ProtoReflect.Descriptor instead.
 func (*ListMailboxesRequest) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{277}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{279}
 }
 
 type ListMailboxesResponse struct {
@@ -22572,7 +22652,7 @@ type ListMailboxesResponse struct {
 
 func (x *ListMailboxesResponse) Reset() {
 	*x = ListMailboxesResponse{}
-	mi := &file_semper_v1_semper_proto_msgTypes[278]
+	mi := &file_semper_v1_semper_proto_msgTypes[280]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -22584,7 +22664,7 @@ func (x *ListMailboxesResponse) String() string {
 func (*ListMailboxesResponse) ProtoMessage() {}
 
 func (x *ListMailboxesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[278]
+	mi := &file_semper_v1_semper_proto_msgTypes[280]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -22597,7 +22677,7 @@ func (x *ListMailboxesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListMailboxesResponse.ProtoReflect.Descriptor instead.
 func (*ListMailboxesResponse) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{278}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{280}
 }
 
 func (x *ListMailboxesResponse) GetMailboxes() []*Mailbox {
@@ -22628,7 +22708,7 @@ type ConnectMailboxRequest struct {
 
 func (x *ConnectMailboxRequest) Reset() {
 	*x = ConnectMailboxRequest{}
-	mi := &file_semper_v1_semper_proto_msgTypes[279]
+	mi := &file_semper_v1_semper_proto_msgTypes[281]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -22640,7 +22720,7 @@ func (x *ConnectMailboxRequest) String() string {
 func (*ConnectMailboxRequest) ProtoMessage() {}
 
 func (x *ConnectMailboxRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[279]
+	mi := &file_semper_v1_semper_proto_msgTypes[281]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -22653,7 +22733,7 @@ func (x *ConnectMailboxRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConnectMailboxRequest.ProtoReflect.Descriptor instead.
 func (*ConnectMailboxRequest) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{279}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{281}
 }
 
 func (x *ConnectMailboxRequest) GetPreset() string {
@@ -22707,7 +22787,7 @@ type ConnectMailboxResponse struct {
 
 func (x *ConnectMailboxResponse) Reset() {
 	*x = ConnectMailboxResponse{}
-	mi := &file_semper_v1_semper_proto_msgTypes[280]
+	mi := &file_semper_v1_semper_proto_msgTypes[282]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -22719,7 +22799,7 @@ func (x *ConnectMailboxResponse) String() string {
 func (*ConnectMailboxResponse) ProtoMessage() {}
 
 func (x *ConnectMailboxResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[280]
+	mi := &file_semper_v1_semper_proto_msgTypes[282]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -22732,7 +22812,7 @@ func (x *ConnectMailboxResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConnectMailboxResponse.ProtoReflect.Descriptor instead.
 func (*ConnectMailboxResponse) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{280}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{282}
 }
 
 func (x *ConnectMailboxResponse) GetMailbox() *Mailbox {
@@ -22751,7 +22831,7 @@ type DisconnectMailboxRequest struct {
 
 func (x *DisconnectMailboxRequest) Reset() {
 	*x = DisconnectMailboxRequest{}
-	mi := &file_semper_v1_semper_proto_msgTypes[281]
+	mi := &file_semper_v1_semper_proto_msgTypes[283]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -22763,7 +22843,7 @@ func (x *DisconnectMailboxRequest) String() string {
 func (*DisconnectMailboxRequest) ProtoMessage() {}
 
 func (x *DisconnectMailboxRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[281]
+	mi := &file_semper_v1_semper_proto_msgTypes[283]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -22776,7 +22856,7 @@ func (x *DisconnectMailboxRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DisconnectMailboxRequest.ProtoReflect.Descriptor instead.
 func (*DisconnectMailboxRequest) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{281}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{283}
 }
 
 func (x *DisconnectMailboxRequest) GetMailboxId() string {
@@ -22794,7 +22874,7 @@ type DisconnectMailboxResponse struct {
 
 func (x *DisconnectMailboxResponse) Reset() {
 	*x = DisconnectMailboxResponse{}
-	mi := &file_semper_v1_semper_proto_msgTypes[282]
+	mi := &file_semper_v1_semper_proto_msgTypes[284]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -22806,7 +22886,7 @@ func (x *DisconnectMailboxResponse) String() string {
 func (*DisconnectMailboxResponse) ProtoMessage() {}
 
 func (x *DisconnectMailboxResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[282]
+	mi := &file_semper_v1_semper_proto_msgTypes[284]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -22819,7 +22899,7 @@ func (x *DisconnectMailboxResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DisconnectMailboxResponse.ProtoReflect.Descriptor instead.
 func (*DisconnectMailboxResponse) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{282}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{284}
 }
 
 // One line of a platform's connection log (DECISIONS 299). Operational state, kept across
@@ -22850,7 +22930,7 @@ type ConnectorLogEntry struct {
 
 func (x *ConnectorLogEntry) Reset() {
 	*x = ConnectorLogEntry{}
-	mi := &file_semper_v1_semper_proto_msgTypes[283]
+	mi := &file_semper_v1_semper_proto_msgTypes[285]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -22862,7 +22942,7 @@ func (x *ConnectorLogEntry) String() string {
 func (*ConnectorLogEntry) ProtoMessage() {}
 
 func (x *ConnectorLogEntry) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[283]
+	mi := &file_semper_v1_semper_proto_msgTypes[285]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -22875,7 +22955,7 @@ func (x *ConnectorLogEntry) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConnectorLogEntry.ProtoReflect.Descriptor instead.
 func (*ConnectorLogEntry) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{283}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{285}
 }
 
 func (x *ConnectorLogEntry) GetId() int64 {
@@ -22996,7 +23076,7 @@ type ConnectorReach struct {
 
 func (x *ConnectorReach) Reset() {
 	*x = ConnectorReach{}
-	mi := &file_semper_v1_semper_proto_msgTypes[284]
+	mi := &file_semper_v1_semper_proto_msgTypes[286]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -23008,7 +23088,7 @@ func (x *ConnectorReach) String() string {
 func (*ConnectorReach) ProtoMessage() {}
 
 func (x *ConnectorReach) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[284]
+	mi := &file_semper_v1_semper_proto_msgTypes[286]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -23021,7 +23101,7 @@ func (x *ConnectorReach) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConnectorReach.ProtoReflect.Descriptor instead.
 func (*ConnectorReach) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{284}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{286}
 }
 
 func (x *ConnectorReach) GetProvider() string {
@@ -23093,7 +23173,7 @@ type SemperBot struct {
 
 func (x *SemperBot) Reset() {
 	*x = SemperBot{}
-	mi := &file_semper_v1_semper_proto_msgTypes[285]
+	mi := &file_semper_v1_semper_proto_msgTypes[287]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -23105,7 +23185,7 @@ func (x *SemperBot) String() string {
 func (*SemperBot) ProtoMessage() {}
 
 func (x *SemperBot) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[285]
+	mi := &file_semper_v1_semper_proto_msgTypes[287]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -23118,7 +23198,7 @@ func (x *SemperBot) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SemperBot.ProtoReflect.Descriptor instead.
 func (*SemperBot) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{285}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{287}
 }
 
 func (x *SemperBot) GetId() string {
@@ -23252,7 +23332,7 @@ type BotModel struct {
 
 func (x *BotModel) Reset() {
 	*x = BotModel{}
-	mi := &file_semper_v1_semper_proto_msgTypes[286]
+	mi := &file_semper_v1_semper_proto_msgTypes[288]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -23264,7 +23344,7 @@ func (x *BotModel) String() string {
 func (*BotModel) ProtoMessage() {}
 
 func (x *BotModel) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[286]
+	mi := &file_semper_v1_semper_proto_msgTypes[288]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -23277,7 +23357,7 @@ func (x *BotModel) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BotModel.ProtoReflect.Descriptor instead.
 func (*BotModel) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{286}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{288}
 }
 
 func (x *BotModel) GetId() string {
@@ -23319,7 +23399,7 @@ type BotConnector struct {
 
 func (x *BotConnector) Reset() {
 	*x = BotConnector{}
-	mi := &file_semper_v1_semper_proto_msgTypes[287]
+	mi := &file_semper_v1_semper_proto_msgTypes[289]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -23331,7 +23411,7 @@ func (x *BotConnector) String() string {
 func (*BotConnector) ProtoMessage() {}
 
 func (x *BotConnector) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[287]
+	mi := &file_semper_v1_semper_proto_msgTypes[289]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -23344,7 +23424,7 @@ func (x *BotConnector) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BotConnector.ProtoReflect.Descriptor instead.
 func (*BotConnector) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{287}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{289}
 }
 
 func (x *BotConnector) GetId() string {
@@ -23422,7 +23502,7 @@ type BotTool struct {
 
 func (x *BotTool) Reset() {
 	*x = BotTool{}
-	mi := &file_semper_v1_semper_proto_msgTypes[288]
+	mi := &file_semper_v1_semper_proto_msgTypes[290]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -23434,7 +23514,7 @@ func (x *BotTool) String() string {
 func (*BotTool) ProtoMessage() {}
 
 func (x *BotTool) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[288]
+	mi := &file_semper_v1_semper_proto_msgTypes[290]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -23447,7 +23527,7 @@ func (x *BotTool) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BotTool.ProtoReflect.Descriptor instead.
 func (*BotTool) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{288}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{290}
 }
 
 func (x *BotTool) GetName() string {
@@ -23486,7 +23566,7 @@ type ListSemperBotsRequest struct {
 
 func (x *ListSemperBotsRequest) Reset() {
 	*x = ListSemperBotsRequest{}
-	mi := &file_semper_v1_semper_proto_msgTypes[289]
+	mi := &file_semper_v1_semper_proto_msgTypes[291]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -23498,7 +23578,7 @@ func (x *ListSemperBotsRequest) String() string {
 func (*ListSemperBotsRequest) ProtoMessage() {}
 
 func (x *ListSemperBotsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[289]
+	mi := &file_semper_v1_semper_proto_msgTypes[291]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -23511,7 +23591,7 @@ func (x *ListSemperBotsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListSemperBotsRequest.ProtoReflect.Descriptor instead.
 func (*ListSemperBotsRequest) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{289}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{291}
 }
 
 type ListSemperBotsResponse struct {
@@ -23529,7 +23609,7 @@ type ListSemperBotsResponse struct {
 
 func (x *ListSemperBotsResponse) Reset() {
 	*x = ListSemperBotsResponse{}
-	mi := &file_semper_v1_semper_proto_msgTypes[290]
+	mi := &file_semper_v1_semper_proto_msgTypes[292]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -23541,7 +23621,7 @@ func (x *ListSemperBotsResponse) String() string {
 func (*ListSemperBotsResponse) ProtoMessage() {}
 
 func (x *ListSemperBotsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[290]
+	mi := &file_semper_v1_semper_proto_msgTypes[292]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -23554,7 +23634,7 @@ func (x *ListSemperBotsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListSemperBotsResponse.ProtoReflect.Descriptor instead.
 func (*ListSemperBotsResponse) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{290}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{292}
 }
 
 func (x *ListSemperBotsResponse) GetBots() []*SemperBot {
@@ -23619,7 +23699,7 @@ type SemperBotMemory struct {
 
 func (x *SemperBotMemory) Reset() {
 	*x = SemperBotMemory{}
-	mi := &file_semper_v1_semper_proto_msgTypes[291]
+	mi := &file_semper_v1_semper_proto_msgTypes[293]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -23631,7 +23711,7 @@ func (x *SemperBotMemory) String() string {
 func (*SemperBotMemory) ProtoMessage() {}
 
 func (x *SemperBotMemory) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[291]
+	mi := &file_semper_v1_semper_proto_msgTypes[293]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -23644,7 +23724,7 @@ func (x *SemperBotMemory) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SemperBotMemory.ProtoReflect.Descriptor instead.
 func (*SemperBotMemory) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{291}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{293}
 }
 
 func (x *SemperBotMemory) GetText() string {
@@ -23691,7 +23771,7 @@ type SemperBotMemoryChange struct {
 
 func (x *SemperBotMemoryChange) Reset() {
 	*x = SemperBotMemoryChange{}
-	mi := &file_semper_v1_semper_proto_msgTypes[292]
+	mi := &file_semper_v1_semper_proto_msgTypes[294]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -23703,7 +23783,7 @@ func (x *SemperBotMemoryChange) String() string {
 func (*SemperBotMemoryChange) ProtoMessage() {}
 
 func (x *SemperBotMemoryChange) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[292]
+	mi := &file_semper_v1_semper_proto_msgTypes[294]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -23716,7 +23796,7 @@ func (x *SemperBotMemoryChange) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SemperBotMemoryChange.ProtoReflect.Descriptor instead.
 func (*SemperBotMemoryChange) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{292}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{294}
 }
 
 func (x *SemperBotMemoryChange) GetAt() *timestamppb.Timestamp {
@@ -23770,7 +23850,7 @@ type GetSemperBotMemoryRequest struct {
 
 func (x *GetSemperBotMemoryRequest) Reset() {
 	*x = GetSemperBotMemoryRequest{}
-	mi := &file_semper_v1_semper_proto_msgTypes[293]
+	mi := &file_semper_v1_semper_proto_msgTypes[295]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -23782,7 +23862,7 @@ func (x *GetSemperBotMemoryRequest) String() string {
 func (*GetSemperBotMemoryRequest) ProtoMessage() {}
 
 func (x *GetSemperBotMemoryRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[293]
+	mi := &file_semper_v1_semper_proto_msgTypes[295]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -23795,7 +23875,7 @@ func (x *GetSemperBotMemoryRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetSemperBotMemoryRequest.ProtoReflect.Descriptor instead.
 func (*GetSemperBotMemoryRequest) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{293}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{295}
 }
 
 func (x *GetSemperBotMemoryRequest) GetBotId() string {
@@ -23814,7 +23894,7 @@ type GetSemperBotMemoryResponse struct {
 
 func (x *GetSemperBotMemoryResponse) Reset() {
 	*x = GetSemperBotMemoryResponse{}
-	mi := &file_semper_v1_semper_proto_msgTypes[294]
+	mi := &file_semper_v1_semper_proto_msgTypes[296]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -23826,7 +23906,7 @@ func (x *GetSemperBotMemoryResponse) String() string {
 func (*GetSemperBotMemoryResponse) ProtoMessage() {}
 
 func (x *GetSemperBotMemoryResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[294]
+	mi := &file_semper_v1_semper_proto_msgTypes[296]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -23839,7 +23919,7 @@ func (x *GetSemperBotMemoryResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetSemperBotMemoryResponse.ProtoReflect.Descriptor instead.
 func (*GetSemperBotMemoryResponse) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{294}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{296}
 }
 
 func (x *GetSemperBotMemoryResponse) GetMemory() *SemperBotMemory {
@@ -23861,7 +23941,7 @@ type SetSemperBotMemoryRequest struct {
 
 func (x *SetSemperBotMemoryRequest) Reset() {
 	*x = SetSemperBotMemoryRequest{}
-	mi := &file_semper_v1_semper_proto_msgTypes[295]
+	mi := &file_semper_v1_semper_proto_msgTypes[297]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -23873,7 +23953,7 @@ func (x *SetSemperBotMemoryRequest) String() string {
 func (*SetSemperBotMemoryRequest) ProtoMessage() {}
 
 func (x *SetSemperBotMemoryRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[295]
+	mi := &file_semper_v1_semper_proto_msgTypes[297]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -23886,7 +23966,7 @@ func (x *SetSemperBotMemoryRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetSemperBotMemoryRequest.ProtoReflect.Descriptor instead.
 func (*SetSemperBotMemoryRequest) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{295}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{297}
 }
 
 func (x *SetSemperBotMemoryRequest) GetBotId() string {
@@ -23926,7 +24006,7 @@ type SetSemperBotMemoryResponse struct {
 
 func (x *SetSemperBotMemoryResponse) Reset() {
 	*x = SetSemperBotMemoryResponse{}
-	mi := &file_semper_v1_semper_proto_msgTypes[296]
+	mi := &file_semper_v1_semper_proto_msgTypes[298]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -23938,7 +24018,7 @@ func (x *SetSemperBotMemoryResponse) String() string {
 func (*SetSemperBotMemoryResponse) ProtoMessage() {}
 
 func (x *SetSemperBotMemoryResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[296]
+	mi := &file_semper_v1_semper_proto_msgTypes[298]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -23951,7 +24031,7 @@ func (x *SetSemperBotMemoryResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetSemperBotMemoryResponse.ProtoReflect.Descriptor instead.
 func (*SetSemperBotMemoryResponse) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{296}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{298}
 }
 
 func (x *SetSemperBotMemoryResponse) GetMemory() *SemperBotMemory {
@@ -23971,7 +24051,7 @@ type SaveSemperBotRequest struct {
 
 func (x *SaveSemperBotRequest) Reset() {
 	*x = SaveSemperBotRequest{}
-	mi := &file_semper_v1_semper_proto_msgTypes[297]
+	mi := &file_semper_v1_semper_proto_msgTypes[299]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -23983,7 +24063,7 @@ func (x *SaveSemperBotRequest) String() string {
 func (*SaveSemperBotRequest) ProtoMessage() {}
 
 func (x *SaveSemperBotRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[297]
+	mi := &file_semper_v1_semper_proto_msgTypes[299]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -23996,7 +24076,7 @@ func (x *SaveSemperBotRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SaveSemperBotRequest.ProtoReflect.Descriptor instead.
 func (*SaveSemperBotRequest) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{297}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{299}
 }
 
 func (x *SaveSemperBotRequest) GetBot() *SemperBot {
@@ -24022,7 +24102,7 @@ type SaveSemperBotResponse struct {
 
 func (x *SaveSemperBotResponse) Reset() {
 	*x = SaveSemperBotResponse{}
-	mi := &file_semper_v1_semper_proto_msgTypes[298]
+	mi := &file_semper_v1_semper_proto_msgTypes[300]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -24034,7 +24114,7 @@ func (x *SaveSemperBotResponse) String() string {
 func (*SaveSemperBotResponse) ProtoMessage() {}
 
 func (x *SaveSemperBotResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[298]
+	mi := &file_semper_v1_semper_proto_msgTypes[300]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -24047,7 +24127,7 @@ func (x *SaveSemperBotResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SaveSemperBotResponse.ProtoReflect.Descriptor instead.
 func (*SaveSemperBotResponse) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{298}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{300}
 }
 
 func (x *SaveSemperBotResponse) GetBot() *SemperBot {
@@ -24067,7 +24147,7 @@ type ArchiveSemperBotRequest struct {
 
 func (x *ArchiveSemperBotRequest) Reset() {
 	*x = ArchiveSemperBotRequest{}
-	mi := &file_semper_v1_semper_proto_msgTypes[299]
+	mi := &file_semper_v1_semper_proto_msgTypes[301]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -24079,7 +24159,7 @@ func (x *ArchiveSemperBotRequest) String() string {
 func (*ArchiveSemperBotRequest) ProtoMessage() {}
 
 func (x *ArchiveSemperBotRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[299]
+	mi := &file_semper_v1_semper_proto_msgTypes[301]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -24092,7 +24172,7 @@ func (x *ArchiveSemperBotRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ArchiveSemperBotRequest.ProtoReflect.Descriptor instead.
 func (*ArchiveSemperBotRequest) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{299}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{301}
 }
 
 func (x *ArchiveSemperBotRequest) GetBotId() string {
@@ -24118,7 +24198,7 @@ type ArchiveSemperBotResponse struct {
 
 func (x *ArchiveSemperBotResponse) Reset() {
 	*x = ArchiveSemperBotResponse{}
-	mi := &file_semper_v1_semper_proto_msgTypes[300]
+	mi := &file_semper_v1_semper_proto_msgTypes[302]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -24130,7 +24210,7 @@ func (x *ArchiveSemperBotResponse) String() string {
 func (*ArchiveSemperBotResponse) ProtoMessage() {}
 
 func (x *ArchiveSemperBotResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[300]
+	mi := &file_semper_v1_semper_proto_msgTypes[302]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -24143,7 +24223,7 @@ func (x *ArchiveSemperBotResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ArchiveSemperBotResponse.ProtoReflect.Descriptor instead.
 func (*ArchiveSemperBotResponse) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{300}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{302}
 }
 
 func (x *ArchiveSemperBotResponse) GetBot() *SemperBot {
@@ -24164,7 +24244,7 @@ type AddBotConnectorRequest struct {
 
 func (x *AddBotConnectorRequest) Reset() {
 	*x = AddBotConnectorRequest{}
-	mi := &file_semper_v1_semper_proto_msgTypes[301]
+	mi := &file_semper_v1_semper_proto_msgTypes[303]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -24176,7 +24256,7 @@ func (x *AddBotConnectorRequest) String() string {
 func (*AddBotConnectorRequest) ProtoMessage() {}
 
 func (x *AddBotConnectorRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[301]
+	mi := &file_semper_v1_semper_proto_msgTypes[303]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -24189,7 +24269,7 @@ func (x *AddBotConnectorRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AddBotConnectorRequest.ProtoReflect.Descriptor instead.
 func (*AddBotConnectorRequest) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{301}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{303}
 }
 
 func (x *AddBotConnectorRequest) GetName() string {
@@ -24222,7 +24302,7 @@ type AddBotConnectorResponse struct {
 
 func (x *AddBotConnectorResponse) Reset() {
 	*x = AddBotConnectorResponse{}
-	mi := &file_semper_v1_semper_proto_msgTypes[302]
+	mi := &file_semper_v1_semper_proto_msgTypes[304]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -24234,7 +24314,7 @@ func (x *AddBotConnectorResponse) String() string {
 func (*AddBotConnectorResponse) ProtoMessage() {}
 
 func (x *AddBotConnectorResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[302]
+	mi := &file_semper_v1_semper_proto_msgTypes[304]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -24247,7 +24327,7 @@ func (x *AddBotConnectorResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AddBotConnectorResponse.ProtoReflect.Descriptor instead.
 func (*AddBotConnectorResponse) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{302}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{304}
 }
 
 func (x *AddBotConnectorResponse) GetConnector() *BotConnector {
@@ -24266,7 +24346,7 @@ type SignInBotConnectorRequest struct {
 
 func (x *SignInBotConnectorRequest) Reset() {
 	*x = SignInBotConnectorRequest{}
-	mi := &file_semper_v1_semper_proto_msgTypes[303]
+	mi := &file_semper_v1_semper_proto_msgTypes[305]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -24278,7 +24358,7 @@ func (x *SignInBotConnectorRequest) String() string {
 func (*SignInBotConnectorRequest) ProtoMessage() {}
 
 func (x *SignInBotConnectorRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[303]
+	mi := &file_semper_v1_semper_proto_msgTypes[305]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -24291,7 +24371,7 @@ func (x *SignInBotConnectorRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SignInBotConnectorRequest.ProtoReflect.Descriptor instead.
 func (*SignInBotConnectorRequest) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{303}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{305}
 }
 
 func (x *SignInBotConnectorRequest) GetConnectorId() string {
@@ -24310,7 +24390,7 @@ type SignInBotConnectorResponse struct {
 
 func (x *SignInBotConnectorResponse) Reset() {
 	*x = SignInBotConnectorResponse{}
-	mi := &file_semper_v1_semper_proto_msgTypes[304]
+	mi := &file_semper_v1_semper_proto_msgTypes[306]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -24322,7 +24402,7 @@ func (x *SignInBotConnectorResponse) String() string {
 func (*SignInBotConnectorResponse) ProtoMessage() {}
 
 func (x *SignInBotConnectorResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[304]
+	mi := &file_semper_v1_semper_proto_msgTypes[306]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -24335,7 +24415,7 @@ func (x *SignInBotConnectorResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SignInBotConnectorResponse.ProtoReflect.Descriptor instead.
 func (*SignInBotConnectorResponse) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{304}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{306}
 }
 
 func (x *SignInBotConnectorResponse) GetUrl() string {
@@ -24358,7 +24438,7 @@ type SetBotConnectorRequest struct {
 
 func (x *SetBotConnectorRequest) Reset() {
 	*x = SetBotConnectorRequest{}
-	mi := &file_semper_v1_semper_proto_msgTypes[305]
+	mi := &file_semper_v1_semper_proto_msgTypes[307]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -24370,7 +24450,7 @@ func (x *SetBotConnectorRequest) String() string {
 func (*SetBotConnectorRequest) ProtoMessage() {}
 
 func (x *SetBotConnectorRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[305]
+	mi := &file_semper_v1_semper_proto_msgTypes[307]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -24383,7 +24463,7 @@ func (x *SetBotConnectorRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetBotConnectorRequest.ProtoReflect.Descriptor instead.
 func (*SetBotConnectorRequest) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{305}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{307}
 }
 
 func (x *SetBotConnectorRequest) GetConnectorId() string {
@@ -24430,7 +24510,7 @@ type SetBotConnectorResponse struct {
 
 func (x *SetBotConnectorResponse) Reset() {
 	*x = SetBotConnectorResponse{}
-	mi := &file_semper_v1_semper_proto_msgTypes[306]
+	mi := &file_semper_v1_semper_proto_msgTypes[308]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -24442,7 +24522,7 @@ func (x *SetBotConnectorResponse) String() string {
 func (*SetBotConnectorResponse) ProtoMessage() {}
 
 func (x *SetBotConnectorResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[306]
+	mi := &file_semper_v1_semper_proto_msgTypes[308]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -24455,7 +24535,7 @@ func (x *SetBotConnectorResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetBotConnectorResponse.ProtoReflect.Descriptor instead.
 func (*SetBotConnectorResponse) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{306}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{308}
 }
 
 func (x *SetBotConnectorResponse) GetConnector() *BotConnector {
@@ -24474,7 +24554,7 @@ type RemoveBotConnectorRequest struct {
 
 func (x *RemoveBotConnectorRequest) Reset() {
 	*x = RemoveBotConnectorRequest{}
-	mi := &file_semper_v1_semper_proto_msgTypes[307]
+	mi := &file_semper_v1_semper_proto_msgTypes[309]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -24486,7 +24566,7 @@ func (x *RemoveBotConnectorRequest) String() string {
 func (*RemoveBotConnectorRequest) ProtoMessage() {}
 
 func (x *RemoveBotConnectorRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[307]
+	mi := &file_semper_v1_semper_proto_msgTypes[309]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -24499,7 +24579,7 @@ func (x *RemoveBotConnectorRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RemoveBotConnectorRequest.ProtoReflect.Descriptor instead.
 func (*RemoveBotConnectorRequest) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{307}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{309}
 }
 
 func (x *RemoveBotConnectorRequest) GetConnectorId() string {
@@ -24517,7 +24597,7 @@ type RemoveBotConnectorResponse struct {
 
 func (x *RemoveBotConnectorResponse) Reset() {
 	*x = RemoveBotConnectorResponse{}
-	mi := &file_semper_v1_semper_proto_msgTypes[308]
+	mi := &file_semper_v1_semper_proto_msgTypes[310]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -24529,7 +24609,7 @@ func (x *RemoveBotConnectorResponse) String() string {
 func (*RemoveBotConnectorResponse) ProtoMessage() {}
 
 func (x *RemoveBotConnectorResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[308]
+	mi := &file_semper_v1_semper_proto_msgTypes[310]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -24542,7 +24622,7 @@ func (x *RemoveBotConnectorResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RemoveBotConnectorResponse.ProtoReflect.Descriptor instead.
 func (*RemoveBotConnectorResponse) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{308}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{310}
 }
 
 type GetOwnBotSetupRequest struct {
@@ -24553,7 +24633,7 @@ type GetOwnBotSetupRequest struct {
 
 func (x *GetOwnBotSetupRequest) Reset() {
 	*x = GetOwnBotSetupRequest{}
-	mi := &file_semper_v1_semper_proto_msgTypes[309]
+	mi := &file_semper_v1_semper_proto_msgTypes[311]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -24565,7 +24645,7 @@ func (x *GetOwnBotSetupRequest) String() string {
 func (*GetOwnBotSetupRequest) ProtoMessage() {}
 
 func (x *GetOwnBotSetupRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[309]
+	mi := &file_semper_v1_semper_proto_msgTypes[311]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -24578,7 +24658,7 @@ func (x *GetOwnBotSetupRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetOwnBotSetupRequest.ProtoReflect.Descriptor instead.
 func (*GetOwnBotSetupRequest) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{309}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{311}
 }
 
 type GetOwnBotSetupResponse struct {
@@ -24596,7 +24676,7 @@ type GetOwnBotSetupResponse struct {
 
 func (x *GetOwnBotSetupResponse) Reset() {
 	*x = GetOwnBotSetupResponse{}
-	mi := &file_semper_v1_semper_proto_msgTypes[310]
+	mi := &file_semper_v1_semper_proto_msgTypes[312]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -24608,7 +24688,7 @@ func (x *GetOwnBotSetupResponse) String() string {
 func (*GetOwnBotSetupResponse) ProtoMessage() {}
 
 func (x *GetOwnBotSetupResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_semper_v1_semper_proto_msgTypes[310]
+	mi := &file_semper_v1_semper_proto_msgTypes[312]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -24621,7 +24701,7 @@ func (x *GetOwnBotSetupResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetOwnBotSetupResponse.ProtoReflect.Descriptor instead.
 func (*GetOwnBotSetupResponse) Descriptor() ([]byte, []int) {
-	return file_semper_v1_semper_proto_rawDescGZIP(), []int{310}
+	return file_semper_v1_semper_proto_rawDescGZIP(), []int{312}
 }
 
 func (x *GetOwnBotSetupResponse) GetCommand() string {
@@ -25649,6 +25729,9 @@ const file_semper_v1_semper_proto_rawDesc = "" +
 	"\x16SetVersionCheckRequest\x12\x18\n" +
 	"\aenabled\x18\x01 \x01(\bR\aenabled\"K\n" +
 	"\x17SetVersionCheckResponse\x120\n" +
+	"\x06status\x18\x01 \x01(\v2\x18.semper.v1.VersionStatusR\x06status\"\x15\n" +
+	"\x13CheckVersionRequest\"H\n" +
+	"\x14CheckVersionResponse\x120\n" +
 	"\x06status\x18\x01 \x01(\v2\x18.semper.v1.VersionStatusR\x06status\"\x15\n" +
 	"\x13GetSiteIconsRequest\"K\n" +
 	"\x14GetSiteIconsResponse\x123\n" +
@@ -26726,7 +26809,7 @@ const file_semper_v1_semper_proto_rawDesc = "" +
 	"\x1fBOT_CONNECTOR_STATE_UNSPECIFIED\x10\x00\x12\x1d\n" +
 	"\x19BOT_CONNECTOR_STATE_READY\x10\x01\x12\"\n" +
 	"\x1eBOT_CONNECTOR_STATE_SIGNED_OUT\x10\x02\x12\x1e\n" +
-	"\x1aBOT_CONNECTOR_STATE_FAILED\x10\x032\x86@\n" +
+	"\x1aBOT_CONNECTOR_STATE_FAILED\x10\x032\xd7@\n" +
 	"\rSemperService\x12L\n" +
 	"\vGetSnapshot\x12\x1d.semper.v1.GetSnapshotRequest\x1a\x1e.semper.v1.GetSnapshotResponse\x12N\n" +
 	"\vWatchEvents\x12\x1d.semper.v1.WatchEventsRequest\x1a\x1e.semper.v1.WatchEventsResponse0\x01\x12I\n" +
@@ -26780,6 +26863,7 @@ const file_semper_v1_semper_proto_rawDesc = "" +
 	"\vListOutputs\x12\x1d.semper.v1.ListOutputsRequest\x1a\x1e.semper.v1.ListOutputsResponse\x12[\n" +
 	"\x10GetVersionStatus\x12\".semper.v1.GetVersionStatusRequest\x1a#.semper.v1.GetVersionStatusResponse\x12X\n" +
 	"\x0fSetVersionCheck\x12!.semper.v1.SetVersionCheckRequest\x1a\".semper.v1.SetVersionCheckResponse\x12O\n" +
+	"\fCheckVersion\x12\x1e.semper.v1.CheckVersionRequest\x1a\x1f.semper.v1.CheckVersionResponse\x12O\n" +
 	"\fGetSiteIcons\x12\x1e.semper.v1.GetSiteIconsRequest\x1a\x1f.semper.v1.GetSiteIconsResponse\x12O\n" +
 	"\fSetSiteIcons\x12\x1e.semper.v1.SetSiteIconsRequest\x1a\x1f.semper.v1.SetSiteIconsResponse\x12[\n" +
 	"\x10GetOfficialSetup\x12\".semper.v1.GetOfficialSetupRequest\x1a#.semper.v1.GetOfficialSetupResponse\x12R\n" +
@@ -26853,7 +26937,7 @@ func file_semper_v1_semper_proto_rawDescGZIP() []byte {
 }
 
 var file_semper_v1_semper_proto_enumTypes = make([]protoimpl.EnumInfo, 44)
-var file_semper_v1_semper_proto_msgTypes = make([]protoimpl.MessageInfo, 311)
+var file_semper_v1_semper_proto_msgTypes = make([]protoimpl.MessageInfo, 313)
 var file_semper_v1_semper_proto_goTypes = []any{
 	(Client)(0),                               // 0: semper.v1.Client
 	(BotHealth)(0),                            // 1: semper.v1.BotHealth
@@ -27055,196 +27139,198 @@ var file_semper_v1_semper_proto_goTypes = []any{
 	(*GetVersionStatusResponse)(nil),          // 197: semper.v1.GetVersionStatusResponse
 	(*SetVersionCheckRequest)(nil),            // 198: semper.v1.SetVersionCheckRequest
 	(*SetVersionCheckResponse)(nil),           // 199: semper.v1.SetVersionCheckResponse
-	(*GetSiteIconsRequest)(nil),               // 200: semper.v1.GetSiteIconsRequest
-	(*GetSiteIconsResponse)(nil),              // 201: semper.v1.GetSiteIconsResponse
-	(*SetSiteIconsRequest)(nil),               // 202: semper.v1.SetSiteIconsRequest
-	(*SetSiteIconsResponse)(nil),              // 203: semper.v1.SetSiteIconsResponse
-	(*SiteIcons)(nil),                         // 204: semper.v1.SiteIcons
-	(*VersionStatus)(nil),                     // 205: semper.v1.VersionStatus
-	(*NewRelease)(nil),                        // 206: semper.v1.NewRelease
-	(*OfficialSetup)(nil),                     // 207: semper.v1.OfficialSetup
-	(*OfficialTailscale)(nil),                 // 208: semper.v1.OfficialTailscale
-	(*OfficialAgent)(nil),                     // 209: semper.v1.OfficialAgent
-	(*GetOfficialSetupRequest)(nil),           // 210: semper.v1.GetOfficialSetupRequest
-	(*GetOfficialSetupResponse)(nil),          // 211: semper.v1.GetOfficialSetupResponse
-	(*SetUpOfficialRequest)(nil),              // 212: semper.v1.SetUpOfficialRequest
-	(*SetUpOfficialResponse)(nil),             // 213: semper.v1.SetUpOfficialResponse
-	(*SetOfficialAgentRequest)(nil),           // 214: semper.v1.SetOfficialAgentRequest
-	(*SetOfficialAgentResponse)(nil),          // 215: semper.v1.SetOfficialAgentResponse
-	(*TurnOffOfficialRequest)(nil),            // 216: semper.v1.TurnOffOfficialRequest
-	(*TurnOffOfficialResponse)(nil),           // 217: semper.v1.TurnOffOfficialResponse
-	(*ConnectorSetup)(nil),                    // 218: semper.v1.ConnectorSetup
-	(*ConnectorStop)(nil),                     // 219: semper.v1.ConnectorStop
-	(*ConnectorTunnel)(nil),                   // 220: semper.v1.ConnectorTunnel
-	(*ConnectorRelay)(nil),                    // 221: semper.v1.ConnectorRelay
-	(*ConnectorFunnel)(nil),                   // 222: semper.v1.ConnectorFunnel
-	(*ConnectorDoorCheck)(nil),                // 223: semper.v1.ConnectorDoorCheck
-	(*ConnectorConnection)(nil),               // 224: semper.v1.ConnectorConnection
-	(*ConnectorAgent)(nil),                    // 225: semper.v1.ConnectorAgent
-	(*GetConnectorSetupRequest)(nil),          // 226: semper.v1.GetConnectorSetupRequest
-	(*GetConnectorSetupResponse)(nil),         // 227: semper.v1.GetConnectorSetupResponse
-	(*TurnOnConnectorRequest)(nil),            // 228: semper.v1.TurnOnConnectorRequest
-	(*TurnOnConnectorResponse)(nil),           // 229: semper.v1.TurnOnConnectorResponse
-	(*TurnOffConnectorRequest)(nil),           // 230: semper.v1.TurnOffConnectorRequest
-	(*TurnOffConnectorResponse)(nil),          // 231: semper.v1.TurnOffConnectorResponse
-	(*ConnectionRequest)(nil),                 // 232: semper.v1.ConnectionRequest
-	(*ListConnectionRequestsRequest)(nil),     // 233: semper.v1.ListConnectionRequestsRequest
-	(*ListConnectionRequestsResponse)(nil),    // 234: semper.v1.ListConnectionRequestsResponse
-	(*WatchConnectionRequestsRequest)(nil),    // 235: semper.v1.WatchConnectionRequestsRequest
-	(*WatchConnectionRequestsResponse)(nil),   // 236: semper.v1.WatchConnectionRequestsResponse
-	(*ExpiredConnectionRequest)(nil),          // 237: semper.v1.ExpiredConnectionRequest
-	(*ConnectorAddressChange)(nil),            // 238: semper.v1.ConnectorAddressChange
-	(*DismissAddressChangeRequest)(nil),       // 239: semper.v1.DismissAddressChangeRequest
-	(*DismissAddressChangeResponse)(nil),      // 240: semper.v1.DismissAddressChangeResponse
-	(*AllowConnectionRequest)(nil),            // 241: semper.v1.AllowConnectionRequest
-	(*AllowConnectionResponse)(nil),           // 242: semper.v1.AllowConnectionResponse
-	(*DenyConnectionRequest)(nil),             // 243: semper.v1.DenyConnectionRequest
-	(*DenyConnectionResponse)(nil),            // 244: semper.v1.DenyConnectionResponse
-	(*RevokeConnectorConnectionRequest)(nil),  // 245: semper.v1.RevokeConnectorConnectionRequest
-	(*RevokeConnectorConnectionResponse)(nil), // 246: semper.v1.RevokeConnectorConnectionResponse
-	(*SetConnectorDoorRequest)(nil),           // 247: semper.v1.SetConnectorDoorRequest
-	(*SetConnectorDoorResponse)(nil),          // 248: semper.v1.SetConnectorDoorResponse
-	(*GetCloudflaredRequest)(nil),             // 249: semper.v1.GetCloudflaredRequest
-	(*GetCloudflaredResponse)(nil),            // 250: semper.v1.GetCloudflaredResponse
-	(*GetUsageRequest)(nil),                   // 251: semper.v1.GetUsageRequest
-	(*GetUsageResponse)(nil),                  // 252: semper.v1.GetUsageResponse
-	(*UsageTool)(nil),                         // 253: semper.v1.UsageTool
-	(*UsageHost)(nil),                         // 254: semper.v1.UsageHost
-	(*UsageCall)(nil),                         // 255: semper.v1.UsageCall
-	(*UsageNever)(nil),                        // 256: semper.v1.UsageNever
-	(*UsageHeader)(nil),                       // 257: semper.v1.UsageHeader
-	(*UsageInbound)(nil),                      // 258: semper.v1.UsageInbound
-	(*UsageSecret)(nil),                       // 259: semper.v1.UsageSecret
-	(*UsageFile)(nil),                         // 260: semper.v1.UsageFile
-	(*UsageCode)(nil),                         // 261: semper.v1.UsageCode
-	(*UsagePackages)(nil),                     // 262: semper.v1.UsagePackages
-	(*UsageOwnFile)(nil),                      // 263: semper.v1.UsageOwnFile
-	(*PreviewStopAllRequest)(nil),             // 264: semper.v1.PreviewStopAllRequest
-	(*StopTarget)(nil),                        // 265: semper.v1.StopTarget
-	(*StopRoutine)(nil),                       // 266: semper.v1.StopRoutine
-	(*PreviewStopAllResponse)(nil),            // 267: semper.v1.PreviewStopAllResponse
-	(*StopAgent)(nil),                         // 268: semper.v1.StopAgent
-	(*StopAgentsRequest)(nil),                 // 269: semper.v1.StopAgentsRequest
-	(*StopResult)(nil),                        // 270: semper.v1.StopResult
-	(*StopAgentsResponse)(nil),                // 271: semper.v1.StopAgentsResponse
-	(*AskShown)(nil),                          // 272: semper.v1.AskShown
-	(*AnswerAsksRequest)(nil),                 // 273: semper.v1.AnswerAsksRequest
-	(*AnswerAsksResponse)(nil),                // 274: semper.v1.AnswerAsksResponse
-	(*ListRulesRequest)(nil),                  // 275: semper.v1.ListRulesRequest
-	(*Rule)(nil),                              // 276: semper.v1.Rule
-	(*AgentRules)(nil),                        // 277: semper.v1.AgentRules
-	(*PlatformRules)(nil),                     // 278: semper.v1.PlatformRules
-	(*ListRulesResponse)(nil),                 // 279: semper.v1.ListRulesResponse
-	(*HistoryEntry)(nil),                      // 280: semper.v1.HistoryEntry
-	(*ListHistoryRequest)(nil),                // 281: semper.v1.ListHistoryRequest
-	(*ListHistoryResponse)(nil),               // 282: semper.v1.ListHistoryResponse
-	(*GetServerInfoRequest)(nil),              // 283: semper.v1.GetServerInfoRequest
-	(*GetServerInfoResponse)(nil),             // 284: semper.v1.GetServerInfoResponse
-	(*Device)(nil),                            // 285: semper.v1.Device
-	(*StartPairingRequest)(nil),               // 286: semper.v1.StartPairingRequest
-	(*StartPairingResponse)(nil),              // 287: semper.v1.StartPairingResponse
-	(*WatchPairingRequest)(nil),               // 288: semper.v1.WatchPairingRequest
-	(*WatchPairingResponse)(nil),              // 289: semper.v1.WatchPairingResponse
-	(*ConfirmPairingRequest)(nil),             // 290: semper.v1.ConfirmPairingRequest
-	(*ConfirmPairingResponse)(nil),            // 291: semper.v1.ConfirmPairingResponse
-	(*CancelPairingRequest)(nil),              // 292: semper.v1.CancelPairingRequest
-	(*CancelPairingResponse)(nil),             // 293: semper.v1.CancelPairingResponse
-	(*ListDevicesRequest)(nil),                // 294: semper.v1.ListDevicesRequest
-	(*ListDevicesResponse)(nil),               // 295: semper.v1.ListDevicesResponse
-	(*RevokeDeviceRequest)(nil),               // 296: semper.v1.RevokeDeviceRequest
-	(*RevokeDeviceResponse)(nil),              // 297: semper.v1.RevokeDeviceResponse
-	(*DeviceSignature)(nil),                   // 298: semper.v1.DeviceSignature
-	(*ClaimRequest)(nil),                      // 299: semper.v1.ClaimRequest
-	(*ClaimResponse)(nil),                     // 300: semper.v1.ClaimResponse
-	(*AwaitConfirmRequest)(nil),               // 301: semper.v1.AwaitConfirmRequest
-	(*AwaitConfirmResponse)(nil),              // 302: semper.v1.AwaitConfirmResponse
-	(*HookRule)(nil),                          // 303: semper.v1.HookRule
-	(*HookLimits)(nil),                        // 304: semper.v1.HookLimits
-	(*Hook)(nil),                              // 305: semper.v1.Hook
-	(*HookEvent)(nil),                         // 306: semper.v1.HookEvent
-	(*ListHooksRequest)(nil),                  // 307: semper.v1.ListHooksRequest
-	(*ListHooksResponse)(nil),                 // 308: semper.v1.ListHooksResponse
-	(*SaveHookRequest)(nil),                   // 309: semper.v1.SaveHookRequest
-	(*SaveHookResponse)(nil),                  // 310: semper.v1.SaveHookResponse
-	(*SetHookStateRequest)(nil),               // 311: semper.v1.SetHookStateRequest
-	(*SetHookStateResponse)(nil),              // 312: semper.v1.SetHookStateResponse
-	(*RemoveHookRequest)(nil),                 // 313: semper.v1.RemoveHookRequest
-	(*RemoveHookResponse)(nil),                // 314: semper.v1.RemoveHookResponse
-	(*DecideHookEventsRequest)(nil),           // 315: semper.v1.DecideHookEventsRequest
-	(*DecideHookEventsResponse)(nil),          // 316: semper.v1.DecideHookEventsResponse
-	(*ListHookEventsRequest)(nil),             // 317: semper.v1.ListHookEventsRequest
-	(*ListHookEventsResponse)(nil),            // 318: semper.v1.ListHookEventsResponse
-	(*Mailbox)(nil),                           // 319: semper.v1.Mailbox
-	(*MailboxPreset)(nil),                     // 320: semper.v1.MailboxPreset
-	(*ListMailboxesRequest)(nil),              // 321: semper.v1.ListMailboxesRequest
-	(*ListMailboxesResponse)(nil),             // 322: semper.v1.ListMailboxesResponse
-	(*ConnectMailboxRequest)(nil),             // 323: semper.v1.ConnectMailboxRequest
-	(*ConnectMailboxResponse)(nil),            // 324: semper.v1.ConnectMailboxResponse
-	(*DisconnectMailboxRequest)(nil),          // 325: semper.v1.DisconnectMailboxRequest
-	(*DisconnectMailboxResponse)(nil),         // 326: semper.v1.DisconnectMailboxResponse
-	(*ConnectorLogEntry)(nil),                 // 327: semper.v1.ConnectorLogEntry
-	(*ConnectorReach)(nil),                    // 328: semper.v1.ConnectorReach
-	(*SemperBot)(nil),                         // 329: semper.v1.SemperBot
-	(*BotModel)(nil),                          // 330: semper.v1.BotModel
-	(*BotConnector)(nil),                      // 331: semper.v1.BotConnector
-	(*BotTool)(nil),                           // 332: semper.v1.BotTool
-	(*ListSemperBotsRequest)(nil),             // 333: semper.v1.ListSemperBotsRequest
-	(*ListSemperBotsResponse)(nil),            // 334: semper.v1.ListSemperBotsResponse
-	(*SemperBotMemory)(nil),                   // 335: semper.v1.SemperBotMemory
-	(*SemperBotMemoryChange)(nil),             // 336: semper.v1.SemperBotMemoryChange
-	(*GetSemperBotMemoryRequest)(nil),         // 337: semper.v1.GetSemperBotMemoryRequest
-	(*GetSemperBotMemoryResponse)(nil),        // 338: semper.v1.GetSemperBotMemoryResponse
-	(*SetSemperBotMemoryRequest)(nil),         // 339: semper.v1.SetSemperBotMemoryRequest
-	(*SetSemperBotMemoryResponse)(nil),        // 340: semper.v1.SetSemperBotMemoryResponse
-	(*SaveSemperBotRequest)(nil),              // 341: semper.v1.SaveSemperBotRequest
-	(*SaveSemperBotResponse)(nil),             // 342: semper.v1.SaveSemperBotResponse
-	(*ArchiveSemperBotRequest)(nil),           // 343: semper.v1.ArchiveSemperBotRequest
-	(*ArchiveSemperBotResponse)(nil),          // 344: semper.v1.ArchiveSemperBotResponse
-	(*AddBotConnectorRequest)(nil),            // 345: semper.v1.AddBotConnectorRequest
-	(*AddBotConnectorResponse)(nil),           // 346: semper.v1.AddBotConnectorResponse
-	(*SignInBotConnectorRequest)(nil),         // 347: semper.v1.SignInBotConnectorRequest
-	(*SignInBotConnectorResponse)(nil),        // 348: semper.v1.SignInBotConnectorResponse
-	(*SetBotConnectorRequest)(nil),            // 349: semper.v1.SetBotConnectorRequest
-	(*SetBotConnectorResponse)(nil),           // 350: semper.v1.SetBotConnectorResponse
-	(*RemoveBotConnectorRequest)(nil),         // 351: semper.v1.RemoveBotConnectorRequest
-	(*RemoveBotConnectorResponse)(nil),        // 352: semper.v1.RemoveBotConnectorResponse
-	(*GetOwnBotSetupRequest)(nil),             // 353: semper.v1.GetOwnBotSetupRequest
-	(*GetOwnBotSetupResponse)(nil),            // 354: semper.v1.GetOwnBotSetupResponse
-	(*timestamppb.Timestamp)(nil),             // 355: google.protobuf.Timestamp
-	(*durationpb.Duration)(nil),               // 356: google.protobuf.Duration
+	(*CheckVersionRequest)(nil),               // 200: semper.v1.CheckVersionRequest
+	(*CheckVersionResponse)(nil),              // 201: semper.v1.CheckVersionResponse
+	(*GetSiteIconsRequest)(nil),               // 202: semper.v1.GetSiteIconsRequest
+	(*GetSiteIconsResponse)(nil),              // 203: semper.v1.GetSiteIconsResponse
+	(*SetSiteIconsRequest)(nil),               // 204: semper.v1.SetSiteIconsRequest
+	(*SetSiteIconsResponse)(nil),              // 205: semper.v1.SetSiteIconsResponse
+	(*SiteIcons)(nil),                         // 206: semper.v1.SiteIcons
+	(*VersionStatus)(nil),                     // 207: semper.v1.VersionStatus
+	(*NewRelease)(nil),                        // 208: semper.v1.NewRelease
+	(*OfficialSetup)(nil),                     // 209: semper.v1.OfficialSetup
+	(*OfficialTailscale)(nil),                 // 210: semper.v1.OfficialTailscale
+	(*OfficialAgent)(nil),                     // 211: semper.v1.OfficialAgent
+	(*GetOfficialSetupRequest)(nil),           // 212: semper.v1.GetOfficialSetupRequest
+	(*GetOfficialSetupResponse)(nil),          // 213: semper.v1.GetOfficialSetupResponse
+	(*SetUpOfficialRequest)(nil),              // 214: semper.v1.SetUpOfficialRequest
+	(*SetUpOfficialResponse)(nil),             // 215: semper.v1.SetUpOfficialResponse
+	(*SetOfficialAgentRequest)(nil),           // 216: semper.v1.SetOfficialAgentRequest
+	(*SetOfficialAgentResponse)(nil),          // 217: semper.v1.SetOfficialAgentResponse
+	(*TurnOffOfficialRequest)(nil),            // 218: semper.v1.TurnOffOfficialRequest
+	(*TurnOffOfficialResponse)(nil),           // 219: semper.v1.TurnOffOfficialResponse
+	(*ConnectorSetup)(nil),                    // 220: semper.v1.ConnectorSetup
+	(*ConnectorStop)(nil),                     // 221: semper.v1.ConnectorStop
+	(*ConnectorTunnel)(nil),                   // 222: semper.v1.ConnectorTunnel
+	(*ConnectorRelay)(nil),                    // 223: semper.v1.ConnectorRelay
+	(*ConnectorFunnel)(nil),                   // 224: semper.v1.ConnectorFunnel
+	(*ConnectorDoorCheck)(nil),                // 225: semper.v1.ConnectorDoorCheck
+	(*ConnectorConnection)(nil),               // 226: semper.v1.ConnectorConnection
+	(*ConnectorAgent)(nil),                    // 227: semper.v1.ConnectorAgent
+	(*GetConnectorSetupRequest)(nil),          // 228: semper.v1.GetConnectorSetupRequest
+	(*GetConnectorSetupResponse)(nil),         // 229: semper.v1.GetConnectorSetupResponse
+	(*TurnOnConnectorRequest)(nil),            // 230: semper.v1.TurnOnConnectorRequest
+	(*TurnOnConnectorResponse)(nil),           // 231: semper.v1.TurnOnConnectorResponse
+	(*TurnOffConnectorRequest)(nil),           // 232: semper.v1.TurnOffConnectorRequest
+	(*TurnOffConnectorResponse)(nil),          // 233: semper.v1.TurnOffConnectorResponse
+	(*ConnectionRequest)(nil),                 // 234: semper.v1.ConnectionRequest
+	(*ListConnectionRequestsRequest)(nil),     // 235: semper.v1.ListConnectionRequestsRequest
+	(*ListConnectionRequestsResponse)(nil),    // 236: semper.v1.ListConnectionRequestsResponse
+	(*WatchConnectionRequestsRequest)(nil),    // 237: semper.v1.WatchConnectionRequestsRequest
+	(*WatchConnectionRequestsResponse)(nil),   // 238: semper.v1.WatchConnectionRequestsResponse
+	(*ExpiredConnectionRequest)(nil),          // 239: semper.v1.ExpiredConnectionRequest
+	(*ConnectorAddressChange)(nil),            // 240: semper.v1.ConnectorAddressChange
+	(*DismissAddressChangeRequest)(nil),       // 241: semper.v1.DismissAddressChangeRequest
+	(*DismissAddressChangeResponse)(nil),      // 242: semper.v1.DismissAddressChangeResponse
+	(*AllowConnectionRequest)(nil),            // 243: semper.v1.AllowConnectionRequest
+	(*AllowConnectionResponse)(nil),           // 244: semper.v1.AllowConnectionResponse
+	(*DenyConnectionRequest)(nil),             // 245: semper.v1.DenyConnectionRequest
+	(*DenyConnectionResponse)(nil),            // 246: semper.v1.DenyConnectionResponse
+	(*RevokeConnectorConnectionRequest)(nil),  // 247: semper.v1.RevokeConnectorConnectionRequest
+	(*RevokeConnectorConnectionResponse)(nil), // 248: semper.v1.RevokeConnectorConnectionResponse
+	(*SetConnectorDoorRequest)(nil),           // 249: semper.v1.SetConnectorDoorRequest
+	(*SetConnectorDoorResponse)(nil),          // 250: semper.v1.SetConnectorDoorResponse
+	(*GetCloudflaredRequest)(nil),             // 251: semper.v1.GetCloudflaredRequest
+	(*GetCloudflaredResponse)(nil),            // 252: semper.v1.GetCloudflaredResponse
+	(*GetUsageRequest)(nil),                   // 253: semper.v1.GetUsageRequest
+	(*GetUsageResponse)(nil),                  // 254: semper.v1.GetUsageResponse
+	(*UsageTool)(nil),                         // 255: semper.v1.UsageTool
+	(*UsageHost)(nil),                         // 256: semper.v1.UsageHost
+	(*UsageCall)(nil),                         // 257: semper.v1.UsageCall
+	(*UsageNever)(nil),                        // 258: semper.v1.UsageNever
+	(*UsageHeader)(nil),                       // 259: semper.v1.UsageHeader
+	(*UsageInbound)(nil),                      // 260: semper.v1.UsageInbound
+	(*UsageSecret)(nil),                       // 261: semper.v1.UsageSecret
+	(*UsageFile)(nil),                         // 262: semper.v1.UsageFile
+	(*UsageCode)(nil),                         // 263: semper.v1.UsageCode
+	(*UsagePackages)(nil),                     // 264: semper.v1.UsagePackages
+	(*UsageOwnFile)(nil),                      // 265: semper.v1.UsageOwnFile
+	(*PreviewStopAllRequest)(nil),             // 266: semper.v1.PreviewStopAllRequest
+	(*StopTarget)(nil),                        // 267: semper.v1.StopTarget
+	(*StopRoutine)(nil),                       // 268: semper.v1.StopRoutine
+	(*PreviewStopAllResponse)(nil),            // 269: semper.v1.PreviewStopAllResponse
+	(*StopAgent)(nil),                         // 270: semper.v1.StopAgent
+	(*StopAgentsRequest)(nil),                 // 271: semper.v1.StopAgentsRequest
+	(*StopResult)(nil),                        // 272: semper.v1.StopResult
+	(*StopAgentsResponse)(nil),                // 273: semper.v1.StopAgentsResponse
+	(*AskShown)(nil),                          // 274: semper.v1.AskShown
+	(*AnswerAsksRequest)(nil),                 // 275: semper.v1.AnswerAsksRequest
+	(*AnswerAsksResponse)(nil),                // 276: semper.v1.AnswerAsksResponse
+	(*ListRulesRequest)(nil),                  // 277: semper.v1.ListRulesRequest
+	(*Rule)(nil),                              // 278: semper.v1.Rule
+	(*AgentRules)(nil),                        // 279: semper.v1.AgentRules
+	(*PlatformRules)(nil),                     // 280: semper.v1.PlatformRules
+	(*ListRulesResponse)(nil),                 // 281: semper.v1.ListRulesResponse
+	(*HistoryEntry)(nil),                      // 282: semper.v1.HistoryEntry
+	(*ListHistoryRequest)(nil),                // 283: semper.v1.ListHistoryRequest
+	(*ListHistoryResponse)(nil),               // 284: semper.v1.ListHistoryResponse
+	(*GetServerInfoRequest)(nil),              // 285: semper.v1.GetServerInfoRequest
+	(*GetServerInfoResponse)(nil),             // 286: semper.v1.GetServerInfoResponse
+	(*Device)(nil),                            // 287: semper.v1.Device
+	(*StartPairingRequest)(nil),               // 288: semper.v1.StartPairingRequest
+	(*StartPairingResponse)(nil),              // 289: semper.v1.StartPairingResponse
+	(*WatchPairingRequest)(nil),               // 290: semper.v1.WatchPairingRequest
+	(*WatchPairingResponse)(nil),              // 291: semper.v1.WatchPairingResponse
+	(*ConfirmPairingRequest)(nil),             // 292: semper.v1.ConfirmPairingRequest
+	(*ConfirmPairingResponse)(nil),            // 293: semper.v1.ConfirmPairingResponse
+	(*CancelPairingRequest)(nil),              // 294: semper.v1.CancelPairingRequest
+	(*CancelPairingResponse)(nil),             // 295: semper.v1.CancelPairingResponse
+	(*ListDevicesRequest)(nil),                // 296: semper.v1.ListDevicesRequest
+	(*ListDevicesResponse)(nil),               // 297: semper.v1.ListDevicesResponse
+	(*RevokeDeviceRequest)(nil),               // 298: semper.v1.RevokeDeviceRequest
+	(*RevokeDeviceResponse)(nil),              // 299: semper.v1.RevokeDeviceResponse
+	(*DeviceSignature)(nil),                   // 300: semper.v1.DeviceSignature
+	(*ClaimRequest)(nil),                      // 301: semper.v1.ClaimRequest
+	(*ClaimResponse)(nil),                     // 302: semper.v1.ClaimResponse
+	(*AwaitConfirmRequest)(nil),               // 303: semper.v1.AwaitConfirmRequest
+	(*AwaitConfirmResponse)(nil),              // 304: semper.v1.AwaitConfirmResponse
+	(*HookRule)(nil),                          // 305: semper.v1.HookRule
+	(*HookLimits)(nil),                        // 306: semper.v1.HookLimits
+	(*Hook)(nil),                              // 307: semper.v1.Hook
+	(*HookEvent)(nil),                         // 308: semper.v1.HookEvent
+	(*ListHooksRequest)(nil),                  // 309: semper.v1.ListHooksRequest
+	(*ListHooksResponse)(nil),                 // 310: semper.v1.ListHooksResponse
+	(*SaveHookRequest)(nil),                   // 311: semper.v1.SaveHookRequest
+	(*SaveHookResponse)(nil),                  // 312: semper.v1.SaveHookResponse
+	(*SetHookStateRequest)(nil),               // 313: semper.v1.SetHookStateRequest
+	(*SetHookStateResponse)(nil),              // 314: semper.v1.SetHookStateResponse
+	(*RemoveHookRequest)(nil),                 // 315: semper.v1.RemoveHookRequest
+	(*RemoveHookResponse)(nil),                // 316: semper.v1.RemoveHookResponse
+	(*DecideHookEventsRequest)(nil),           // 317: semper.v1.DecideHookEventsRequest
+	(*DecideHookEventsResponse)(nil),          // 318: semper.v1.DecideHookEventsResponse
+	(*ListHookEventsRequest)(nil),             // 319: semper.v1.ListHookEventsRequest
+	(*ListHookEventsResponse)(nil),            // 320: semper.v1.ListHookEventsResponse
+	(*Mailbox)(nil),                           // 321: semper.v1.Mailbox
+	(*MailboxPreset)(nil),                     // 322: semper.v1.MailboxPreset
+	(*ListMailboxesRequest)(nil),              // 323: semper.v1.ListMailboxesRequest
+	(*ListMailboxesResponse)(nil),             // 324: semper.v1.ListMailboxesResponse
+	(*ConnectMailboxRequest)(nil),             // 325: semper.v1.ConnectMailboxRequest
+	(*ConnectMailboxResponse)(nil),            // 326: semper.v1.ConnectMailboxResponse
+	(*DisconnectMailboxRequest)(nil),          // 327: semper.v1.DisconnectMailboxRequest
+	(*DisconnectMailboxResponse)(nil),         // 328: semper.v1.DisconnectMailboxResponse
+	(*ConnectorLogEntry)(nil),                 // 329: semper.v1.ConnectorLogEntry
+	(*ConnectorReach)(nil),                    // 330: semper.v1.ConnectorReach
+	(*SemperBot)(nil),                         // 331: semper.v1.SemperBot
+	(*BotModel)(nil),                          // 332: semper.v1.BotModel
+	(*BotConnector)(nil),                      // 333: semper.v1.BotConnector
+	(*BotTool)(nil),                           // 334: semper.v1.BotTool
+	(*ListSemperBotsRequest)(nil),             // 335: semper.v1.ListSemperBotsRequest
+	(*ListSemperBotsResponse)(nil),            // 336: semper.v1.ListSemperBotsResponse
+	(*SemperBotMemory)(nil),                   // 337: semper.v1.SemperBotMemory
+	(*SemperBotMemoryChange)(nil),             // 338: semper.v1.SemperBotMemoryChange
+	(*GetSemperBotMemoryRequest)(nil),         // 339: semper.v1.GetSemperBotMemoryRequest
+	(*GetSemperBotMemoryResponse)(nil),        // 340: semper.v1.GetSemperBotMemoryResponse
+	(*SetSemperBotMemoryRequest)(nil),         // 341: semper.v1.SetSemperBotMemoryRequest
+	(*SetSemperBotMemoryResponse)(nil),        // 342: semper.v1.SetSemperBotMemoryResponse
+	(*SaveSemperBotRequest)(nil),              // 343: semper.v1.SaveSemperBotRequest
+	(*SaveSemperBotResponse)(nil),             // 344: semper.v1.SaveSemperBotResponse
+	(*ArchiveSemperBotRequest)(nil),           // 345: semper.v1.ArchiveSemperBotRequest
+	(*ArchiveSemperBotResponse)(nil),          // 346: semper.v1.ArchiveSemperBotResponse
+	(*AddBotConnectorRequest)(nil),            // 347: semper.v1.AddBotConnectorRequest
+	(*AddBotConnectorResponse)(nil),           // 348: semper.v1.AddBotConnectorResponse
+	(*SignInBotConnectorRequest)(nil),         // 349: semper.v1.SignInBotConnectorRequest
+	(*SignInBotConnectorResponse)(nil),        // 350: semper.v1.SignInBotConnectorResponse
+	(*SetBotConnectorRequest)(nil),            // 351: semper.v1.SetBotConnectorRequest
+	(*SetBotConnectorResponse)(nil),           // 352: semper.v1.SetBotConnectorResponse
+	(*RemoveBotConnectorRequest)(nil),         // 353: semper.v1.RemoveBotConnectorRequest
+	(*RemoveBotConnectorResponse)(nil),        // 354: semper.v1.RemoveBotConnectorResponse
+	(*GetOwnBotSetupRequest)(nil),             // 355: semper.v1.GetOwnBotSetupRequest
+	(*GetOwnBotSetupResponse)(nil),            // 356: semper.v1.GetOwnBotSetupResponse
+	(*timestamppb.Timestamp)(nil),             // 357: google.protobuf.Timestamp
+	(*durationpb.Duration)(nil),               // 358: google.protobuf.Duration
 }
 var file_semper_v1_semper_proto_depIdxs = []int32{
 	1,   // 0: semper.v1.Bot.health:type_name -> semper.v1.BotHealth
-	355, // 1: semper.v1.Bot.last_activity_at:type_name -> google.protobuf.Timestamp
+	357, // 1: semper.v1.Bot.last_activity_at:type_name -> google.protobuf.Timestamp
 	46,  // 2: semper.v1.Bot.routines:type_name -> semper.v1.Routine
-	355, // 3: semper.v1.RoutineRun.at:type_name -> google.protobuf.Timestamp
+	357, // 3: semper.v1.RoutineRun.at:type_name -> google.protobuf.Timestamp
 	7,   // 4: semper.v1.RoutineRun.trigger:type_name -> semper.v1.RunTrigger
 	4,   // 5: semper.v1.RoutineRun.state:type_name -> semper.v1.RoutineRunState
 	2,   // 6: semper.v1.Routine.state:type_name -> semper.v1.RoutineState
-	355, // 7: semper.v1.Routine.next_run_at:type_name -> google.protobuf.Timestamp
+	357, // 7: semper.v1.Routine.next_run_at:type_name -> google.protobuf.Timestamp
 	3,   // 8: semper.v1.Routine.actions:type_name -> semper.v1.RoutineAction
 	45,  // 9: semper.v1.Routine.runs:type_name -> semper.v1.RoutineRun
-	355, // 10: semper.v1.Routine.last_run_at:type_name -> google.protobuf.Timestamp
+	357, // 10: semper.v1.Routine.last_run_at:type_name -> google.protobuf.Timestamp
 	9,   // 11: semper.v1.Receipt.status:type_name -> semper.v1.ReceiptStatus
 	47,  // 12: semper.v1.Receipt.artifacts:type_name -> semper.v1.Artifact
 	5,   // 13: semper.v1.Run.state:type_name -> semper.v1.RunState
 	6,   // 14: semper.v1.Run.source:type_name -> semper.v1.RunSource
 	7,   // 15: semper.v1.Run.trigger:type_name -> semper.v1.RunTrigger
-	355, // 16: semper.v1.Run.opened_at:type_name -> google.protobuf.Timestamp
-	355, // 17: semper.v1.Run.last_activity_at:type_name -> google.protobuf.Timestamp
-	355, // 18: semper.v1.Run.closed_at:type_name -> google.protobuf.Timestamp
+	357, // 16: semper.v1.Run.opened_at:type_name -> google.protobuf.Timestamp
+	357, // 17: semper.v1.Run.last_activity_at:type_name -> google.protobuf.Timestamp
+	357, // 18: semper.v1.Run.closed_at:type_name -> google.protobuf.Timestamp
 	47,  // 19: semper.v1.Run.artifacts:type_name -> semper.v1.Artifact
 	48,  // 20: semper.v1.Run.receipt:type_name -> semper.v1.Receipt
 	8,   // 21: semper.v1.Run.rating:type_name -> semper.v1.RunRating
 	51,  // 22: semper.v1.Run.usage:type_name -> semper.v1.RunUsage
 	52,  // 23: semper.v1.Run.started_by:type_name -> semper.v1.RunStarter
 	10,  // 24: semper.v1.Chat.kind:type_name -> semper.v1.ChatKind
-	355, // 25: semper.v1.Chat.opened_at:type_name -> google.protobuf.Timestamp
-	355, // 26: semper.v1.Chat.last_activity_at:type_name -> google.protobuf.Timestamp
+	357, // 25: semper.v1.Chat.opened_at:type_name -> google.protobuf.Timestamp
+	357, // 26: semper.v1.Chat.last_activity_at:type_name -> google.protobuf.Timestamp
 	49,  // 27: semper.v1.Chat.last_run:type_name -> semper.v1.Run
 	53,  // 28: semper.v1.ApprovalCard.details:type_name -> semper.v1.Detail
 	11,  // 29: semper.v1.Message.role:type_name -> semper.v1.MessageRole
-	355, // 30: semper.v1.Message.at:type_name -> google.protobuf.Timestamp
+	357, // 30: semper.v1.Message.at:type_name -> google.protobuf.Timestamp
 	12,  // 31: semper.v1.Message.at_source:type_name -> semper.v1.TimeSource
 	54,  // 32: semper.v1.Message.approval:type_name -> semper.v1.ApprovalCard
 	70,  // 33: semper.v1.Message.ask:type_name -> semper.v1.Ask
@@ -27252,12 +27338,12 @@ var file_semper_v1_semper_proto_depIdxs = []int32{
 	56,  // 35: semper.v1.Message.steps:type_name -> semper.v1.ToolStep
 	57,  // 36: semper.v1.Message.handoffs:type_name -> semper.v1.Handoff
 	30,  // 37: semper.v1.Message.keep_going:type_name -> semper.v1.KeepGoingStepKind
-	355, // 38: semper.v1.Message.handed_at:type_name -> google.protobuf.Timestamp
+	357, // 38: semper.v1.Message.handed_at:type_name -> google.protobuf.Timestamp
 	13,  // 39: semper.v1.Handoff.kind:type_name -> semper.v1.HandoffKind
-	355, // 40: semper.v1.Handoff.at:type_name -> google.protobuf.Timestamp
+	357, // 40: semper.v1.Handoff.at:type_name -> google.protobuf.Timestamp
 	57,  // 41: semper.v1.HandedOff.from:type_name -> semper.v1.Handoff
 	22,  // 42: semper.v1.HandedOff.state:type_name -> semper.v1.SendState
-	355, // 43: semper.v1.HandedOff.at:type_name -> google.protobuf.Timestamp
+	357, // 43: semper.v1.HandedOff.at:type_name -> google.protobuf.Timestamp
 	63,  // 44: semper.v1.AskStep.options:type_name -> semper.v1.AskOption
 	67,  // 45: semper.v1.AskForm.fields:type_name -> semper.v1.AskFormField
 	63,  // 46: semper.v1.AskFormField.options:type_name -> semper.v1.AskOption
@@ -27270,7 +27356,7 @@ var file_semper_v1_semper_proto_depIdxs = []int32{
 	66,  // 53: semper.v1.Ask.form:type_name -> semper.v1.AskForm
 	71,  // 54: semper.v1.Ask.risk:type_name -> semper.v1.AskRisk
 	72,  // 55: semper.v1.Ask.answered_by:type_name -> semper.v1.AskAnsweredBy
-	355, // 56: semper.v1.AskAnsweredBy.at:type_name -> google.protobuf.Timestamp
+	357, // 56: semper.v1.AskAnsweredBy.at:type_name -> google.protobuf.Timestamp
 	0,   // 57: semper.v1.AskAnsweredBy.client:type_name -> semper.v1.Client
 	14,  // 58: semper.v1.AskAnsweredBy.action:type_name -> semper.v1.AskAction
 	15,  // 59: semper.v1.AskAnsweredBy.state:type_name -> semper.v1.ActionState
@@ -27282,38 +27368,38 @@ var file_semper_v1_semper_proto_depIdxs = []int32{
 	17,  // 65: semper.v1.Interrupt.kind:type_name -> semper.v1.InterruptKind
 	18,  // 66: semper.v1.Interrupt.state:type_name -> semper.v1.InterruptState
 	53,  // 67: semper.v1.Interrupt.details:type_name -> semper.v1.Detail
-	355, // 68: semper.v1.Interrupt.created_at:type_name -> google.protobuf.Timestamp
-	355, // 69: semper.v1.Interrupt.deadline_at:type_name -> google.protobuf.Timestamp
-	355, // 70: semper.v1.Interrupt.snoozed_until:type_name -> google.protobuf.Timestamp
-	355, // 71: semper.v1.Interrupt.resolved_at:type_name -> google.protobuf.Timestamp
-	355, // 72: semper.v1.Interrupt.duty_due_at:type_name -> google.protobuf.Timestamp
+	357, // 68: semper.v1.Interrupt.created_at:type_name -> google.protobuf.Timestamp
+	357, // 69: semper.v1.Interrupt.deadline_at:type_name -> google.protobuf.Timestamp
+	357, // 70: semper.v1.Interrupt.snoozed_until:type_name -> google.protobuf.Timestamp
+	357, // 71: semper.v1.Interrupt.resolved_at:type_name -> google.protobuf.Timestamp
+	357, // 72: semper.v1.Interrupt.duty_due_at:type_name -> google.protobuf.Timestamp
 	70,  // 73: semper.v1.Interrupt.ask:type_name -> semper.v1.Ask
 	73,  // 74: semper.v1.Interrupt.pending:type_name -> semper.v1.ActionStatus
 	75,  // 75: semper.v1.Interrupt.hook:type_name -> semper.v1.HookItem
-	355, // 76: semper.v1.Interrupt.reminded_at:type_name -> google.protobuf.Timestamp
-	355, // 77: semper.v1.DutyWindow.due_at:type_name -> google.protobuf.Timestamp
+	357, // 76: semper.v1.Interrupt.reminded_at:type_name -> google.protobuf.Timestamp
+	357, // 77: semper.v1.DutyWindow.due_at:type_name -> google.protobuf.Timestamp
 	20,  // 78: semper.v1.DutyWindow.state:type_name -> semper.v1.DutyWindowState
-	356, // 79: semper.v1.Duty.grace:type_name -> google.protobuf.Duration
-	356, // 80: semper.v1.Duty.lookback:type_name -> google.protobuf.Duration
+	358, // 79: semper.v1.Duty.grace:type_name -> google.protobuf.Duration
+	358, // 80: semper.v1.Duty.lookback:type_name -> google.protobuf.Duration
 	19,  // 81: semper.v1.Duty.expect:type_name -> semper.v1.DutyExpect
 	76,  // 82: semper.v1.Duty.recent_windows:type_name -> semper.v1.DutyWindow
-	355, // 83: semper.v1.Duty.next_due:type_name -> google.protobuf.Timestamp
+	357, // 83: semper.v1.Duty.next_due:type_name -> google.protobuf.Timestamp
 	21,  // 84: semper.v1.ProviderStatus.health:type_name -> semper.v1.ProviderHealth
-	355, // 85: semper.v1.ProviderStatus.last_poll_at:type_name -> google.protobuf.Timestamp
-	355, // 86: semper.v1.ProviderStatus.last_ok_at:type_name -> google.protobuf.Timestamp
+	357, // 85: semper.v1.ProviderStatus.last_poll_at:type_name -> google.protobuf.Timestamp
+	357, // 86: semper.v1.ProviderStatus.last_ok_at:type_name -> google.protobuf.Timestamp
 	16,  // 87: semper.v1.ProviderStatus.verbs:type_name -> semper.v1.Verb
-	355, // 88: semper.v1.ProviderStatus.version_since:type_name -> google.protobuf.Timestamp
+	357, // 88: semper.v1.ProviderStatus.version_since:type_name -> google.protobuf.Timestamp
 	60,  // 89: semper.v1.ProviderStatus.attachments:type_name -> semper.v1.AttachmentLimits
 	79,  // 90: semper.v1.ProviderStatus.stops:type_name -> semper.v1.ProviderStop
-	355, // 91: semper.v1.ProviderStop.since:type_name -> google.protobuf.Timestamp
-	355, // 92: semper.v1.GetSnapshotRequest.since:type_name -> google.protobuf.Timestamp
+	357, // 91: semper.v1.ProviderStop.since:type_name -> google.protobuf.Timestamp
+	357, // 92: semper.v1.GetSnapshotRequest.since:type_name -> google.protobuf.Timestamp
 	44,  // 93: semper.v1.GetSnapshotResponse.bots:type_name -> semper.v1.Bot
 	74,  // 94: semper.v1.GetSnapshotResponse.interrupts:type_name -> semper.v1.Interrupt
 	49,  // 95: semper.v1.GetSnapshotResponse.recent_runs:type_name -> semper.v1.Run
 	49,  // 96: semper.v1.GetSnapshotResponse.open_runs:type_name -> semper.v1.Run
 	77,  // 97: semper.v1.GetSnapshotResponse.duties:type_name -> semper.v1.Duty
 	78,  // 98: semper.v1.GetSnapshotResponse.providers:type_name -> semper.v1.ProviderStatus
-	355, // 99: semper.v1.GetSnapshotResponse.server_time:type_name -> google.protobuf.Timestamp
+	357, // 99: semper.v1.GetSnapshotResponse.server_time:type_name -> google.protobuf.Timestamp
 	105, // 100: semper.v1.GetSnapshotResponse.groups:type_name -> semper.v1.Group
 	138, // 101: semper.v1.GetSnapshotResponse.notes:type_name -> semper.v1.Note
 	104, // 102: semper.v1.GetSnapshotResponse.everyone:type_name -> semper.v1.GroupMember
@@ -27334,9 +27420,9 @@ var file_semper_v1_semper_proto_depIdxs = []int32{
 	138, // 117: semper.v1.WatchEventsResponse.note:type_name -> semper.v1.Note
 	146, // 118: semper.v1.WatchEventsResponse.favorite:type_name -> semper.v1.Favorite
 	157, // 119: semper.v1.WatchEventsResponse.update:type_name -> semper.v1.Update
-	285, // 120: semper.v1.WatchEventsResponse.device:type_name -> semper.v1.Device
-	305, // 121: semper.v1.WatchEventsResponse.hook:type_name -> semper.v1.Hook
-	306, // 122: semper.v1.WatchEventsResponse.hook_event:type_name -> semper.v1.HookEvent
+	287, // 120: semper.v1.WatchEventsResponse.device:type_name -> semper.v1.Device
+	307, // 121: semper.v1.WatchEventsResponse.hook:type_name -> semper.v1.Hook
+	308, // 122: semper.v1.WatchEventsResponse.hook_event:type_name -> semper.v1.HookEvent
 	149, // 123: semper.v1.WatchEventsResponse.suggestion:type_name -> semper.v1.Suggestion
 	150, // 124: semper.v1.WatchEventsResponse.suggest_ask:type_name -> semper.v1.SuggestAsk
 	154, // 125: semper.v1.WatchEventsResponse.keep_going:type_name -> semper.v1.KeepGoing
@@ -27347,7 +27433,7 @@ var file_semper_v1_semper_proto_depIdxs = []int32{
 	55,  // 130: semper.v1.GetRunResponse.messages:type_name -> semper.v1.Message
 	58,  // 131: semper.v1.GetRunResponse.handed_off:type_name -> semper.v1.HandedOff
 	94,  // 132: semper.v1.SearchThreadResponse.hits:type_name -> semper.v1.ThreadHit
-	355, // 133: semper.v1.ThreadHit.at:type_name -> google.protobuf.Timestamp
+	357, // 133: semper.v1.ThreadHit.at:type_name -> google.protobuf.Timestamp
 	11,  // 134: semper.v1.ThreadHit.role:type_name -> semper.v1.MessageRole
 	95,  // 135: semper.v1.ThreadHit.parts:type_name -> semper.v1.HitPart
 	51,  // 136: semper.v1.GetAgentTokensResponse.last_7_days:type_name -> semper.v1.RunUsage
@@ -27357,26 +27443,26 @@ var file_semper_v1_semper_proto_depIdxs = []int32{
 	0,   // 140: semper.v1.SendPromptRequest.client:type_name -> semper.v1.Client
 	22,  // 141: semper.v1.SendStatus.state:type_name -> semper.v1.SendState
 	22,  // 142: semper.v1.SendPromptResponse.state:type_name -> semper.v1.SendState
-	355, // 143: semper.v1.Batch.at:type_name -> google.protobuf.Timestamp
+	357, // 143: semper.v1.Batch.at:type_name -> google.protobuf.Timestamp
 	99,  // 144: semper.v1.Batch.sends:type_name -> semper.v1.SendStatus
 	101, // 145: semper.v1.ListBatchesResponse.batches:type_name -> semper.v1.Batch
 	23,  // 146: semper.v1.GroupMember.state:type_name -> semper.v1.MemberState
 	104, // 147: semper.v1.Group.members:type_name -> semper.v1.GroupMember
-	355, // 148: semper.v1.Group.created_at:type_name -> google.protobuf.Timestamp
-	355, // 149: semper.v1.Group.updated_at:type_name -> google.protobuf.Timestamp
-	355, // 150: semper.v1.Group.last_used_at:type_name -> google.protobuf.Timestamp
+	357, // 148: semper.v1.Group.created_at:type_name -> google.protobuf.Timestamp
+	357, // 149: semper.v1.Group.updated_at:type_name -> google.protobuf.Timestamp
+	357, // 150: semper.v1.Group.last_used_at:type_name -> google.protobuf.Timestamp
 	105, // 151: semper.v1.ListGroupsResponse.groups:type_name -> semper.v1.Group
 	105, // 152: semper.v1.SaveGroupResponse.group:type_name -> semper.v1.Group
 	105, // 153: semper.v1.ArchiveGroupResponse.group:type_name -> semper.v1.Group
-	355, // 154: semper.v1.AskSemperRequest.last_visit:type_name -> google.protobuf.Timestamp
+	357, // 154: semper.v1.AskSemperRequest.last_visit:type_name -> google.protobuf.Timestamp
 	114, // 155: semper.v1.AskSemperResponse.answer:type_name -> semper.v1.LocalAnswer
 	115, // 156: semper.v1.LocalAnswer.rows:type_name -> semper.v1.AnswerRow
-	355, // 157: semper.v1.LocalAnswer.window_start:type_name -> google.protobuf.Timestamp
-	355, // 158: semper.v1.LocalAnswer.window_end:type_name -> google.protobuf.Timestamp
+	357, // 157: semper.v1.LocalAnswer.window_start:type_name -> google.protobuf.Timestamp
+	357, // 158: semper.v1.LocalAnswer.window_end:type_name -> google.protobuf.Timestamp
 	5,   // 159: semper.v1.AnswerRow.run_state:type_name -> semper.v1.RunState
 	1,   // 160: semper.v1.AnswerRow.health:type_name -> semper.v1.BotHealth
-	355, // 161: semper.v1.AnswerRow.at:type_name -> google.protobuf.Timestamp
-	355, // 162: semper.v1.AskSemperStreamRequest.last_visit:type_name -> google.protobuf.Timestamp
+	357, // 161: semper.v1.AnswerRow.at:type_name -> google.protobuf.Timestamp
+	357, // 162: semper.v1.AskSemperStreamRequest.last_visit:type_name -> google.protobuf.Timestamp
 	118, // 163: semper.v1.AskSemperStreamResponse.draft:type_name -> semper.v1.AskDraft
 	119, // 164: semper.v1.AskSemperStreamResponse.answer:type_name -> semper.v1.ModelAnswer
 	115, // 165: semper.v1.ModelAnswer.sources:type_name -> semper.v1.AnswerRow
@@ -27390,51 +27476,51 @@ var file_semper_v1_semper_proto_depIdxs = []int32{
 	132, // 173: semper.v1.InstalledAgent.models:type_name -> semper.v1.InstalledModel
 	135, // 174: semper.v1.ListOutputsResponse.outputs:type_name -> semper.v1.Output
 	136, // 175: semper.v1.ListOutputsResponse.facets:type_name -> semper.v1.OutputFacet
-	355, // 176: semper.v1.Output.at:type_name -> google.protobuf.Timestamp
-	355, // 177: semper.v1.NoteDelivery.at:type_name -> google.protobuf.Timestamp
+	357, // 176: semper.v1.Output.at:type_name -> google.protobuf.Timestamp
+	357, // 177: semper.v1.NoteDelivery.at:type_name -> google.protobuf.Timestamp
 	26,  // 178: semper.v1.NoteDelivery.state:type_name -> semper.v1.NoteDeliveryState
 	25,  // 179: semper.v1.Note.scope:type_name -> semper.v1.NoteScope
-	355, // 180: semper.v1.Note.until:type_name -> google.protobuf.Timestamp
-	355, // 181: semper.v1.Note.pinned_at:type_name -> google.protobuf.Timestamp
-	355, // 182: semper.v1.Note.removed_at:type_name -> google.protobuf.Timestamp
+	357, // 180: semper.v1.Note.until:type_name -> google.protobuf.Timestamp
+	357, // 181: semper.v1.Note.pinned_at:type_name -> google.protobuf.Timestamp
+	357, // 182: semper.v1.Note.removed_at:type_name -> google.protobuf.Timestamp
 	137, // 183: semper.v1.Note.deliveries:type_name -> semper.v1.NoteDelivery
 	25,  // 184: semper.v1.PinNoteRequest.scope:type_name -> semper.v1.NoteScope
-	355, // 185: semper.v1.PinNoteRequest.until:type_name -> google.protobuf.Timestamp
+	357, // 185: semper.v1.PinNoteRequest.until:type_name -> google.protobuf.Timestamp
 	138, // 186: semper.v1.PinNoteResponse.note:type_name -> semper.v1.Note
 	138, // 187: semper.v1.RemoveNoteResponse.note:type_name -> semper.v1.Note
 	145, // 188: semper.v1.SuggestTargetsResponse.suggestions:type_name -> semper.v1.SuggestedTarget
-	355, // 189: semper.v1.Favorite.starred_at:type_name -> google.protobuf.Timestamp
+	357, // 189: semper.v1.Favorite.starred_at:type_name -> google.protobuf.Timestamp
 	146, // 190: semper.v1.SetFavoriteResponse.favorite:type_name -> semper.v1.Favorite
 	28,  // 191: semper.v1.Suggestion.source:type_name -> semper.v1.SuggestionSource
 	27,  // 192: semper.v1.Suggestion.state:type_name -> semper.v1.SuggestionState
-	355, // 193: semper.v1.Suggestion.at:type_name -> google.protobuf.Timestamp
-	355, // 194: semper.v1.Suggestion.started_at:type_name -> google.protobuf.Timestamp
+	357, // 193: semper.v1.Suggestion.at:type_name -> google.protobuf.Timestamp
+	357, // 194: semper.v1.Suggestion.started_at:type_name -> google.protobuf.Timestamp
 	29,  // 195: semper.v1.SuggestAsk.state:type_name -> semper.v1.SuggestAskState
-	355, // 196: semper.v1.SuggestAsk.at:type_name -> google.protobuf.Timestamp
+	357, // 196: semper.v1.SuggestAsk.at:type_name -> google.protobuf.Timestamp
 	0,   // 197: semper.v1.DismissSuggestionRequest.client:type_name -> semper.v1.Client
 	149, // 198: semper.v1.DismissSuggestionResponse.suggestion:type_name -> semper.v1.Suggestion
 	30,  // 199: semper.v1.KeepGoingStep.kind:type_name -> semper.v1.KeepGoingStepKind
 	31,  // 200: semper.v1.KeepGoingStep.state:type_name -> semper.v1.KeepGoingStepState
-	355, // 201: semper.v1.KeepGoingStep.due_at:type_name -> google.protobuf.Timestamp
-	355, // 202: semper.v1.KeepGoingStep.sent_at:type_name -> google.protobuf.Timestamp
+	357, // 201: semper.v1.KeepGoingStep.due_at:type_name -> google.protobuf.Timestamp
+	357, // 202: semper.v1.KeepGoingStep.sent_at:type_name -> google.protobuf.Timestamp
 	32,  // 203: semper.v1.KeepGoing.off:type_name -> semper.v1.KeepGoingOff
 	33,  // 204: semper.v1.KeepGoing.rest:type_name -> semper.v1.KeepGoingRest
-	355, // 205: semper.v1.KeepGoing.rest_until:type_name -> google.protobuf.Timestamp
+	357, // 205: semper.v1.KeepGoing.rest_until:type_name -> google.protobuf.Timestamp
 	153, // 206: semper.v1.KeepGoing.step:type_name -> semper.v1.KeepGoingStep
 	153, // 207: semper.v1.KeepGoing.poke:type_name -> semper.v1.KeepGoingStep
-	355, // 208: semper.v1.KeepGoing.stuck_since:type_name -> google.protobuf.Timestamp
-	355, // 209: semper.v1.KeepGoing.changed_at:type_name -> google.protobuf.Timestamp
+	357, // 208: semper.v1.KeepGoing.stuck_since:type_name -> google.protobuf.Timestamp
+	357, // 209: semper.v1.KeepGoing.changed_at:type_name -> google.protobuf.Timestamp
 	0,   // 210: semper.v1.SetKeepGoingRequest.client:type_name -> semper.v1.Client
 	154, // 211: semper.v1.SetKeepGoingResponse.keep_going:type_name -> semper.v1.KeepGoing
 	34,  // 212: semper.v1.Update.kind:type_name -> semper.v1.UpdateKind
-	355, // 213: semper.v1.Update.at:type_name -> google.protobuf.Timestamp
+	357, // 213: semper.v1.Update.at:type_name -> google.protobuf.Timestamp
 	157, // 214: semper.v1.ListUpdatesResponse.updates:type_name -> semper.v1.Update
 	14,  // 215: semper.v1.AnswerAskRequest.action:type_name -> semper.v1.AskAction
 	65,  // 216: semper.v1.AnswerAskRequest.steps:type_name -> semper.v1.AskStepAnswer
 	68,  // 217: semper.v1.AnswerAskRequest.form_values:type_name -> semper.v1.AskFormValue
 	62,  // 218: semper.v1.AnswerAskRequest.draft:type_name -> semper.v1.DraftEdit
 	0,   // 219: semper.v1.AnswerAskRequest.client:type_name -> semper.v1.Client
-	298, // 220: semper.v1.AnswerAskRequest.device_signature:type_name -> semper.v1.DeviceSignature
+	300, // 220: semper.v1.AnswerAskRequest.device_signature:type_name -> semper.v1.DeviceSignature
 	74,  // 221: semper.v1.AnswerAskResponse.interrupt:type_name -> semper.v1.Interrupt
 	73,  // 222: semper.v1.AnswerAskResponse.status:type_name -> semper.v1.ActionStatus
 	0,   // 223: semper.v1.StopRunRequest.client:type_name -> semper.v1.Client
@@ -27445,7 +27531,7 @@ var file_semper_v1_semper_proto_depIdxs = []int32{
 	3,   // 228: semper.v1.ActOnRoutineRequest.action:type_name -> semper.v1.RoutineAction
 	0,   // 229: semper.v1.ActOnRoutineRequest.client:type_name -> semper.v1.Client
 	73,  // 230: semper.v1.ActOnRoutineResponse.status:type_name -> semper.v1.ActionStatus
-	356, // 231: semper.v1.SnoozeInterruptRequest.duration:type_name -> google.protobuf.Duration
+	358, // 231: semper.v1.SnoozeInterruptRequest.duration:type_name -> google.protobuf.Duration
 	0,   // 232: semper.v1.SnoozeInterruptRequest.client:type_name -> semper.v1.Client
 	74,  // 233: semper.v1.SnoozeInterruptResponse.interrupt:type_name -> semper.v1.Interrupt
 	0,   // 234: semper.v1.DismissInterruptRequest.client:type_name -> semper.v1.Client
@@ -27453,353 +27539,356 @@ var file_semper_v1_semper_proto_depIdxs = []int32{
 	77,  // 236: semper.v1.ListDutiesResponse.duties:type_name -> semper.v1.Duty
 	77,  // 237: semper.v1.UpsertDutyRequest.duty:type_name -> semper.v1.Duty
 	77,  // 238: semper.v1.UpsertDutyResponse.duty:type_name -> semper.v1.Duty
-	355, // 239: semper.v1.PreviewDutyScheduleResponse.next_due:type_name -> google.protobuf.Timestamp
+	357, // 239: semper.v1.PreviewDutyScheduleResponse.next_due:type_name -> google.protobuf.Timestamp
 	78,  // 240: semper.v1.GetProviderStatusResponse.providers:type_name -> semper.v1.ProviderStatus
 	78,  // 241: semper.v1.AllowProviderAgainResponse.status:type_name -> semper.v1.ProviderStatus
 	78,  // 242: semper.v1.RetryProviderResponse.status:type_name -> semper.v1.ProviderStatus
 	78,  // 243: semper.v1.ConnectProviderResponse.status:type_name -> semper.v1.ProviderStatus
 	59,  // 244: semper.v1.UploadAttachmentResponse.attachment:type_name -> semper.v1.Attachment
-	205, // 245: semper.v1.GetVersionStatusResponse.status:type_name -> semper.v1.VersionStatus
-	205, // 246: semper.v1.SetVersionCheckResponse.status:type_name -> semper.v1.VersionStatus
-	204, // 247: semper.v1.GetSiteIconsResponse.site_icons:type_name -> semper.v1.SiteIcons
-	204, // 248: semper.v1.SetSiteIconsResponse.site_icons:type_name -> semper.v1.SiteIcons
-	206, // 249: semper.v1.VersionStatus.newer:type_name -> semper.v1.NewRelease
-	355, // 250: semper.v1.VersionStatus.checked_at:type_name -> google.protobuf.Timestamp
-	355, // 251: semper.v1.NewRelease.published_at:type_name -> google.protobuf.Timestamp
-	208, // 252: semper.v1.OfficialSetup.tailscale:type_name -> semper.v1.OfficialTailscale
-	209, // 253: semper.v1.OfficialSetup.agents:type_name -> semper.v1.OfficialAgent
-	207, // 254: semper.v1.GetOfficialSetupResponse.setup:type_name -> semper.v1.OfficialSetup
-	207, // 255: semper.v1.SetUpOfficialResponse.setup:type_name -> semper.v1.OfficialSetup
-	207, // 256: semper.v1.SetOfficialAgentResponse.setup:type_name -> semper.v1.OfficialSetup
-	207, // 257: semper.v1.TurnOffOfficialResponse.setup:type_name -> semper.v1.OfficialSetup
-	222, // 258: semper.v1.ConnectorSetup.funnel:type_name -> semper.v1.ConnectorFunnel
-	223, // 259: semper.v1.ConnectorSetup.door:type_name -> semper.v1.ConnectorDoorCheck
-	224, // 260: semper.v1.ConnectorSetup.connections:type_name -> semper.v1.ConnectorConnection
-	225, // 261: semper.v1.ConnectorSetup.agents:type_name -> semper.v1.ConnectorAgent
-	221, // 262: semper.v1.ConnectorSetup.relay:type_name -> semper.v1.ConnectorRelay
-	220, // 263: semper.v1.ConnectorSetup.tunnel:type_name -> semper.v1.ConnectorTunnel
-	327, // 264: semper.v1.ConnectorSetup.log:type_name -> semper.v1.ConnectorLogEntry
-	355, // 265: semper.v1.ConnectorSetup.last_reached_at:type_name -> google.protobuf.Timestamp
-	219, // 266: semper.v1.ConnectorSetup.stop:type_name -> semper.v1.ConnectorStop
-	355, // 267: semper.v1.ConnectorTunnel.retry_at:type_name -> google.protobuf.Timestamp
-	355, // 268: semper.v1.ConnectorTunnel.changed_at:type_name -> google.protobuf.Timestamp
-	355, // 269: semper.v1.ConnectorDoorCheck.at:type_name -> google.protobuf.Timestamp
-	355, // 270: semper.v1.ConnectorConnection.created_at:type_name -> google.protobuf.Timestamp
-	355, // 271: semper.v1.ConnectorConnection.last_used_at:type_name -> google.protobuf.Timestamp
-	218, // 272: semper.v1.GetConnectorSetupResponse.setup:type_name -> semper.v1.ConnectorSetup
-	218, // 273: semper.v1.TurnOnConnectorResponse.setup:type_name -> semper.v1.ConnectorSetup
-	218, // 274: semper.v1.TurnOffConnectorResponse.setup:type_name -> semper.v1.ConnectorSetup
-	355, // 275: semper.v1.ConnectionRequest.created_at:type_name -> google.protobuf.Timestamp
-	355, // 276: semper.v1.ConnectionRequest.expires_at:type_name -> google.protobuf.Timestamp
-	232, // 277: semper.v1.ListConnectionRequestsResponse.requests:type_name -> semper.v1.ConnectionRequest
-	238, // 278: semper.v1.ListConnectionRequestsResponse.address_changes:type_name -> semper.v1.ConnectorAddressChange
-	328, // 279: semper.v1.ListConnectionRequestsResponse.reach:type_name -> semper.v1.ConnectorReach
-	237, // 280: semper.v1.ListConnectionRequestsResponse.expired:type_name -> semper.v1.ExpiredConnectionRequest
-	232, // 281: semper.v1.WatchConnectionRequestsResponse.requests:type_name -> semper.v1.ConnectionRequest
-	238, // 282: semper.v1.WatchConnectionRequestsResponse.address_changes:type_name -> semper.v1.ConnectorAddressChange
-	328, // 283: semper.v1.WatchConnectionRequestsResponse.reach:type_name -> semper.v1.ConnectorReach
-	237, // 284: semper.v1.WatchConnectionRequestsResponse.expired:type_name -> semper.v1.ExpiredConnectionRequest
-	355, // 285: semper.v1.ExpiredConnectionRequest.expired_at:type_name -> google.protobuf.Timestamp
-	355, // 286: semper.v1.ConnectorAddressChange.changed_at:type_name -> google.protobuf.Timestamp
-	218, // 287: semper.v1.AllowConnectionResponse.setup:type_name -> semper.v1.ConnectorSetup
-	218, // 288: semper.v1.DenyConnectionResponse.setup:type_name -> semper.v1.ConnectorSetup
-	218, // 289: semper.v1.RevokeConnectorConnectionResponse.setup:type_name -> semper.v1.ConnectorSetup
-	218, // 290: semper.v1.SetConnectorDoorResponse.setup:type_name -> semper.v1.ConnectorSetup
-	218, // 291: semper.v1.GetCloudflaredResponse.setup:type_name -> semper.v1.ConnectorSetup
-	355, // 292: semper.v1.GetUsageResponse.started_at:type_name -> google.protobuf.Timestamp
-	253, // 293: semper.v1.GetUsageResponse.tools:type_name -> semper.v1.UsageTool
-	255, // 294: semper.v1.GetUsageResponse.undescribed:type_name -> semper.v1.UsageCall
-	261, // 295: semper.v1.GetUsageResponse.code:type_name -> semper.v1.UsageCode
-	35,  // 296: semper.v1.UsageTool.section:type_name -> semper.v1.UsageSection
-	254, // 297: semper.v1.UsageTool.hosts:type_name -> semper.v1.UsageHost
-	255, // 298: semper.v1.UsageTool.reads:type_name -> semper.v1.UsageCall
-	255, // 299: semper.v1.UsageTool.writes:type_name -> semper.v1.UsageCall
-	256, // 300: semper.v1.UsageTool.never:type_name -> semper.v1.UsageNever
-	257, // 301: semper.v1.UsageTool.identity:type_name -> semper.v1.UsageHeader
-	258, // 302: semper.v1.UsageTool.inbound:type_name -> semper.v1.UsageInbound
-	259, // 303: semper.v1.UsageTool.keychain:type_name -> semper.v1.UsageSecret
-	260, // 304: semper.v1.UsageTool.files:type_name -> semper.v1.UsageFile
-	355, // 305: semper.v1.UsageTool.last_call_at:type_name -> google.protobuf.Timestamp
-	221, // 306: semper.v1.UsageTool.relay:type_name -> semper.v1.ConnectorRelay
-	355, // 307: semper.v1.UsageCall.last_at:type_name -> google.protobuf.Timestamp
-	262, // 308: semper.v1.UsageCode.groups:type_name -> semper.v1.UsagePackages
-	263, // 309: semper.v1.UsageCode.files:type_name -> semper.v1.UsageOwnFile
-	266, // 310: semper.v1.StopTarget.routines:type_name -> semper.v1.StopRoutine
-	265, // 311: semper.v1.PreviewStopAllResponse.targets:type_name -> semper.v1.StopTarget
-	355, // 312: semper.v1.PreviewStopAllResponse.at:type_name -> google.protobuf.Timestamp
-	268, // 313: semper.v1.StopAgentsRequest.agents:type_name -> semper.v1.StopAgent
-	0,   // 314: semper.v1.StopAgentsRequest.client:type_name -> semper.v1.Client
-	73,  // 315: semper.v1.StopResult.stop:type_name -> semper.v1.ActionStatus
-	73,  // 316: semper.v1.StopResult.pauses:type_name -> semper.v1.ActionStatus
-	270, // 317: semper.v1.StopAgentsResponse.results:type_name -> semper.v1.StopResult
-	272, // 318: semper.v1.AnswerAsksRequest.asks:type_name -> semper.v1.AskShown
-	14,  // 319: semper.v1.AnswerAsksRequest.action:type_name -> semper.v1.AskAction
-	0,   // 320: semper.v1.AnswerAsksRequest.client:type_name -> semper.v1.Client
-	163, // 321: semper.v1.AnswerAsksResponse.answers:type_name -> semper.v1.AnswerAskResponse
-	36,  // 322: semper.v1.Rule.policy:type_name -> semper.v1.RulePolicy
-	276, // 323: semper.v1.AgentRules.rules:type_name -> semper.v1.Rule
-	277, // 324: semper.v1.PlatformRules.agents:type_name -> semper.v1.AgentRules
-	278, // 325: semper.v1.ListRulesResponse.platforms:type_name -> semper.v1.PlatformRules
-	355, // 326: semper.v1.HistoryEntry.at:type_name -> google.protobuf.Timestamp
-	37,  // 327: semper.v1.HistoryEntry.kind:type_name -> semper.v1.HistoryKind
-	0,   // 328: semper.v1.HistoryEntry.client:type_name -> semper.v1.Client
-	15,  // 329: semper.v1.HistoryEntry.state:type_name -> semper.v1.ActionState
-	37,  // 330: semper.v1.ListHistoryRequest.kinds:type_name -> semper.v1.HistoryKind
-	280, // 331: semper.v1.ListHistoryResponse.entries:type_name -> semper.v1.HistoryEntry
-	355, // 332: semper.v1.Device.paired_at:type_name -> google.protobuf.Timestamp
-	355, // 333: semper.v1.Device.revoked_at:type_name -> google.protobuf.Timestamp
-	355, // 334: semper.v1.Device.last_seen_at:type_name -> google.protobuf.Timestamp
-	355, // 335: semper.v1.StartPairingResponse.expires_at:type_name -> google.protobuf.Timestamp
-	38,  // 336: semper.v1.WatchPairingResponse.state:type_name -> semper.v1.PairingState
-	285, // 337: semper.v1.WatchPairingResponse.device:type_name -> semper.v1.Device
-	285, // 338: semper.v1.ConfirmPairingResponse.device:type_name -> semper.v1.Device
-	285, // 339: semper.v1.ListDevicesResponse.devices:type_name -> semper.v1.Device
-	285, // 340: semper.v1.RevokeDeviceResponse.device:type_name -> semper.v1.Device
-	38,  // 341: semper.v1.AwaitConfirmResponse.state:type_name -> semper.v1.PairingState
-	39,  // 342: semper.v1.Hook.kind:type_name -> semper.v1.HookKind
-	303, // 343: semper.v1.Hook.rule:type_name -> semper.v1.HookRule
-	41,  // 344: semper.v1.Hook.include:type_name -> semper.v1.HookInclude
-	304, // 345: semper.v1.Hook.limits:type_name -> semper.v1.HookLimits
-	40,  // 346: semper.v1.Hook.state:type_name -> semper.v1.HookState
-	355, // 347: semper.v1.Hook.created_at:type_name -> google.protobuf.Timestamp
-	355, // 348: semper.v1.Hook.last_fired_at:type_name -> google.protobuf.Timestamp
-	39,  // 349: semper.v1.HookEvent.kind:type_name -> semper.v1.HookKind
-	355, // 350: semper.v1.HookEvent.received_at:type_name -> google.protobuf.Timestamp
-	355, // 351: semper.v1.HookEvent.seen_at:type_name -> google.protobuf.Timestamp
-	355, // 352: semper.v1.HookEvent.fired_at:type_name -> google.protobuf.Timestamp
-	305, // 353: semper.v1.ListHooksResponse.hooks:type_name -> semper.v1.Hook
-	305, // 354: semper.v1.SaveHookRequest.hook:type_name -> semper.v1.Hook
-	305, // 355: semper.v1.SaveHookResponse.hook:type_name -> semper.v1.Hook
-	40,  // 356: semper.v1.SetHookStateRequest.state:type_name -> semper.v1.HookState
-	305, // 357: semper.v1.SetHookStateResponse.hook:type_name -> semper.v1.Hook
-	42,  // 358: semper.v1.DecideHookEventsRequest.decision:type_name -> semper.v1.HookDecision
-	306, // 359: semper.v1.ListHookEventsResponse.events:type_name -> semper.v1.HookEvent
-	319, // 360: semper.v1.ListMailboxesResponse.mailboxes:type_name -> semper.v1.Mailbox
-	320, // 361: semper.v1.ListMailboxesResponse.presets:type_name -> semper.v1.MailboxPreset
-	319, // 362: semper.v1.ConnectMailboxResponse.mailbox:type_name -> semper.v1.Mailbox
-	355, // 363: semper.v1.ConnectorLogEntry.at:type_name -> google.protobuf.Timestamp
-	355, // 364: semper.v1.ConnectorLogEntry.last_at:type_name -> google.protobuf.Timestamp
-	355, // 365: semper.v1.ConnectorReach.last_reached_at:type_name -> google.protobuf.Timestamp
-	355, // 366: semper.v1.ConnectorReach.address_changed_at:type_name -> google.protobuf.Timestamp
-	355, // 367: semper.v1.SemperBot.created_at:type_name -> google.protobuf.Timestamp
-	355, // 368: semper.v1.SemperBot.next_run_at:type_name -> google.protobuf.Timestamp
-	43,  // 369: semper.v1.BotConnector.state:type_name -> semper.v1.BotConnectorState
-	332, // 370: semper.v1.BotConnector.tools:type_name -> semper.v1.BotTool
-	355, // 371: semper.v1.BotConnector.checked_at:type_name -> google.protobuf.Timestamp
-	329, // 372: semper.v1.ListSemperBotsResponse.bots:type_name -> semper.v1.SemperBot
-	331, // 373: semper.v1.ListSemperBotsResponse.connectors:type_name -> semper.v1.BotConnector
-	120, // 374: semper.v1.ListSemperBotsResponse.model:type_name -> semper.v1.AskModel
-	330, // 375: semper.v1.ListSemperBotsResponse.models:type_name -> semper.v1.BotModel
-	336, // 376: semper.v1.SemperBotMemory.changes:type_name -> semper.v1.SemperBotMemoryChange
-	355, // 377: semper.v1.SemperBotMemoryChange.at:type_name -> google.protobuf.Timestamp
-	335, // 378: semper.v1.GetSemperBotMemoryResponse.memory:type_name -> semper.v1.SemperBotMemory
-	335, // 379: semper.v1.SetSemperBotMemoryResponse.memory:type_name -> semper.v1.SemperBotMemory
-	329, // 380: semper.v1.SaveSemperBotRequest.bot:type_name -> semper.v1.SemperBot
-	329, // 381: semper.v1.SaveSemperBotResponse.bot:type_name -> semper.v1.SemperBot
-	329, // 382: semper.v1.ArchiveSemperBotResponse.bot:type_name -> semper.v1.SemperBot
-	331, // 383: semper.v1.AddBotConnectorResponse.connector:type_name -> semper.v1.BotConnector
-	331, // 384: semper.v1.SetBotConnectorResponse.connector:type_name -> semper.v1.BotConnector
-	80,  // 385: semper.v1.SemperService.GetSnapshot:input_type -> semper.v1.GetSnapshotRequest
-	82,  // 386: semper.v1.SemperService.WatchEvents:input_type -> semper.v1.WatchEventsRequest
-	84,  // 387: semper.v1.SemperService.SetViewing:input_type -> semper.v1.SetViewingRequest
-	86,  // 388: semper.v1.SemperService.ListRuns:input_type -> semper.v1.ListRunsRequest
-	90,  // 389: semper.v1.SemperService.GetRun:input_type -> semper.v1.GetRunRequest
-	88,  // 390: semper.v1.SemperService.ListChats:input_type -> semper.v1.ListChatsRequest
-	98,  // 391: semper.v1.SemperService.SendPrompt:input_type -> semper.v1.SendPromptRequest
-	162, // 392: semper.v1.SemperService.AnswerAsk:input_type -> semper.v1.AnswerAskRequest
-	164, // 393: semper.v1.SemperService.StopRun:input_type -> semper.v1.StopRunRequest
-	166, // 394: semper.v1.SemperService.RateRun:input_type -> semper.v1.RateRunRequest
-	168, // 395: semper.v1.SemperService.ActOnRoutine:input_type -> semper.v1.ActOnRoutineRequest
-	170, // 396: semper.v1.SemperService.SnoozeInterrupt:input_type -> semper.v1.SnoozeInterruptRequest
-	172, // 397: semper.v1.SemperService.DismissInterrupt:input_type -> semper.v1.DismissInterruptRequest
-	174, // 398: semper.v1.SemperService.ListDuties:input_type -> semper.v1.ListDutiesRequest
-	176, // 399: semper.v1.SemperService.UpsertDuty:input_type -> semper.v1.UpsertDutyRequest
-	178, // 400: semper.v1.SemperService.DeleteDuty:input_type -> semper.v1.DeleteDutyRequest
-	180, // 401: semper.v1.SemperService.PreviewDutySchedule:input_type -> semper.v1.PreviewDutyScheduleRequest
-	182, // 402: semper.v1.SemperService.PreviewReceiptSkill:input_type -> semper.v1.PreviewReceiptSkillRequest
-	184, // 403: semper.v1.SemperService.GetProviderStatus:input_type -> semper.v1.GetProviderStatusRequest
-	188, // 404: semper.v1.SemperService.RetryProvider:input_type -> semper.v1.RetryProviderRequest
-	190, // 405: semper.v1.SemperService.ConnectProvider:input_type -> semper.v1.ConnectProviderRequest
-	192, // 406: semper.v1.SemperService.DisconnectProvider:input_type -> semper.v1.DisconnectProviderRequest
-	186, // 407: semper.v1.SemperService.AllowProviderAgain:input_type -> semper.v1.AllowProviderAgainRequest
-	102, // 408: semper.v1.SemperService.ListBatches:input_type -> semper.v1.ListBatchesRequest
-	106, // 409: semper.v1.SemperService.ListGroups:input_type -> semper.v1.ListGroupsRequest
-	108, // 410: semper.v1.SemperService.SaveGroup:input_type -> semper.v1.SaveGroupRequest
-	110, // 411: semper.v1.SemperService.ArchiveGroup:input_type -> semper.v1.ArchiveGroupRequest
-	112, // 412: semper.v1.SemperService.AskSemper:input_type -> semper.v1.AskSemperRequest
-	116, // 413: semper.v1.SemperService.AskSemperStream:input_type -> semper.v1.AskSemperStreamRequest
-	121, // 414: semper.v1.SemperService.GetAskModel:input_type -> semper.v1.GetAskModelRequest
-	123, // 415: semper.v1.SemperService.SetAskModel:input_type -> semper.v1.SetAskModelRequest
-	125, // 416: semper.v1.SemperService.FindLocalModels:input_type -> semper.v1.FindLocalModelsRequest
-	129, // 417: semper.v1.SemperService.FindInstalledAgents:input_type -> semper.v1.FindInstalledAgentsRequest
-	139, // 418: semper.v1.SemperService.PinNote:input_type -> semper.v1.PinNoteRequest
-	141, // 419: semper.v1.SemperService.RemoveNote:input_type -> semper.v1.RemoveNoteRequest
-	143, // 420: semper.v1.SemperService.SuggestTargets:input_type -> semper.v1.SuggestTargetsRequest
-	147, // 421: semper.v1.SemperService.SetFavorite:input_type -> semper.v1.SetFavoriteRequest
-	151, // 422: semper.v1.SemperService.DismissSuggestion:input_type -> semper.v1.DismissSuggestionRequest
-	155, // 423: semper.v1.SemperService.SetKeepGoing:input_type -> semper.v1.SetKeepGoingRequest
-	194, // 424: semper.v1.SemperService.UploadAttachment:input_type -> semper.v1.UploadAttachmentRequest
-	158, // 425: semper.v1.SemperService.ListUpdates:input_type -> semper.v1.ListUpdatesRequest
-	160, // 426: semper.v1.SemperService.MarkUpdatesSeen:input_type -> semper.v1.MarkUpdatesSeenRequest
-	133, // 427: semper.v1.SemperService.ListOutputs:input_type -> semper.v1.ListOutputsRequest
-	196, // 428: semper.v1.SemperService.GetVersionStatus:input_type -> semper.v1.GetVersionStatusRequest
-	198, // 429: semper.v1.SemperService.SetVersionCheck:input_type -> semper.v1.SetVersionCheckRequest
-	200, // 430: semper.v1.SemperService.GetSiteIcons:input_type -> semper.v1.GetSiteIconsRequest
-	202, // 431: semper.v1.SemperService.SetSiteIcons:input_type -> semper.v1.SetSiteIconsRequest
-	210, // 432: semper.v1.SemperService.GetOfficialSetup:input_type -> semper.v1.GetOfficialSetupRequest
-	212, // 433: semper.v1.SemperService.SetUpOfficial:input_type -> semper.v1.SetUpOfficialRequest
-	214, // 434: semper.v1.SemperService.SetOfficialAgent:input_type -> semper.v1.SetOfficialAgentRequest
-	216, // 435: semper.v1.SemperService.TurnOffOfficial:input_type -> semper.v1.TurnOffOfficialRequest
-	226, // 436: semper.v1.SemperService.GetConnectorSetup:input_type -> semper.v1.GetConnectorSetupRequest
-	228, // 437: semper.v1.SemperService.TurnOnConnector:input_type -> semper.v1.TurnOnConnectorRequest
-	230, // 438: semper.v1.SemperService.TurnOffConnector:input_type -> semper.v1.TurnOffConnectorRequest
-	233, // 439: semper.v1.SemperService.ListConnectionRequests:input_type -> semper.v1.ListConnectionRequestsRequest
-	235, // 440: semper.v1.SemperService.WatchConnectionRequests:input_type -> semper.v1.WatchConnectionRequestsRequest
-	241, // 441: semper.v1.SemperService.AllowConnection:input_type -> semper.v1.AllowConnectionRequest
-	243, // 442: semper.v1.SemperService.DenyConnection:input_type -> semper.v1.DenyConnectionRequest
-	239, // 443: semper.v1.SemperService.DismissAddressChange:input_type -> semper.v1.DismissAddressChangeRequest
-	245, // 444: semper.v1.SemperService.RevokeConnectorConnection:input_type -> semper.v1.RevokeConnectorConnectionRequest
-	247, // 445: semper.v1.SemperService.SetConnectorDoor:input_type -> semper.v1.SetConnectorDoorRequest
-	249, // 446: semper.v1.SemperService.GetCloudflared:input_type -> semper.v1.GetCloudflaredRequest
-	251, // 447: semper.v1.SemperService.GetUsage:input_type -> semper.v1.GetUsageRequest
-	92,  // 448: semper.v1.SemperService.SearchThread:input_type -> semper.v1.SearchThreadRequest
-	96,  // 449: semper.v1.SemperService.GetAgentTokens:input_type -> semper.v1.GetAgentTokensRequest
-	264, // 450: semper.v1.SemperService.PreviewStopAll:input_type -> semper.v1.PreviewStopAllRequest
-	269, // 451: semper.v1.SemperService.StopAgents:input_type -> semper.v1.StopAgentsRequest
-	273, // 452: semper.v1.SemperService.AnswerAsks:input_type -> semper.v1.AnswerAsksRequest
-	275, // 453: semper.v1.SemperService.ListRules:input_type -> semper.v1.ListRulesRequest
-	281, // 454: semper.v1.SemperService.ListHistory:input_type -> semper.v1.ListHistoryRequest
-	283, // 455: semper.v1.SemperService.GetServerInfo:input_type -> semper.v1.GetServerInfoRequest
-	286, // 456: semper.v1.SemperService.StartPairing:input_type -> semper.v1.StartPairingRequest
-	288, // 457: semper.v1.SemperService.WatchPairing:input_type -> semper.v1.WatchPairingRequest
-	290, // 458: semper.v1.SemperService.ConfirmPairing:input_type -> semper.v1.ConfirmPairingRequest
-	292, // 459: semper.v1.SemperService.CancelPairing:input_type -> semper.v1.CancelPairingRequest
-	294, // 460: semper.v1.SemperService.ListDevices:input_type -> semper.v1.ListDevicesRequest
-	296, // 461: semper.v1.SemperService.RevokeDevice:input_type -> semper.v1.RevokeDeviceRequest
-	307, // 462: semper.v1.SemperService.ListHooks:input_type -> semper.v1.ListHooksRequest
-	309, // 463: semper.v1.SemperService.SaveHook:input_type -> semper.v1.SaveHookRequest
-	311, // 464: semper.v1.SemperService.SetHookState:input_type -> semper.v1.SetHookStateRequest
-	313, // 465: semper.v1.SemperService.RemoveHook:input_type -> semper.v1.RemoveHookRequest
-	315, // 466: semper.v1.SemperService.DecideHookEvents:input_type -> semper.v1.DecideHookEventsRequest
-	317, // 467: semper.v1.SemperService.ListHookEvents:input_type -> semper.v1.ListHookEventsRequest
-	321, // 468: semper.v1.SemperService.ListMailboxes:input_type -> semper.v1.ListMailboxesRequest
-	323, // 469: semper.v1.SemperService.ConnectMailbox:input_type -> semper.v1.ConnectMailboxRequest
-	325, // 470: semper.v1.SemperService.DisconnectMailbox:input_type -> semper.v1.DisconnectMailboxRequest
-	333, // 471: semper.v1.SemperService.ListSemperBots:input_type -> semper.v1.ListSemperBotsRequest
-	341, // 472: semper.v1.SemperService.SaveSemperBot:input_type -> semper.v1.SaveSemperBotRequest
-	343, // 473: semper.v1.SemperService.ArchiveSemperBot:input_type -> semper.v1.ArchiveSemperBotRequest
-	337, // 474: semper.v1.SemperService.GetSemperBotMemory:input_type -> semper.v1.GetSemperBotMemoryRequest
-	339, // 475: semper.v1.SemperService.SetSemperBotMemory:input_type -> semper.v1.SetSemperBotMemoryRequest
-	345, // 476: semper.v1.SemperService.AddBotConnector:input_type -> semper.v1.AddBotConnectorRequest
-	347, // 477: semper.v1.SemperService.SignInBotConnector:input_type -> semper.v1.SignInBotConnectorRequest
-	349, // 478: semper.v1.SemperService.SetBotConnector:input_type -> semper.v1.SetBotConnectorRequest
-	351, // 479: semper.v1.SemperService.RemoveBotConnector:input_type -> semper.v1.RemoveBotConnectorRequest
-	353, // 480: semper.v1.SemperService.GetOwnBotSetup:input_type -> semper.v1.GetOwnBotSetupRequest
-	299, // 481: semper.v1.PairingService.Claim:input_type -> semper.v1.ClaimRequest
-	301, // 482: semper.v1.PairingService.AwaitConfirm:input_type -> semper.v1.AwaitConfirmRequest
-	81,  // 483: semper.v1.SemperService.GetSnapshot:output_type -> semper.v1.GetSnapshotResponse
-	83,  // 484: semper.v1.SemperService.WatchEvents:output_type -> semper.v1.WatchEventsResponse
-	85,  // 485: semper.v1.SemperService.SetViewing:output_type -> semper.v1.SetViewingResponse
-	87,  // 486: semper.v1.SemperService.ListRuns:output_type -> semper.v1.ListRunsResponse
-	91,  // 487: semper.v1.SemperService.GetRun:output_type -> semper.v1.GetRunResponse
-	89,  // 488: semper.v1.SemperService.ListChats:output_type -> semper.v1.ListChatsResponse
-	100, // 489: semper.v1.SemperService.SendPrompt:output_type -> semper.v1.SendPromptResponse
-	163, // 490: semper.v1.SemperService.AnswerAsk:output_type -> semper.v1.AnswerAskResponse
-	165, // 491: semper.v1.SemperService.StopRun:output_type -> semper.v1.StopRunResponse
-	167, // 492: semper.v1.SemperService.RateRun:output_type -> semper.v1.RateRunResponse
-	169, // 493: semper.v1.SemperService.ActOnRoutine:output_type -> semper.v1.ActOnRoutineResponse
-	171, // 494: semper.v1.SemperService.SnoozeInterrupt:output_type -> semper.v1.SnoozeInterruptResponse
-	173, // 495: semper.v1.SemperService.DismissInterrupt:output_type -> semper.v1.DismissInterruptResponse
-	175, // 496: semper.v1.SemperService.ListDuties:output_type -> semper.v1.ListDutiesResponse
-	177, // 497: semper.v1.SemperService.UpsertDuty:output_type -> semper.v1.UpsertDutyResponse
-	179, // 498: semper.v1.SemperService.DeleteDuty:output_type -> semper.v1.DeleteDutyResponse
-	181, // 499: semper.v1.SemperService.PreviewDutySchedule:output_type -> semper.v1.PreviewDutyScheduleResponse
-	183, // 500: semper.v1.SemperService.PreviewReceiptSkill:output_type -> semper.v1.PreviewReceiptSkillResponse
-	185, // 501: semper.v1.SemperService.GetProviderStatus:output_type -> semper.v1.GetProviderStatusResponse
-	189, // 502: semper.v1.SemperService.RetryProvider:output_type -> semper.v1.RetryProviderResponse
-	191, // 503: semper.v1.SemperService.ConnectProvider:output_type -> semper.v1.ConnectProviderResponse
-	193, // 504: semper.v1.SemperService.DisconnectProvider:output_type -> semper.v1.DisconnectProviderResponse
-	187, // 505: semper.v1.SemperService.AllowProviderAgain:output_type -> semper.v1.AllowProviderAgainResponse
-	103, // 506: semper.v1.SemperService.ListBatches:output_type -> semper.v1.ListBatchesResponse
-	107, // 507: semper.v1.SemperService.ListGroups:output_type -> semper.v1.ListGroupsResponse
-	109, // 508: semper.v1.SemperService.SaveGroup:output_type -> semper.v1.SaveGroupResponse
-	111, // 509: semper.v1.SemperService.ArchiveGroup:output_type -> semper.v1.ArchiveGroupResponse
-	113, // 510: semper.v1.SemperService.AskSemper:output_type -> semper.v1.AskSemperResponse
-	117, // 511: semper.v1.SemperService.AskSemperStream:output_type -> semper.v1.AskSemperStreamResponse
-	122, // 512: semper.v1.SemperService.GetAskModel:output_type -> semper.v1.GetAskModelResponse
-	124, // 513: semper.v1.SemperService.SetAskModel:output_type -> semper.v1.SetAskModelResponse
-	126, // 514: semper.v1.SemperService.FindLocalModels:output_type -> semper.v1.FindLocalModelsResponse
-	130, // 515: semper.v1.SemperService.FindInstalledAgents:output_type -> semper.v1.FindInstalledAgentsResponse
-	140, // 516: semper.v1.SemperService.PinNote:output_type -> semper.v1.PinNoteResponse
-	142, // 517: semper.v1.SemperService.RemoveNote:output_type -> semper.v1.RemoveNoteResponse
-	144, // 518: semper.v1.SemperService.SuggestTargets:output_type -> semper.v1.SuggestTargetsResponse
-	148, // 519: semper.v1.SemperService.SetFavorite:output_type -> semper.v1.SetFavoriteResponse
-	152, // 520: semper.v1.SemperService.DismissSuggestion:output_type -> semper.v1.DismissSuggestionResponse
-	156, // 521: semper.v1.SemperService.SetKeepGoing:output_type -> semper.v1.SetKeepGoingResponse
-	195, // 522: semper.v1.SemperService.UploadAttachment:output_type -> semper.v1.UploadAttachmentResponse
-	159, // 523: semper.v1.SemperService.ListUpdates:output_type -> semper.v1.ListUpdatesResponse
-	161, // 524: semper.v1.SemperService.MarkUpdatesSeen:output_type -> semper.v1.MarkUpdatesSeenResponse
-	134, // 525: semper.v1.SemperService.ListOutputs:output_type -> semper.v1.ListOutputsResponse
-	197, // 526: semper.v1.SemperService.GetVersionStatus:output_type -> semper.v1.GetVersionStatusResponse
-	199, // 527: semper.v1.SemperService.SetVersionCheck:output_type -> semper.v1.SetVersionCheckResponse
-	201, // 528: semper.v1.SemperService.GetSiteIcons:output_type -> semper.v1.GetSiteIconsResponse
-	203, // 529: semper.v1.SemperService.SetSiteIcons:output_type -> semper.v1.SetSiteIconsResponse
-	211, // 530: semper.v1.SemperService.GetOfficialSetup:output_type -> semper.v1.GetOfficialSetupResponse
-	213, // 531: semper.v1.SemperService.SetUpOfficial:output_type -> semper.v1.SetUpOfficialResponse
-	215, // 532: semper.v1.SemperService.SetOfficialAgent:output_type -> semper.v1.SetOfficialAgentResponse
-	217, // 533: semper.v1.SemperService.TurnOffOfficial:output_type -> semper.v1.TurnOffOfficialResponse
-	227, // 534: semper.v1.SemperService.GetConnectorSetup:output_type -> semper.v1.GetConnectorSetupResponse
-	229, // 535: semper.v1.SemperService.TurnOnConnector:output_type -> semper.v1.TurnOnConnectorResponse
-	231, // 536: semper.v1.SemperService.TurnOffConnector:output_type -> semper.v1.TurnOffConnectorResponse
-	234, // 537: semper.v1.SemperService.ListConnectionRequests:output_type -> semper.v1.ListConnectionRequestsResponse
-	236, // 538: semper.v1.SemperService.WatchConnectionRequests:output_type -> semper.v1.WatchConnectionRequestsResponse
-	242, // 539: semper.v1.SemperService.AllowConnection:output_type -> semper.v1.AllowConnectionResponse
-	244, // 540: semper.v1.SemperService.DenyConnection:output_type -> semper.v1.DenyConnectionResponse
-	240, // 541: semper.v1.SemperService.DismissAddressChange:output_type -> semper.v1.DismissAddressChangeResponse
-	246, // 542: semper.v1.SemperService.RevokeConnectorConnection:output_type -> semper.v1.RevokeConnectorConnectionResponse
-	248, // 543: semper.v1.SemperService.SetConnectorDoor:output_type -> semper.v1.SetConnectorDoorResponse
-	250, // 544: semper.v1.SemperService.GetCloudflared:output_type -> semper.v1.GetCloudflaredResponse
-	252, // 545: semper.v1.SemperService.GetUsage:output_type -> semper.v1.GetUsageResponse
-	93,  // 546: semper.v1.SemperService.SearchThread:output_type -> semper.v1.SearchThreadResponse
-	97,  // 547: semper.v1.SemperService.GetAgentTokens:output_type -> semper.v1.GetAgentTokensResponse
-	267, // 548: semper.v1.SemperService.PreviewStopAll:output_type -> semper.v1.PreviewStopAllResponse
-	271, // 549: semper.v1.SemperService.StopAgents:output_type -> semper.v1.StopAgentsResponse
-	274, // 550: semper.v1.SemperService.AnswerAsks:output_type -> semper.v1.AnswerAsksResponse
-	279, // 551: semper.v1.SemperService.ListRules:output_type -> semper.v1.ListRulesResponse
-	282, // 552: semper.v1.SemperService.ListHistory:output_type -> semper.v1.ListHistoryResponse
-	284, // 553: semper.v1.SemperService.GetServerInfo:output_type -> semper.v1.GetServerInfoResponse
-	287, // 554: semper.v1.SemperService.StartPairing:output_type -> semper.v1.StartPairingResponse
-	289, // 555: semper.v1.SemperService.WatchPairing:output_type -> semper.v1.WatchPairingResponse
-	291, // 556: semper.v1.SemperService.ConfirmPairing:output_type -> semper.v1.ConfirmPairingResponse
-	293, // 557: semper.v1.SemperService.CancelPairing:output_type -> semper.v1.CancelPairingResponse
-	295, // 558: semper.v1.SemperService.ListDevices:output_type -> semper.v1.ListDevicesResponse
-	297, // 559: semper.v1.SemperService.RevokeDevice:output_type -> semper.v1.RevokeDeviceResponse
-	308, // 560: semper.v1.SemperService.ListHooks:output_type -> semper.v1.ListHooksResponse
-	310, // 561: semper.v1.SemperService.SaveHook:output_type -> semper.v1.SaveHookResponse
-	312, // 562: semper.v1.SemperService.SetHookState:output_type -> semper.v1.SetHookStateResponse
-	314, // 563: semper.v1.SemperService.RemoveHook:output_type -> semper.v1.RemoveHookResponse
-	316, // 564: semper.v1.SemperService.DecideHookEvents:output_type -> semper.v1.DecideHookEventsResponse
-	318, // 565: semper.v1.SemperService.ListHookEvents:output_type -> semper.v1.ListHookEventsResponse
-	322, // 566: semper.v1.SemperService.ListMailboxes:output_type -> semper.v1.ListMailboxesResponse
-	324, // 567: semper.v1.SemperService.ConnectMailbox:output_type -> semper.v1.ConnectMailboxResponse
-	326, // 568: semper.v1.SemperService.DisconnectMailbox:output_type -> semper.v1.DisconnectMailboxResponse
-	334, // 569: semper.v1.SemperService.ListSemperBots:output_type -> semper.v1.ListSemperBotsResponse
-	342, // 570: semper.v1.SemperService.SaveSemperBot:output_type -> semper.v1.SaveSemperBotResponse
-	344, // 571: semper.v1.SemperService.ArchiveSemperBot:output_type -> semper.v1.ArchiveSemperBotResponse
-	338, // 572: semper.v1.SemperService.GetSemperBotMemory:output_type -> semper.v1.GetSemperBotMemoryResponse
-	340, // 573: semper.v1.SemperService.SetSemperBotMemory:output_type -> semper.v1.SetSemperBotMemoryResponse
-	346, // 574: semper.v1.SemperService.AddBotConnector:output_type -> semper.v1.AddBotConnectorResponse
-	348, // 575: semper.v1.SemperService.SignInBotConnector:output_type -> semper.v1.SignInBotConnectorResponse
-	350, // 576: semper.v1.SemperService.SetBotConnector:output_type -> semper.v1.SetBotConnectorResponse
-	352, // 577: semper.v1.SemperService.RemoveBotConnector:output_type -> semper.v1.RemoveBotConnectorResponse
-	354, // 578: semper.v1.SemperService.GetOwnBotSetup:output_type -> semper.v1.GetOwnBotSetupResponse
-	300, // 579: semper.v1.PairingService.Claim:output_type -> semper.v1.ClaimResponse
-	302, // 580: semper.v1.PairingService.AwaitConfirm:output_type -> semper.v1.AwaitConfirmResponse
-	483, // [483:581] is the sub-list for method output_type
-	385, // [385:483] is the sub-list for method input_type
-	385, // [385:385] is the sub-list for extension type_name
-	385, // [385:385] is the sub-list for extension extendee
-	0,   // [0:385] is the sub-list for field type_name
+	207, // 245: semper.v1.GetVersionStatusResponse.status:type_name -> semper.v1.VersionStatus
+	207, // 246: semper.v1.SetVersionCheckResponse.status:type_name -> semper.v1.VersionStatus
+	207, // 247: semper.v1.CheckVersionResponse.status:type_name -> semper.v1.VersionStatus
+	206, // 248: semper.v1.GetSiteIconsResponse.site_icons:type_name -> semper.v1.SiteIcons
+	206, // 249: semper.v1.SetSiteIconsResponse.site_icons:type_name -> semper.v1.SiteIcons
+	208, // 250: semper.v1.VersionStatus.newer:type_name -> semper.v1.NewRelease
+	357, // 251: semper.v1.VersionStatus.checked_at:type_name -> google.protobuf.Timestamp
+	357, // 252: semper.v1.NewRelease.published_at:type_name -> google.protobuf.Timestamp
+	210, // 253: semper.v1.OfficialSetup.tailscale:type_name -> semper.v1.OfficialTailscale
+	211, // 254: semper.v1.OfficialSetup.agents:type_name -> semper.v1.OfficialAgent
+	209, // 255: semper.v1.GetOfficialSetupResponse.setup:type_name -> semper.v1.OfficialSetup
+	209, // 256: semper.v1.SetUpOfficialResponse.setup:type_name -> semper.v1.OfficialSetup
+	209, // 257: semper.v1.SetOfficialAgentResponse.setup:type_name -> semper.v1.OfficialSetup
+	209, // 258: semper.v1.TurnOffOfficialResponse.setup:type_name -> semper.v1.OfficialSetup
+	224, // 259: semper.v1.ConnectorSetup.funnel:type_name -> semper.v1.ConnectorFunnel
+	225, // 260: semper.v1.ConnectorSetup.door:type_name -> semper.v1.ConnectorDoorCheck
+	226, // 261: semper.v1.ConnectorSetup.connections:type_name -> semper.v1.ConnectorConnection
+	227, // 262: semper.v1.ConnectorSetup.agents:type_name -> semper.v1.ConnectorAgent
+	223, // 263: semper.v1.ConnectorSetup.relay:type_name -> semper.v1.ConnectorRelay
+	222, // 264: semper.v1.ConnectorSetup.tunnel:type_name -> semper.v1.ConnectorTunnel
+	329, // 265: semper.v1.ConnectorSetup.log:type_name -> semper.v1.ConnectorLogEntry
+	357, // 266: semper.v1.ConnectorSetup.last_reached_at:type_name -> google.protobuf.Timestamp
+	221, // 267: semper.v1.ConnectorSetup.stop:type_name -> semper.v1.ConnectorStop
+	357, // 268: semper.v1.ConnectorTunnel.retry_at:type_name -> google.protobuf.Timestamp
+	357, // 269: semper.v1.ConnectorTunnel.changed_at:type_name -> google.protobuf.Timestamp
+	357, // 270: semper.v1.ConnectorDoorCheck.at:type_name -> google.protobuf.Timestamp
+	357, // 271: semper.v1.ConnectorConnection.created_at:type_name -> google.protobuf.Timestamp
+	357, // 272: semper.v1.ConnectorConnection.last_used_at:type_name -> google.protobuf.Timestamp
+	220, // 273: semper.v1.GetConnectorSetupResponse.setup:type_name -> semper.v1.ConnectorSetup
+	220, // 274: semper.v1.TurnOnConnectorResponse.setup:type_name -> semper.v1.ConnectorSetup
+	220, // 275: semper.v1.TurnOffConnectorResponse.setup:type_name -> semper.v1.ConnectorSetup
+	357, // 276: semper.v1.ConnectionRequest.created_at:type_name -> google.protobuf.Timestamp
+	357, // 277: semper.v1.ConnectionRequest.expires_at:type_name -> google.protobuf.Timestamp
+	234, // 278: semper.v1.ListConnectionRequestsResponse.requests:type_name -> semper.v1.ConnectionRequest
+	240, // 279: semper.v1.ListConnectionRequestsResponse.address_changes:type_name -> semper.v1.ConnectorAddressChange
+	330, // 280: semper.v1.ListConnectionRequestsResponse.reach:type_name -> semper.v1.ConnectorReach
+	239, // 281: semper.v1.ListConnectionRequestsResponse.expired:type_name -> semper.v1.ExpiredConnectionRequest
+	234, // 282: semper.v1.WatchConnectionRequestsResponse.requests:type_name -> semper.v1.ConnectionRequest
+	240, // 283: semper.v1.WatchConnectionRequestsResponse.address_changes:type_name -> semper.v1.ConnectorAddressChange
+	330, // 284: semper.v1.WatchConnectionRequestsResponse.reach:type_name -> semper.v1.ConnectorReach
+	239, // 285: semper.v1.WatchConnectionRequestsResponse.expired:type_name -> semper.v1.ExpiredConnectionRequest
+	357, // 286: semper.v1.ExpiredConnectionRequest.expired_at:type_name -> google.protobuf.Timestamp
+	357, // 287: semper.v1.ConnectorAddressChange.changed_at:type_name -> google.protobuf.Timestamp
+	220, // 288: semper.v1.AllowConnectionResponse.setup:type_name -> semper.v1.ConnectorSetup
+	220, // 289: semper.v1.DenyConnectionResponse.setup:type_name -> semper.v1.ConnectorSetup
+	220, // 290: semper.v1.RevokeConnectorConnectionResponse.setup:type_name -> semper.v1.ConnectorSetup
+	220, // 291: semper.v1.SetConnectorDoorResponse.setup:type_name -> semper.v1.ConnectorSetup
+	220, // 292: semper.v1.GetCloudflaredResponse.setup:type_name -> semper.v1.ConnectorSetup
+	357, // 293: semper.v1.GetUsageResponse.started_at:type_name -> google.protobuf.Timestamp
+	255, // 294: semper.v1.GetUsageResponse.tools:type_name -> semper.v1.UsageTool
+	257, // 295: semper.v1.GetUsageResponse.undescribed:type_name -> semper.v1.UsageCall
+	263, // 296: semper.v1.GetUsageResponse.code:type_name -> semper.v1.UsageCode
+	35,  // 297: semper.v1.UsageTool.section:type_name -> semper.v1.UsageSection
+	256, // 298: semper.v1.UsageTool.hosts:type_name -> semper.v1.UsageHost
+	257, // 299: semper.v1.UsageTool.reads:type_name -> semper.v1.UsageCall
+	257, // 300: semper.v1.UsageTool.writes:type_name -> semper.v1.UsageCall
+	258, // 301: semper.v1.UsageTool.never:type_name -> semper.v1.UsageNever
+	259, // 302: semper.v1.UsageTool.identity:type_name -> semper.v1.UsageHeader
+	260, // 303: semper.v1.UsageTool.inbound:type_name -> semper.v1.UsageInbound
+	261, // 304: semper.v1.UsageTool.keychain:type_name -> semper.v1.UsageSecret
+	262, // 305: semper.v1.UsageTool.files:type_name -> semper.v1.UsageFile
+	357, // 306: semper.v1.UsageTool.last_call_at:type_name -> google.protobuf.Timestamp
+	223, // 307: semper.v1.UsageTool.relay:type_name -> semper.v1.ConnectorRelay
+	357, // 308: semper.v1.UsageCall.last_at:type_name -> google.protobuf.Timestamp
+	264, // 309: semper.v1.UsageCode.groups:type_name -> semper.v1.UsagePackages
+	265, // 310: semper.v1.UsageCode.files:type_name -> semper.v1.UsageOwnFile
+	268, // 311: semper.v1.StopTarget.routines:type_name -> semper.v1.StopRoutine
+	267, // 312: semper.v1.PreviewStopAllResponse.targets:type_name -> semper.v1.StopTarget
+	357, // 313: semper.v1.PreviewStopAllResponse.at:type_name -> google.protobuf.Timestamp
+	270, // 314: semper.v1.StopAgentsRequest.agents:type_name -> semper.v1.StopAgent
+	0,   // 315: semper.v1.StopAgentsRequest.client:type_name -> semper.v1.Client
+	73,  // 316: semper.v1.StopResult.stop:type_name -> semper.v1.ActionStatus
+	73,  // 317: semper.v1.StopResult.pauses:type_name -> semper.v1.ActionStatus
+	272, // 318: semper.v1.StopAgentsResponse.results:type_name -> semper.v1.StopResult
+	274, // 319: semper.v1.AnswerAsksRequest.asks:type_name -> semper.v1.AskShown
+	14,  // 320: semper.v1.AnswerAsksRequest.action:type_name -> semper.v1.AskAction
+	0,   // 321: semper.v1.AnswerAsksRequest.client:type_name -> semper.v1.Client
+	163, // 322: semper.v1.AnswerAsksResponse.answers:type_name -> semper.v1.AnswerAskResponse
+	36,  // 323: semper.v1.Rule.policy:type_name -> semper.v1.RulePolicy
+	278, // 324: semper.v1.AgentRules.rules:type_name -> semper.v1.Rule
+	279, // 325: semper.v1.PlatformRules.agents:type_name -> semper.v1.AgentRules
+	280, // 326: semper.v1.ListRulesResponse.platforms:type_name -> semper.v1.PlatformRules
+	357, // 327: semper.v1.HistoryEntry.at:type_name -> google.protobuf.Timestamp
+	37,  // 328: semper.v1.HistoryEntry.kind:type_name -> semper.v1.HistoryKind
+	0,   // 329: semper.v1.HistoryEntry.client:type_name -> semper.v1.Client
+	15,  // 330: semper.v1.HistoryEntry.state:type_name -> semper.v1.ActionState
+	37,  // 331: semper.v1.ListHistoryRequest.kinds:type_name -> semper.v1.HistoryKind
+	282, // 332: semper.v1.ListHistoryResponse.entries:type_name -> semper.v1.HistoryEntry
+	357, // 333: semper.v1.Device.paired_at:type_name -> google.protobuf.Timestamp
+	357, // 334: semper.v1.Device.revoked_at:type_name -> google.protobuf.Timestamp
+	357, // 335: semper.v1.Device.last_seen_at:type_name -> google.protobuf.Timestamp
+	357, // 336: semper.v1.StartPairingResponse.expires_at:type_name -> google.protobuf.Timestamp
+	38,  // 337: semper.v1.WatchPairingResponse.state:type_name -> semper.v1.PairingState
+	287, // 338: semper.v1.WatchPairingResponse.device:type_name -> semper.v1.Device
+	287, // 339: semper.v1.ConfirmPairingResponse.device:type_name -> semper.v1.Device
+	287, // 340: semper.v1.ListDevicesResponse.devices:type_name -> semper.v1.Device
+	287, // 341: semper.v1.RevokeDeviceResponse.device:type_name -> semper.v1.Device
+	38,  // 342: semper.v1.AwaitConfirmResponse.state:type_name -> semper.v1.PairingState
+	39,  // 343: semper.v1.Hook.kind:type_name -> semper.v1.HookKind
+	305, // 344: semper.v1.Hook.rule:type_name -> semper.v1.HookRule
+	41,  // 345: semper.v1.Hook.include:type_name -> semper.v1.HookInclude
+	306, // 346: semper.v1.Hook.limits:type_name -> semper.v1.HookLimits
+	40,  // 347: semper.v1.Hook.state:type_name -> semper.v1.HookState
+	357, // 348: semper.v1.Hook.created_at:type_name -> google.protobuf.Timestamp
+	357, // 349: semper.v1.Hook.last_fired_at:type_name -> google.protobuf.Timestamp
+	39,  // 350: semper.v1.HookEvent.kind:type_name -> semper.v1.HookKind
+	357, // 351: semper.v1.HookEvent.received_at:type_name -> google.protobuf.Timestamp
+	357, // 352: semper.v1.HookEvent.seen_at:type_name -> google.protobuf.Timestamp
+	357, // 353: semper.v1.HookEvent.fired_at:type_name -> google.protobuf.Timestamp
+	307, // 354: semper.v1.ListHooksResponse.hooks:type_name -> semper.v1.Hook
+	307, // 355: semper.v1.SaveHookRequest.hook:type_name -> semper.v1.Hook
+	307, // 356: semper.v1.SaveHookResponse.hook:type_name -> semper.v1.Hook
+	40,  // 357: semper.v1.SetHookStateRequest.state:type_name -> semper.v1.HookState
+	307, // 358: semper.v1.SetHookStateResponse.hook:type_name -> semper.v1.Hook
+	42,  // 359: semper.v1.DecideHookEventsRequest.decision:type_name -> semper.v1.HookDecision
+	308, // 360: semper.v1.ListHookEventsResponse.events:type_name -> semper.v1.HookEvent
+	321, // 361: semper.v1.ListMailboxesResponse.mailboxes:type_name -> semper.v1.Mailbox
+	322, // 362: semper.v1.ListMailboxesResponse.presets:type_name -> semper.v1.MailboxPreset
+	321, // 363: semper.v1.ConnectMailboxResponse.mailbox:type_name -> semper.v1.Mailbox
+	357, // 364: semper.v1.ConnectorLogEntry.at:type_name -> google.protobuf.Timestamp
+	357, // 365: semper.v1.ConnectorLogEntry.last_at:type_name -> google.protobuf.Timestamp
+	357, // 366: semper.v1.ConnectorReach.last_reached_at:type_name -> google.protobuf.Timestamp
+	357, // 367: semper.v1.ConnectorReach.address_changed_at:type_name -> google.protobuf.Timestamp
+	357, // 368: semper.v1.SemperBot.created_at:type_name -> google.protobuf.Timestamp
+	357, // 369: semper.v1.SemperBot.next_run_at:type_name -> google.protobuf.Timestamp
+	43,  // 370: semper.v1.BotConnector.state:type_name -> semper.v1.BotConnectorState
+	334, // 371: semper.v1.BotConnector.tools:type_name -> semper.v1.BotTool
+	357, // 372: semper.v1.BotConnector.checked_at:type_name -> google.protobuf.Timestamp
+	331, // 373: semper.v1.ListSemperBotsResponse.bots:type_name -> semper.v1.SemperBot
+	333, // 374: semper.v1.ListSemperBotsResponse.connectors:type_name -> semper.v1.BotConnector
+	120, // 375: semper.v1.ListSemperBotsResponse.model:type_name -> semper.v1.AskModel
+	332, // 376: semper.v1.ListSemperBotsResponse.models:type_name -> semper.v1.BotModel
+	338, // 377: semper.v1.SemperBotMemory.changes:type_name -> semper.v1.SemperBotMemoryChange
+	357, // 378: semper.v1.SemperBotMemoryChange.at:type_name -> google.protobuf.Timestamp
+	337, // 379: semper.v1.GetSemperBotMemoryResponse.memory:type_name -> semper.v1.SemperBotMemory
+	337, // 380: semper.v1.SetSemperBotMemoryResponse.memory:type_name -> semper.v1.SemperBotMemory
+	331, // 381: semper.v1.SaveSemperBotRequest.bot:type_name -> semper.v1.SemperBot
+	331, // 382: semper.v1.SaveSemperBotResponse.bot:type_name -> semper.v1.SemperBot
+	331, // 383: semper.v1.ArchiveSemperBotResponse.bot:type_name -> semper.v1.SemperBot
+	333, // 384: semper.v1.AddBotConnectorResponse.connector:type_name -> semper.v1.BotConnector
+	333, // 385: semper.v1.SetBotConnectorResponse.connector:type_name -> semper.v1.BotConnector
+	80,  // 386: semper.v1.SemperService.GetSnapshot:input_type -> semper.v1.GetSnapshotRequest
+	82,  // 387: semper.v1.SemperService.WatchEvents:input_type -> semper.v1.WatchEventsRequest
+	84,  // 388: semper.v1.SemperService.SetViewing:input_type -> semper.v1.SetViewingRequest
+	86,  // 389: semper.v1.SemperService.ListRuns:input_type -> semper.v1.ListRunsRequest
+	90,  // 390: semper.v1.SemperService.GetRun:input_type -> semper.v1.GetRunRequest
+	88,  // 391: semper.v1.SemperService.ListChats:input_type -> semper.v1.ListChatsRequest
+	98,  // 392: semper.v1.SemperService.SendPrompt:input_type -> semper.v1.SendPromptRequest
+	162, // 393: semper.v1.SemperService.AnswerAsk:input_type -> semper.v1.AnswerAskRequest
+	164, // 394: semper.v1.SemperService.StopRun:input_type -> semper.v1.StopRunRequest
+	166, // 395: semper.v1.SemperService.RateRun:input_type -> semper.v1.RateRunRequest
+	168, // 396: semper.v1.SemperService.ActOnRoutine:input_type -> semper.v1.ActOnRoutineRequest
+	170, // 397: semper.v1.SemperService.SnoozeInterrupt:input_type -> semper.v1.SnoozeInterruptRequest
+	172, // 398: semper.v1.SemperService.DismissInterrupt:input_type -> semper.v1.DismissInterruptRequest
+	174, // 399: semper.v1.SemperService.ListDuties:input_type -> semper.v1.ListDutiesRequest
+	176, // 400: semper.v1.SemperService.UpsertDuty:input_type -> semper.v1.UpsertDutyRequest
+	178, // 401: semper.v1.SemperService.DeleteDuty:input_type -> semper.v1.DeleteDutyRequest
+	180, // 402: semper.v1.SemperService.PreviewDutySchedule:input_type -> semper.v1.PreviewDutyScheduleRequest
+	182, // 403: semper.v1.SemperService.PreviewReceiptSkill:input_type -> semper.v1.PreviewReceiptSkillRequest
+	184, // 404: semper.v1.SemperService.GetProviderStatus:input_type -> semper.v1.GetProviderStatusRequest
+	188, // 405: semper.v1.SemperService.RetryProvider:input_type -> semper.v1.RetryProviderRequest
+	190, // 406: semper.v1.SemperService.ConnectProvider:input_type -> semper.v1.ConnectProviderRequest
+	192, // 407: semper.v1.SemperService.DisconnectProvider:input_type -> semper.v1.DisconnectProviderRequest
+	186, // 408: semper.v1.SemperService.AllowProviderAgain:input_type -> semper.v1.AllowProviderAgainRequest
+	102, // 409: semper.v1.SemperService.ListBatches:input_type -> semper.v1.ListBatchesRequest
+	106, // 410: semper.v1.SemperService.ListGroups:input_type -> semper.v1.ListGroupsRequest
+	108, // 411: semper.v1.SemperService.SaveGroup:input_type -> semper.v1.SaveGroupRequest
+	110, // 412: semper.v1.SemperService.ArchiveGroup:input_type -> semper.v1.ArchiveGroupRequest
+	112, // 413: semper.v1.SemperService.AskSemper:input_type -> semper.v1.AskSemperRequest
+	116, // 414: semper.v1.SemperService.AskSemperStream:input_type -> semper.v1.AskSemperStreamRequest
+	121, // 415: semper.v1.SemperService.GetAskModel:input_type -> semper.v1.GetAskModelRequest
+	123, // 416: semper.v1.SemperService.SetAskModel:input_type -> semper.v1.SetAskModelRequest
+	125, // 417: semper.v1.SemperService.FindLocalModels:input_type -> semper.v1.FindLocalModelsRequest
+	129, // 418: semper.v1.SemperService.FindInstalledAgents:input_type -> semper.v1.FindInstalledAgentsRequest
+	139, // 419: semper.v1.SemperService.PinNote:input_type -> semper.v1.PinNoteRequest
+	141, // 420: semper.v1.SemperService.RemoveNote:input_type -> semper.v1.RemoveNoteRequest
+	143, // 421: semper.v1.SemperService.SuggestTargets:input_type -> semper.v1.SuggestTargetsRequest
+	147, // 422: semper.v1.SemperService.SetFavorite:input_type -> semper.v1.SetFavoriteRequest
+	151, // 423: semper.v1.SemperService.DismissSuggestion:input_type -> semper.v1.DismissSuggestionRequest
+	155, // 424: semper.v1.SemperService.SetKeepGoing:input_type -> semper.v1.SetKeepGoingRequest
+	194, // 425: semper.v1.SemperService.UploadAttachment:input_type -> semper.v1.UploadAttachmentRequest
+	158, // 426: semper.v1.SemperService.ListUpdates:input_type -> semper.v1.ListUpdatesRequest
+	160, // 427: semper.v1.SemperService.MarkUpdatesSeen:input_type -> semper.v1.MarkUpdatesSeenRequest
+	133, // 428: semper.v1.SemperService.ListOutputs:input_type -> semper.v1.ListOutputsRequest
+	196, // 429: semper.v1.SemperService.GetVersionStatus:input_type -> semper.v1.GetVersionStatusRequest
+	198, // 430: semper.v1.SemperService.SetVersionCheck:input_type -> semper.v1.SetVersionCheckRequest
+	200, // 431: semper.v1.SemperService.CheckVersion:input_type -> semper.v1.CheckVersionRequest
+	202, // 432: semper.v1.SemperService.GetSiteIcons:input_type -> semper.v1.GetSiteIconsRequest
+	204, // 433: semper.v1.SemperService.SetSiteIcons:input_type -> semper.v1.SetSiteIconsRequest
+	212, // 434: semper.v1.SemperService.GetOfficialSetup:input_type -> semper.v1.GetOfficialSetupRequest
+	214, // 435: semper.v1.SemperService.SetUpOfficial:input_type -> semper.v1.SetUpOfficialRequest
+	216, // 436: semper.v1.SemperService.SetOfficialAgent:input_type -> semper.v1.SetOfficialAgentRequest
+	218, // 437: semper.v1.SemperService.TurnOffOfficial:input_type -> semper.v1.TurnOffOfficialRequest
+	228, // 438: semper.v1.SemperService.GetConnectorSetup:input_type -> semper.v1.GetConnectorSetupRequest
+	230, // 439: semper.v1.SemperService.TurnOnConnector:input_type -> semper.v1.TurnOnConnectorRequest
+	232, // 440: semper.v1.SemperService.TurnOffConnector:input_type -> semper.v1.TurnOffConnectorRequest
+	235, // 441: semper.v1.SemperService.ListConnectionRequests:input_type -> semper.v1.ListConnectionRequestsRequest
+	237, // 442: semper.v1.SemperService.WatchConnectionRequests:input_type -> semper.v1.WatchConnectionRequestsRequest
+	243, // 443: semper.v1.SemperService.AllowConnection:input_type -> semper.v1.AllowConnectionRequest
+	245, // 444: semper.v1.SemperService.DenyConnection:input_type -> semper.v1.DenyConnectionRequest
+	241, // 445: semper.v1.SemperService.DismissAddressChange:input_type -> semper.v1.DismissAddressChangeRequest
+	247, // 446: semper.v1.SemperService.RevokeConnectorConnection:input_type -> semper.v1.RevokeConnectorConnectionRequest
+	249, // 447: semper.v1.SemperService.SetConnectorDoor:input_type -> semper.v1.SetConnectorDoorRequest
+	251, // 448: semper.v1.SemperService.GetCloudflared:input_type -> semper.v1.GetCloudflaredRequest
+	253, // 449: semper.v1.SemperService.GetUsage:input_type -> semper.v1.GetUsageRequest
+	92,  // 450: semper.v1.SemperService.SearchThread:input_type -> semper.v1.SearchThreadRequest
+	96,  // 451: semper.v1.SemperService.GetAgentTokens:input_type -> semper.v1.GetAgentTokensRequest
+	266, // 452: semper.v1.SemperService.PreviewStopAll:input_type -> semper.v1.PreviewStopAllRequest
+	271, // 453: semper.v1.SemperService.StopAgents:input_type -> semper.v1.StopAgentsRequest
+	275, // 454: semper.v1.SemperService.AnswerAsks:input_type -> semper.v1.AnswerAsksRequest
+	277, // 455: semper.v1.SemperService.ListRules:input_type -> semper.v1.ListRulesRequest
+	283, // 456: semper.v1.SemperService.ListHistory:input_type -> semper.v1.ListHistoryRequest
+	285, // 457: semper.v1.SemperService.GetServerInfo:input_type -> semper.v1.GetServerInfoRequest
+	288, // 458: semper.v1.SemperService.StartPairing:input_type -> semper.v1.StartPairingRequest
+	290, // 459: semper.v1.SemperService.WatchPairing:input_type -> semper.v1.WatchPairingRequest
+	292, // 460: semper.v1.SemperService.ConfirmPairing:input_type -> semper.v1.ConfirmPairingRequest
+	294, // 461: semper.v1.SemperService.CancelPairing:input_type -> semper.v1.CancelPairingRequest
+	296, // 462: semper.v1.SemperService.ListDevices:input_type -> semper.v1.ListDevicesRequest
+	298, // 463: semper.v1.SemperService.RevokeDevice:input_type -> semper.v1.RevokeDeviceRequest
+	309, // 464: semper.v1.SemperService.ListHooks:input_type -> semper.v1.ListHooksRequest
+	311, // 465: semper.v1.SemperService.SaveHook:input_type -> semper.v1.SaveHookRequest
+	313, // 466: semper.v1.SemperService.SetHookState:input_type -> semper.v1.SetHookStateRequest
+	315, // 467: semper.v1.SemperService.RemoveHook:input_type -> semper.v1.RemoveHookRequest
+	317, // 468: semper.v1.SemperService.DecideHookEvents:input_type -> semper.v1.DecideHookEventsRequest
+	319, // 469: semper.v1.SemperService.ListHookEvents:input_type -> semper.v1.ListHookEventsRequest
+	323, // 470: semper.v1.SemperService.ListMailboxes:input_type -> semper.v1.ListMailboxesRequest
+	325, // 471: semper.v1.SemperService.ConnectMailbox:input_type -> semper.v1.ConnectMailboxRequest
+	327, // 472: semper.v1.SemperService.DisconnectMailbox:input_type -> semper.v1.DisconnectMailboxRequest
+	335, // 473: semper.v1.SemperService.ListSemperBots:input_type -> semper.v1.ListSemperBotsRequest
+	343, // 474: semper.v1.SemperService.SaveSemperBot:input_type -> semper.v1.SaveSemperBotRequest
+	345, // 475: semper.v1.SemperService.ArchiveSemperBot:input_type -> semper.v1.ArchiveSemperBotRequest
+	339, // 476: semper.v1.SemperService.GetSemperBotMemory:input_type -> semper.v1.GetSemperBotMemoryRequest
+	341, // 477: semper.v1.SemperService.SetSemperBotMemory:input_type -> semper.v1.SetSemperBotMemoryRequest
+	347, // 478: semper.v1.SemperService.AddBotConnector:input_type -> semper.v1.AddBotConnectorRequest
+	349, // 479: semper.v1.SemperService.SignInBotConnector:input_type -> semper.v1.SignInBotConnectorRequest
+	351, // 480: semper.v1.SemperService.SetBotConnector:input_type -> semper.v1.SetBotConnectorRequest
+	353, // 481: semper.v1.SemperService.RemoveBotConnector:input_type -> semper.v1.RemoveBotConnectorRequest
+	355, // 482: semper.v1.SemperService.GetOwnBotSetup:input_type -> semper.v1.GetOwnBotSetupRequest
+	301, // 483: semper.v1.PairingService.Claim:input_type -> semper.v1.ClaimRequest
+	303, // 484: semper.v1.PairingService.AwaitConfirm:input_type -> semper.v1.AwaitConfirmRequest
+	81,  // 485: semper.v1.SemperService.GetSnapshot:output_type -> semper.v1.GetSnapshotResponse
+	83,  // 486: semper.v1.SemperService.WatchEvents:output_type -> semper.v1.WatchEventsResponse
+	85,  // 487: semper.v1.SemperService.SetViewing:output_type -> semper.v1.SetViewingResponse
+	87,  // 488: semper.v1.SemperService.ListRuns:output_type -> semper.v1.ListRunsResponse
+	91,  // 489: semper.v1.SemperService.GetRun:output_type -> semper.v1.GetRunResponse
+	89,  // 490: semper.v1.SemperService.ListChats:output_type -> semper.v1.ListChatsResponse
+	100, // 491: semper.v1.SemperService.SendPrompt:output_type -> semper.v1.SendPromptResponse
+	163, // 492: semper.v1.SemperService.AnswerAsk:output_type -> semper.v1.AnswerAskResponse
+	165, // 493: semper.v1.SemperService.StopRun:output_type -> semper.v1.StopRunResponse
+	167, // 494: semper.v1.SemperService.RateRun:output_type -> semper.v1.RateRunResponse
+	169, // 495: semper.v1.SemperService.ActOnRoutine:output_type -> semper.v1.ActOnRoutineResponse
+	171, // 496: semper.v1.SemperService.SnoozeInterrupt:output_type -> semper.v1.SnoozeInterruptResponse
+	173, // 497: semper.v1.SemperService.DismissInterrupt:output_type -> semper.v1.DismissInterruptResponse
+	175, // 498: semper.v1.SemperService.ListDuties:output_type -> semper.v1.ListDutiesResponse
+	177, // 499: semper.v1.SemperService.UpsertDuty:output_type -> semper.v1.UpsertDutyResponse
+	179, // 500: semper.v1.SemperService.DeleteDuty:output_type -> semper.v1.DeleteDutyResponse
+	181, // 501: semper.v1.SemperService.PreviewDutySchedule:output_type -> semper.v1.PreviewDutyScheduleResponse
+	183, // 502: semper.v1.SemperService.PreviewReceiptSkill:output_type -> semper.v1.PreviewReceiptSkillResponse
+	185, // 503: semper.v1.SemperService.GetProviderStatus:output_type -> semper.v1.GetProviderStatusResponse
+	189, // 504: semper.v1.SemperService.RetryProvider:output_type -> semper.v1.RetryProviderResponse
+	191, // 505: semper.v1.SemperService.ConnectProvider:output_type -> semper.v1.ConnectProviderResponse
+	193, // 506: semper.v1.SemperService.DisconnectProvider:output_type -> semper.v1.DisconnectProviderResponse
+	187, // 507: semper.v1.SemperService.AllowProviderAgain:output_type -> semper.v1.AllowProviderAgainResponse
+	103, // 508: semper.v1.SemperService.ListBatches:output_type -> semper.v1.ListBatchesResponse
+	107, // 509: semper.v1.SemperService.ListGroups:output_type -> semper.v1.ListGroupsResponse
+	109, // 510: semper.v1.SemperService.SaveGroup:output_type -> semper.v1.SaveGroupResponse
+	111, // 511: semper.v1.SemperService.ArchiveGroup:output_type -> semper.v1.ArchiveGroupResponse
+	113, // 512: semper.v1.SemperService.AskSemper:output_type -> semper.v1.AskSemperResponse
+	117, // 513: semper.v1.SemperService.AskSemperStream:output_type -> semper.v1.AskSemperStreamResponse
+	122, // 514: semper.v1.SemperService.GetAskModel:output_type -> semper.v1.GetAskModelResponse
+	124, // 515: semper.v1.SemperService.SetAskModel:output_type -> semper.v1.SetAskModelResponse
+	126, // 516: semper.v1.SemperService.FindLocalModels:output_type -> semper.v1.FindLocalModelsResponse
+	130, // 517: semper.v1.SemperService.FindInstalledAgents:output_type -> semper.v1.FindInstalledAgentsResponse
+	140, // 518: semper.v1.SemperService.PinNote:output_type -> semper.v1.PinNoteResponse
+	142, // 519: semper.v1.SemperService.RemoveNote:output_type -> semper.v1.RemoveNoteResponse
+	144, // 520: semper.v1.SemperService.SuggestTargets:output_type -> semper.v1.SuggestTargetsResponse
+	148, // 521: semper.v1.SemperService.SetFavorite:output_type -> semper.v1.SetFavoriteResponse
+	152, // 522: semper.v1.SemperService.DismissSuggestion:output_type -> semper.v1.DismissSuggestionResponse
+	156, // 523: semper.v1.SemperService.SetKeepGoing:output_type -> semper.v1.SetKeepGoingResponse
+	195, // 524: semper.v1.SemperService.UploadAttachment:output_type -> semper.v1.UploadAttachmentResponse
+	159, // 525: semper.v1.SemperService.ListUpdates:output_type -> semper.v1.ListUpdatesResponse
+	161, // 526: semper.v1.SemperService.MarkUpdatesSeen:output_type -> semper.v1.MarkUpdatesSeenResponse
+	134, // 527: semper.v1.SemperService.ListOutputs:output_type -> semper.v1.ListOutputsResponse
+	197, // 528: semper.v1.SemperService.GetVersionStatus:output_type -> semper.v1.GetVersionStatusResponse
+	199, // 529: semper.v1.SemperService.SetVersionCheck:output_type -> semper.v1.SetVersionCheckResponse
+	201, // 530: semper.v1.SemperService.CheckVersion:output_type -> semper.v1.CheckVersionResponse
+	203, // 531: semper.v1.SemperService.GetSiteIcons:output_type -> semper.v1.GetSiteIconsResponse
+	205, // 532: semper.v1.SemperService.SetSiteIcons:output_type -> semper.v1.SetSiteIconsResponse
+	213, // 533: semper.v1.SemperService.GetOfficialSetup:output_type -> semper.v1.GetOfficialSetupResponse
+	215, // 534: semper.v1.SemperService.SetUpOfficial:output_type -> semper.v1.SetUpOfficialResponse
+	217, // 535: semper.v1.SemperService.SetOfficialAgent:output_type -> semper.v1.SetOfficialAgentResponse
+	219, // 536: semper.v1.SemperService.TurnOffOfficial:output_type -> semper.v1.TurnOffOfficialResponse
+	229, // 537: semper.v1.SemperService.GetConnectorSetup:output_type -> semper.v1.GetConnectorSetupResponse
+	231, // 538: semper.v1.SemperService.TurnOnConnector:output_type -> semper.v1.TurnOnConnectorResponse
+	233, // 539: semper.v1.SemperService.TurnOffConnector:output_type -> semper.v1.TurnOffConnectorResponse
+	236, // 540: semper.v1.SemperService.ListConnectionRequests:output_type -> semper.v1.ListConnectionRequestsResponse
+	238, // 541: semper.v1.SemperService.WatchConnectionRequests:output_type -> semper.v1.WatchConnectionRequestsResponse
+	244, // 542: semper.v1.SemperService.AllowConnection:output_type -> semper.v1.AllowConnectionResponse
+	246, // 543: semper.v1.SemperService.DenyConnection:output_type -> semper.v1.DenyConnectionResponse
+	242, // 544: semper.v1.SemperService.DismissAddressChange:output_type -> semper.v1.DismissAddressChangeResponse
+	248, // 545: semper.v1.SemperService.RevokeConnectorConnection:output_type -> semper.v1.RevokeConnectorConnectionResponse
+	250, // 546: semper.v1.SemperService.SetConnectorDoor:output_type -> semper.v1.SetConnectorDoorResponse
+	252, // 547: semper.v1.SemperService.GetCloudflared:output_type -> semper.v1.GetCloudflaredResponse
+	254, // 548: semper.v1.SemperService.GetUsage:output_type -> semper.v1.GetUsageResponse
+	93,  // 549: semper.v1.SemperService.SearchThread:output_type -> semper.v1.SearchThreadResponse
+	97,  // 550: semper.v1.SemperService.GetAgentTokens:output_type -> semper.v1.GetAgentTokensResponse
+	269, // 551: semper.v1.SemperService.PreviewStopAll:output_type -> semper.v1.PreviewStopAllResponse
+	273, // 552: semper.v1.SemperService.StopAgents:output_type -> semper.v1.StopAgentsResponse
+	276, // 553: semper.v1.SemperService.AnswerAsks:output_type -> semper.v1.AnswerAsksResponse
+	281, // 554: semper.v1.SemperService.ListRules:output_type -> semper.v1.ListRulesResponse
+	284, // 555: semper.v1.SemperService.ListHistory:output_type -> semper.v1.ListHistoryResponse
+	286, // 556: semper.v1.SemperService.GetServerInfo:output_type -> semper.v1.GetServerInfoResponse
+	289, // 557: semper.v1.SemperService.StartPairing:output_type -> semper.v1.StartPairingResponse
+	291, // 558: semper.v1.SemperService.WatchPairing:output_type -> semper.v1.WatchPairingResponse
+	293, // 559: semper.v1.SemperService.ConfirmPairing:output_type -> semper.v1.ConfirmPairingResponse
+	295, // 560: semper.v1.SemperService.CancelPairing:output_type -> semper.v1.CancelPairingResponse
+	297, // 561: semper.v1.SemperService.ListDevices:output_type -> semper.v1.ListDevicesResponse
+	299, // 562: semper.v1.SemperService.RevokeDevice:output_type -> semper.v1.RevokeDeviceResponse
+	310, // 563: semper.v1.SemperService.ListHooks:output_type -> semper.v1.ListHooksResponse
+	312, // 564: semper.v1.SemperService.SaveHook:output_type -> semper.v1.SaveHookResponse
+	314, // 565: semper.v1.SemperService.SetHookState:output_type -> semper.v1.SetHookStateResponse
+	316, // 566: semper.v1.SemperService.RemoveHook:output_type -> semper.v1.RemoveHookResponse
+	318, // 567: semper.v1.SemperService.DecideHookEvents:output_type -> semper.v1.DecideHookEventsResponse
+	320, // 568: semper.v1.SemperService.ListHookEvents:output_type -> semper.v1.ListHookEventsResponse
+	324, // 569: semper.v1.SemperService.ListMailboxes:output_type -> semper.v1.ListMailboxesResponse
+	326, // 570: semper.v1.SemperService.ConnectMailbox:output_type -> semper.v1.ConnectMailboxResponse
+	328, // 571: semper.v1.SemperService.DisconnectMailbox:output_type -> semper.v1.DisconnectMailboxResponse
+	336, // 572: semper.v1.SemperService.ListSemperBots:output_type -> semper.v1.ListSemperBotsResponse
+	344, // 573: semper.v1.SemperService.SaveSemperBot:output_type -> semper.v1.SaveSemperBotResponse
+	346, // 574: semper.v1.SemperService.ArchiveSemperBot:output_type -> semper.v1.ArchiveSemperBotResponse
+	340, // 575: semper.v1.SemperService.GetSemperBotMemory:output_type -> semper.v1.GetSemperBotMemoryResponse
+	342, // 576: semper.v1.SemperService.SetSemperBotMemory:output_type -> semper.v1.SetSemperBotMemoryResponse
+	348, // 577: semper.v1.SemperService.AddBotConnector:output_type -> semper.v1.AddBotConnectorResponse
+	350, // 578: semper.v1.SemperService.SignInBotConnector:output_type -> semper.v1.SignInBotConnectorResponse
+	352, // 579: semper.v1.SemperService.SetBotConnector:output_type -> semper.v1.SetBotConnectorResponse
+	354, // 580: semper.v1.SemperService.RemoveBotConnector:output_type -> semper.v1.RemoveBotConnectorResponse
+	356, // 581: semper.v1.SemperService.GetOwnBotSetup:output_type -> semper.v1.GetOwnBotSetupResponse
+	302, // 582: semper.v1.PairingService.Claim:output_type -> semper.v1.ClaimResponse
+	304, // 583: semper.v1.PairingService.AwaitConfirm:output_type -> semper.v1.AwaitConfirmResponse
+	485, // [485:584] is the sub-list for method output_type
+	386, // [386:485] is the sub-list for method input_type
+	386, // [386:386] is the sub-list for extension type_name
+	386, // [386:386] is the sub-list for extension extendee
+	0,   // [0:386] is the sub-list for field type_name
 }
 
 func init() { file_semper_v1_semper_proto_init() }
@@ -27834,14 +27923,14 @@ func file_semper_v1_semper_proto_init() {
 		(*AskSemperStreamResponse_Draft)(nil),
 		(*AskSemperStreamResponse_Answer)(nil),
 	}
-	file_semper_v1_semper_proto_msgTypes[305].OneofWrappers = []any{}
+	file_semper_v1_semper_proto_msgTypes[307].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_semper_v1_semper_proto_rawDesc), len(file_semper_v1_semper_proto_rawDesc)),
 			NumEnums:      44,
-			NumMessages:   311,
+			NumMessages:   313,
 			NumExtensions: 0,
 			NumServices:   2,
 		},

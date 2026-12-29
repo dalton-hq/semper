@@ -334,3 +334,81 @@ func waitStatus(t *testing.T, c *Checker, ok func(Status) bool) Status {
 		time.Sleep(time.Millisecond)
 	}
 }
+
+func TestCheckNowAsksAtOnce(t *testing.T) {
+	clk := &clock{now: time.Date(2026, 12, 15, 8, 0, 0, 0, time.UTC)}
+	f := newFetches(func(n int) (Release, error) {
+		if n == 1 {
+			return Release{Tag: "v0.1.0", Version: "0.1.0"}, nil
+		}
+		return v011, nil
+	})
+	c := start(t, Options{Running: "0.1.0", Enabled: true, Fetch: f.Fetch, Now: clk.Now})
+	f.wait(t)
+	waitStatus(t, c, func(s Status) bool { return !s.CheckedAt.IsZero() })
+
+	// A check from the last minute stands: a second press asks nothing.
+	if s, err := c.CheckNow(context.Background()); err != nil || s.Newer != nil {
+		t.Fatalf("CheckNow right after a check = %+v, %v", s, err)
+	}
+	f.none(t)
+
+	// Later the same day, the daily check is not due, and the person's is.
+	clk.Add(2 * time.Hour)
+	s, err := c.CheckNow(context.Background())
+	if err != nil || s.Newer == nil || *s.Newer != v011 || !s.CheckedAt.Equal(clk.Now()) {
+		t.Fatalf("CheckNow = %+v, %v, want 0.1.1", s, err)
+	}
+	f.wait(t)
+	// It counts as the day's check.
+	clk.Add(23 * time.Hour)
+	f.none(t)
+}
+
+func TestCheckNowSaysWhatWentWrong(t *testing.T) {
+	clk := &clock{now: time.Date(2026, 12, 15, 8, 0, 0, 0, time.UTC)}
+	f := newFetches(func(n int) (Release, error) {
+		if n == 2 {
+			return Release{}, ErrRateLimited
+		}
+		return v011, nil
+	})
+	c := start(t, Options{Running: "0.1.0", Enabled: true, Fetch: f.Fetch, Now: clk.Now})
+	f.wait(t)
+	waitStatus(t, c, func(s Status) bool { return s.Newer != nil })
+	clk.Add(time.Hour)
+	s, err := c.CheckNow(context.Background())
+	if !errors.Is(err, ErrRateLimited) {
+		t.Errorf("err = %v, want the rate limit", err)
+	}
+	if s.Newer == nil {
+		t.Errorf("Status = %+v: what was known stands", s)
+	}
+	// A failed check does not hold back the next press.
+	if _, err := c.CheckNow(context.Background()); err != nil {
+		t.Errorf("the next press = %v", err)
+	}
+}
+
+func TestCheckNowKeepsTheSwitch(t *testing.T) {
+	for _, tt := range []struct {
+		name string
+		o    Options
+	}{
+		{"off", Options{Running: "0.1.0"}},
+		{"a development build", Options{Running: "0.0.0-239-gabc1234", Enabled: true}},
+		{"the demo", Options{Running: "0.1.0", Enabled: true, NoCheck: "The demo does not check."}},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			f := newFetches(always(v011, nil))
+			tt.o.Fetch = f.Fetch
+			s, err := New(tt.o).CheckNow(context.Background())
+			if err != nil || s.Newer != nil {
+				t.Errorf("CheckNow = %+v, %v, want nothing", s, err)
+			}
+			if n := f.n.Load(); n != 0 {
+				t.Errorf("asked GitHub %d times", n)
+			}
+		})
+	}
+}

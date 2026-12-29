@@ -10,7 +10,7 @@ OUT=out
 APP="$OUT/Semper.app"
 VERSION="${SEMPER_VERSION:-0.1.0-dev}"
 
-rm -rf "$APP" "$OUT/Semper.dmg"
+rm -rf "$APP" "$OUT/Semper.dmg" "$OUT"/Semper-*-mac-arm64.zip* "$OUT/latest-mac.yml"
 mkdir -p "$OUT"
 ditto node_modules/electron/dist/Electron.app "$APP"
 
@@ -37,6 +37,15 @@ cp -R assets "$RES/app/assets"
 cat > "$RES/app/package.json" <<JSON
 { "name": "semper", "productName": "Semper", "version": "$VERSION", "main": "dist/main.js" }
 JSON
+# What updates the app from inside it, and where its releases are (DECISIONS 406).
+# electron-builder writes the same file for Windows and Linux, from its publish settings.
+"${PNPM:-pnpm}" exec node scripts/runtime-deps.mjs "$RES/app/node_modules"
+cat > "$RES/app-update.yml" <<YML
+provider: github
+owner: dalton-hq
+repo: semper
+updaterCacheDirName: semper-desktop-updater
+YML
 # The release daemon from make desktop-app: no dev guardrail (DECISIONS 054).
 cp "$ROOT/bin/release/semper" "$RES/bin/semper"
 cp build/semper.icns "$RES/semper.icns"
@@ -58,6 +67,12 @@ plutil -replace CFBundleVersion -string "$VERSION" "$PLIST"
 plutil -replace LSApplicationCategoryType -string "public.app-category.productivity" "$PLIST"
 plutil -replace NSHumanReadableCopyright -string "Semper by Dalton AI. Apache License 2.0." "$PLIST"
 
+# scripts/check-update.py signs copies of its own.
+if [ "${1:-}" = "--assemble" ]; then
+  echo "Put together $APP ($VERSION), not signed."
+  exit 0
+fi
+
 # Sign, make the DMG, and notarize (DECISIONS 143, 144). With a Developer ID
 # (SEMPER_MAC_SIGN_IDENTITY, or the one in the keychain): every piece inside out
 # with the hardened runtime, notarized when SEMPER_NOTARY_* is set. Without one:
@@ -65,3 +80,11 @@ plutil -replace NSHumanReadableCopyright -string "Semper by Dalton AI. Apache Li
 # Arguments go to macsign.py: --check is scripts/check-signing.sh.
 "${PYTHON:-python3}" "$ROOT/tools/release/macsign.py" "$APP" "$OUT/Semper.dmg" --entitlements build/entitlements.mac.plist "$@"
 echo "Built $APP and $OUT/Semper.dmg ($VERSION)"
+
+# A release also carries what an installed Semper updates from: the app as a zip,
+# signed and stapled as above, its parts, and the list that names it.
+if [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] && [ "$#" -eq 0 ]; then
+  ZIP="$OUT/Semper-$VERSION-mac-arm64.zip"
+  ditto -c -k --sequesterRsrc --keepParent "$APP" "$ZIP"
+  "${PNPM:-pnpm}" exec node scripts/mac-feed.mjs "$ZIP" "$VERSION"
+fi

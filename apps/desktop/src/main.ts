@@ -18,6 +18,8 @@ import { adoptFormerEnv, carryUserData, formerFolders } from "./carry";
 import { AT_LOGIN, loginState, offersLogin, openedAtLogin, type LoginState } from "./login";
 import { noteResult, parseNote, type NoteResult } from "./notes";
 import { TRAY_STOP_ALL, daemonFile, frameMayNavigate, isKeptFile, mayOpenOutside, printedLink, signInRoute, trayIcon, wentOn } from "./platform";
+import { Updates, type UpdateState } from "./update";
+import { makeEngine, onClosingForUpdate, updatesItself } from "./updater";
 import { ASK_EVERY_MS, Patience, Restarts, START_PAGE, closeStart, daemonError, logSince, rebuildSaid, startFailure, startScript, startWords, type StartWords } from "./start";
 import { execFile, spawn, spawnSync, type ChildProcess } from "node:child_process";
 import http from "node:http";
@@ -451,6 +453,44 @@ ipcMain.handle("semper:open-at-login", (e, asked: unknown) => {
   return openAtLogin(typeof asked === "boolean" ? asked : undefined);
 });
 
+/**
+ * Updating this app from inside it (DECISIONS 406): null where it cannot. The
+ * page says that a newer Semper is out, since the daemon asks GitHub.
+ */
+const updates = updatesItself()
+  ? new Updates({ engine: () => makeEngine({ makeWay, goOn }), running: app.getVersion(), say: saidUpdate })
+  : null;
+
+function saidUpdate(state: UpdateState): void {
+  if (win && !win.isDestroyed()) win.webContents.send("semper:update-state", state);
+  if (state.step !== "downloading") updateTrayMenu();
+  if (state.step === "failed") console.error(`semper: could not update to ${state.version}: ${state.reason}`);
+}
+
+/** Windows and Linux: the daemon lets go of its files and the new app may take this one's place. */
+async function makeWay(): Promise<void> {
+  quitting = true;
+  await stopDaemon();
+  app.releaseSingleInstanceLock();
+}
+
+/** The new Semper did not start: this one goes on. */
+function goOn(): void {
+  if (!quitting) return;
+  quitting = false;
+  app.requestSingleInstanceLock();
+  revive();
+}
+
+ipcMain.handle("semper:update", (e, verb: unknown, version: unknown) => {
+  if (!updates || !win || e.sender !== win.webContents || !isDaemonPage(e.senderFrame?.url ?? "")) return null;
+  // Not waited for: the page hears each step (semper:update-state).
+  if (verb === "look") void updates.look(version);
+  else if (verb === "retry") void updates.retry();
+  else if (verb === "restart") void updates.restart();
+  return updates.state;
+});
+
 function setNeedsYou(n: number): void {
   needsYou = n;
   app.setBadgeCount(n);
@@ -482,6 +522,7 @@ function showWindow(): void {
 }
 
 function updateTrayMenu(): void {
+  const ready = updates?.state.step === "ready" ? updates.state.version : null;
   tray?.setContextMenu(
     Menu.buildFromTemplate([
       { label: "Open Semper", click: showWindow },
@@ -495,6 +536,7 @@ function updateTrayMenu(): void {
         },
       },
       { type: "separator" },
+      ...(ready ? [{ label: `Restart to update to ${ready}`, click: () => void updates?.restart() }] : []),
       { label: "Quit Semper", accelerator: "CommandOrControl+Q", click: () => app.quit() },
     ]),
   );
@@ -520,7 +562,9 @@ async function stopDaemon(): Promise<void> {
   const child = daemon;
   if (!child) return;
   child.kill("SIGTERM");
-  for (let i = 0; i < 20 && daemon; i++) await wait(250);
+  // It lets calls on their way finish, for 5 s at most (shutTime in
+  // internal/daemon), so give it a little longer than that.
+  for (let i = 0; i < 80 && daemon; i++) await wait(100);
   daemon?.kill("SIGKILL");
 }
 
@@ -532,6 +576,9 @@ if (!app.requestSingleInstanceLock()) {
   app.on("activate", showWindow);
   app.on("before-quit", () => {
     quitting = true;
+  });
+  onClosingForUpdate(() => {
+    quitting = true; // else closing the window would only hide it, and the update would wait forever
   });
   app.on("will-quit", (e) => {
     if (daemon) {
