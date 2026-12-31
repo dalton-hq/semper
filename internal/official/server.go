@@ -1,9 +1,9 @@
 // Package official is the Semper connector: Semper's MCP server, the door
-// agents use to report to Semper (DECISIONS 175, 198). It serves four tools
+// agents use to report to Semper (DECISIONS 175, 198). It serves its tools
 // over MCP's streamable HTTP transport, on its own port, separate from the
-// app's 127.0.0.1 door, and reaches nothing of the app's API. A fifth tool,
-// semper_suggest, adds tasks the agent suggests to Semper's Suggested
-// (DECISIONS 260). The person's
+// app's 127.0.0.1 door, and reaches nothing of the app's API: check in,
+// report, ask, ask for approval (DECISIONS 408), read the answers, and suggest
+// tasks for Semper's Suggested (DECISIONS 260). The person's
 // Tailscale carries it to the platforms: on their tailnet for Grok Bot, and
 // through their own Funnel for Claude Duet, OpenAI dots, Meta Muse, Rakazo and
 // other MCP agents.
@@ -548,7 +548,7 @@ func (s *Server) challenge(p connector.Platform, hadToken bool) string {
 	return v
 }
 
-// Scope is the one scope Semper's connector grants: the five tools, and
+// Scope is the one scope Semper's connector grants: the tools, and
 // MCP Events for a platform that has them.
 const Scope = "semper"
 
@@ -735,7 +735,7 @@ type answersOut struct {
 	Elsewhere []elsewhere `json:"elsewhere,omitempty"`
 }
 
-// tools are the four tools for one platform: every call records under the
+// tools are the tools for one platform: every call records under the
 // platform's provider.
 type tools struct {
 	s *Server

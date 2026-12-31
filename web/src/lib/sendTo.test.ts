@@ -180,6 +180,15 @@ describe("sources", () => {
     });
     expect(askSource(bot, it2)).toMatchObject({ kind: "ask", entryId: "e5", interruptId: "int_1", runId: "run_1", text: "Approve the deploy\n\nDeploy to production?\n\nService: api" });
   });
+
+  it("names an approval's details as its card does", () => {
+    const it2 = create(InterruptSchema, {
+      id: "int_2",
+      title: "Send the invoice to Acme",
+      ask: create(AskSchema, { kind: "permission", entryId: "apr_1", prompt: "Send the invoice to Acme", details: [create(DetailSchema, { key: "what", value: "To: acme@example.com" })] }),
+    });
+    expect(askSource(bot, it2).text).toBe("Send the invoice to Acme\n\nWhat exactly: To: acme@example.com");
+  });
 });
 
 describe("forwardCitations", () => {

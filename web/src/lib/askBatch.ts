@@ -32,6 +32,7 @@ export function batchButton(action: AskAction.APPROVE | AskAction.DENY, n: numbe
 }
 
 const DETAIL_WORDS: Record<string, string> = {
+  what: "What exactly",
   command: "Command",
   workingDirectory: "Folder",
   why: "Why",

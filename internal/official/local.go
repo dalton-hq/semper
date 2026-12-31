@@ -23,7 +23,7 @@ import (
 )
 
 // The person's own bots on this computer (DECISIONS 353): a script, a cron
-// job, their own code or an agent they run. They call the same five tools as
+// job, their own code or an agent they run. They call the same tools as
 // every other agent that reports to Semper, over the control socket. Only a
 // program of the same user can open that socket, so there is no key, no
 // sign-in and no public address. `semper bot` is the client.

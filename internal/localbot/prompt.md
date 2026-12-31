@@ -27,7 +27,7 @@ First look at how this bot starts, what it does and what it needs me to decide. 
 - A program that should answer what I write to it. My words come on its input, and what it prints is its answer:
   {{.Bot}} listen NAME --remember -- COMMAND
 
-- An agent that can use MCP tools: give it an MCP server over stdio with this command. It then knows when to check in, report and ask:
+- An agent that can use MCP tools: give it an MCP server over stdio with this command. It then knows when to check in, report, ask me, and ask for my approval first:
   {{.Bot}} mcp NAME
 
 Rules:

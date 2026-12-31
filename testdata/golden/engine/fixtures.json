@@ -98,7 +98,7 @@
           }
         ]
       },
-      "input_seq": 96
+      "input_seq": 98
     },
     {
       "provider": "claude",
@@ -167,7 +167,7 @@
       "text": "Compile yesterday's orders into report.md.",
       "at": "2026-11-15T09:00:00Z",
       "at_source": "entry",
-      "input_seq": 70
+      "input_seq": 72
     },
     {
       "provider": "claude",
@@ -178,7 +178,7 @@
       "text": "Wrote report.md.",
       "at": "2026-11-15T09:01:00Z",
       "at_source": "entry",
-      "input_seq": 71
+      "input_seq": 73
     },
     {
       "provider": "claude",
@@ -189,7 +189,7 @@
       "text": "Clean the build folder and rebuild.",
       "at": "2026-11-15T09:13:20Z",
       "at_source": "entry",
-      "input_seq": 72
+      "input_seq": 74
     },
     {
       "provider": "claude",
@@ -219,7 +219,7 @@
         ],
         "run_id": "sesn_01semper"
       },
-      "input_seq": 76
+      "input_seq": 78
     },
     {
       "provider": "claude",
@@ -230,7 +230,7 @@
       "text": "Allowed bash once",
       "at": "2026-11-15T09:13:25Z",
       "at_source": "entry",
-      "input_seq": 77
+      "input_seq": 79
     },
     {
       "provider": "claude",
@@ -241,7 +241,7 @@
       "text": "bash failed",
       "at": "2026-11-15T09:13:30Z",
       "at_source": "entry",
-      "input_seq": 78,
+      "input_seq": 80,
       "steps": [
         {
           "tool": "bash",
@@ -260,7 +260,7 @@
       "text": "Denied bash: Not on main",
       "at": "2026-11-15T09:13:31Z",
       "at_source": "entry",
-      "input_seq": 79
+      "input_seq": 81
     },
     {
       "provider": "claude",
@@ -293,7 +293,7 @@
         ],
         "run_id": "sesn_01semper"
       },
-      "input_seq": 80
+      "input_seq": 82
     },
     {
       "provider": "claude",
@@ -304,7 +304,7 @@
       "text": "Claude's auto mode blocked bash as high risk. It did not run.",
       "at": "2026-11-15T09:13:33Z",
       "at_source": "entry",
-      "input_seq": 81
+      "input_seq": 83
     },
     {
       "provider": "claude",
@@ -315,7 +315,7 @@
       "text": "Used read. Approved by Claude's auto mode.",
       "at": "2026-11-15T09:13:34Z",
       "at_source": "entry",
-      "input_seq": 82,
+      "input_seq": 84,
       "steps": [
         {
           "tool": "read",
@@ -333,7 +333,7 @@
       "text": "Claude did not run write: the tool is not turned on for this agent.",
       "at": "2026-11-15T09:13:35Z",
       "at_source": "entry",
-      "input_seq": 83
+      "input_seq": 85
     },
     {
       "provider": "claude",
@@ -344,7 +344,7 @@
       "text": "Waits for the app that runs the custom tool lookup_customer.",
       "at": "2026-11-15T09:13:36Z",
       "at_source": "entry",
-      "input_seq": 84,
+      "input_seq": 86,
       "steps": [
         {
           "tool": "lookup_customer",
@@ -361,7 +361,7 @@
       "text": "The app answered lookup_customer.",
       "at": "2026-11-15T09:13:37Z",
       "at_source": "entry",
-      "input_seq": 85,
+      "input_seq": 87,
       "steps": [
         {
           "tool": "lookup_customer",
@@ -379,7 +379,7 @@
       "text": "Stopped.",
       "at": "2026-11-15T09:13:38Z",
       "at_source": "entry",
-      "input_seq": 86
+      "input_seq": 88
     },
     {
       "provider": "claude",
@@ -390,7 +390,7 @@
       "text": "Stopped after its retries ran out.",
       "at": "2026-11-15T09:13:39Z",
       "at_source": "entry",
-      "input_seq": 87
+      "input_seq": 89
     },
     {
       "provider": "claude",
@@ -401,7 +401,7 @@
       "text": "Stopped: this session reached its budget. Raise it in Claude to go on.",
       "at": "2026-11-15T09:13:40Z",
       "at_source": "entry",
-      "input_seq": 88
+      "input_seq": 90
     },
     {
       "provider": "claude",
@@ -412,7 +412,7 @@
       "text": "Error: The model is overloaded. Retrying.",
       "at": "2026-11-15T09:13:41Z",
       "at_source": "entry",
-      "input_seq": 89
+      "input_seq": 91
     },
     {
       "provider": "claude",
@@ -423,7 +423,7 @@
       "text": "The session ended.",
       "at": "2026-11-15T09:13:42Z",
       "at_source": "entry",
-      "input_seq": 90
+      "input_seq": 92
     },
     {
       "provider": "claude",
@@ -434,7 +434,7 @@
       "text": "What is in this?\n[redacted]",
       "at": "2026-11-15T09:13:43Z",
       "at_source": "entry",
-      "input_seq": 91,
+      "input_seq": 93,
       "attachments": [
         {
           "mime": "image"
@@ -456,7 +456,7 @@
       "text": "System message: The user's timezone is Asia/Jerusalem.",
       "at": "2026-11-15T09:13:44Z",
       "at_source": "entry",
-      "input_seq": 92
+      "input_seq": 94
     },
     {
       "provider": "claude",
@@ -467,7 +467,7 @@
       "text": "Outcome: Build a DCF model in model.xlsx",
       "at": "2026-11-15T09:13:45Z",
       "at_source": "entry",
-      "input_seq": 93
+      "input_seq": 95
     },
     {
       "provider": "claude",
@@ -478,7 +478,7 @@
       "text": "Colors: red and \n[redacted]",
       "at": "2026-11-15T09:13:46Z",
       "at_source": "entry",
-      "input_seq": 94
+      "input_seq": 96
     },
     {
       "provider": "claude",
@@ -489,7 +489,7 @@
       "text": "",
       "at": "2026-11-15T09:13:47Z",
       "at_source": "entry",
-      "input_seq": 95
+      "input_seq": 97
     },
     {
       "provider": "claude",
@@ -500,7 +500,7 @@
       "text": "old clock",
       "at": "2026-11-16T09:00:05Z",
       "at_source": "seen",
-      "input_seq": 105
+      "input_seq": 107
     },
     {
       "provider": "claude",
@@ -511,7 +511,7 @@
       "text": "Claude wrote an empty reply.",
       "at": "2026-11-16T09:00:05Z",
       "at_source": "seen",
-      "input_seq": 106
+      "input_seq": 108
     },
     {
       "provider": "claude",
@@ -522,7 +522,7 @@
       "text": "Why does this fail?",
       "at": "2026-11-15T09:13:49Z",
       "at_source": "entry",
-      "input_seq": 97,
+      "input_seq": 99,
       "attachments": [
         {
           "id": "9f2c0a5b7d3e4f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8",
@@ -544,7 +544,7 @@
       "text": "Used linear: get_issue",
       "at": "2026-11-15T09:13:50Z",
       "at_source": "entry",
-      "input_seq": 98,
+      "input_seq": 100,
       "steps": [
         {
           "tool": "linear: get_issue",
@@ -562,7 +562,7 @@
       "text": "linear: get_issue failed",
       "at": "2026-11-15T09:13:51Z",
       "at_source": "entry",
-      "input_seq": 99,
+      "input_seq": 101,
       "steps": [
         {
           "tool": "linear: get_issue",
@@ -581,7 +581,7 @@
       "text": "Error: Your credit balance is too low.",
       "at": "2026-11-15T09:14:00Z",
       "at_source": "entry",
-      "input_seq": 100
+      "input_seq": 102
     },
     {
       "provider": "claude",
@@ -592,7 +592,7 @@
       "text": "Error: something went wrong in the session.",
       "at": "2026-11-15T09:14:01Z",
       "at_source": "entry",
-      "input_seq": 101
+      "input_seq": 103
     },
     {
       "provider": "claude",
@@ -603,7 +603,7 @@
       "text": "Claude refused this: This request may help someone attack a system.",
       "at": "2026-11-15T09:14:02Z",
       "at_source": "entry",
-      "input_seq": 102
+      "input_seq": 104
     },
     {
       "provider": "claude",
@@ -614,7 +614,7 @@
       "text": "Claude refused this and did not say why.",
       "at": "2026-11-15T09:14:03Z",
       "at_source": "entry",
-      "input_seq": 103
+      "input_seq": 105
     },
     {
       "provider": "claude",
@@ -625,7 +625,7 @@
       "text": "Stopped: something new.",
       "at": "2026-11-15T09:14:04Z",
       "at_source": "entry",
-      "input_seq": 104
+      "input_seq": 106
     },
     {
       "provider": "claude",
@@ -636,7 +636,7 @@
       "text": "",
       "at": "2026-11-16T09:00:05Z",
       "at_source": "seen",
-      "input_seq": 107
+      "input_seq": 109
     },
     {
       "provider": "claude-routines",
@@ -702,7 +702,7 @@
       "text": "old clock",
       "at": "2026-11-16T09:00:05Z",
       "at_source": "seen",
-      "input_seq": 108
+      "input_seq": 110
     },
     {
       "provider": "grokbot-official",
@@ -866,7 +866,7 @@
       "text": "Old clock",
       "at": "2026-11-16T09:00:05Z",
       "at_source": "seen",
-      "input_seq": 109
+      "input_seq": 111
     },
     {
       "provider": "grokbot-official",
@@ -889,6 +889,52 @@
       "at": "2026-11-15T08:20:00Z",
       "at_source": "entry",
       "input_seq": 33
+    },
+    {
+      "provider": "grokbot-official",
+      "bot_id": "blog",
+      "entry_id": "v1",
+      "run_id": "run_6wwbj55yi3crydcocpct",
+      "role": "approval",
+      "text": "Send the March invoice to dana@example.com",
+      "at": "2026-11-15T08:21:40Z",
+      "at_source": "entry",
+      "approval": {
+        "kind": "permission",
+        "open": true,
+        "resolvable": true,
+        "title": "Send the March invoice to dana@example.com",
+        "request_id": "v1",
+        "details": [
+          {
+            "key": "what",
+            "value": "Subject: Invoice 114\n\nHi Dana, the March invoice is attached: $1,200, due 30 April."
+          },
+          {
+            "key": "urgency",
+            "value": "high"
+          }
+        ]
+      },
+      "input_seq": 34
+    },
+    {
+      "provider": "grokbot-official",
+      "bot_id": "blog",
+      "entry_id": "v2",
+      "run_id": "run_6wwbj55yi3crydcocpct",
+      "role": "approval",
+      "text": "Post the update and delete the old repo",
+      "at": "2026-11-15T08:21:40Z",
+      "at_source": "entry",
+      "approval": {
+        "kind": "permission",
+        "open": true,
+        "resolvable": true,
+        "title": "Post the update and delete the old repo",
+        "request_id": "v2"
+      },
+      "input_seq": 35
     },
     {
       "provider": "grokbot-official",
@@ -923,7 +969,7 @@
         ],
         "expires_at": "2026-11-16T09:05:05Z"
       },
-      "input_seq": 112
+      "input_seq": 114
     },
     {
       "provider": "hermes",
@@ -959,7 +1005,7 @@
         "run_id": "run_0123456789abcdef0123456789abcdef",
         "generation": 3
       },
-      "input_seq": 41
+      "input_seq": 43
     },
     {
       "provider": "hermes",
@@ -994,7 +1040,7 @@
         "run_id": "run_0123456789abcdef0123456789abcdef",
         "generation": 3
       },
-      "input_seq": 46
+      "input_seq": 48
     },
     {
       "provider": "hermes",
@@ -1029,7 +1075,7 @@
         "run_id": "run_0123456789abcdef0123456789abcdef",
         "generation": 4
       },
-      "input_seq": 47
+      "input_seq": 49
     },
     {
       "provider": "hermes",
@@ -1076,7 +1122,7 @@
         "run_id": "run_0123456789abcdef0123456789abcdef",
         "generation": 3
       },
-      "input_seq": 44
+      "input_seq": 46
     },
     {
       "provider": "hermes",
@@ -1104,7 +1150,7 @@
         "run_id": "run_0123456789abcdef0123456789abcdef",
         "generation": 3
       },
-      "input_seq": 45
+      "input_seq": 47
     },
     {
       "provider": "hermes",
@@ -1115,7 +1161,7 @@
       "text": "Run failed: The model provider timed out after 3 retries.",
       "at": "2026-11-15T08:30:09.5Z",
       "at_source": "entry",
-      "input_seq": 49
+      "input_seq": 51
     },
     {
       "provider": "hermes",
@@ -1126,7 +1172,7 @@
       "text": "Run failed. Semper lost its live view of this run, so it does not know why.",
       "at": "2026-11-15T08:30:10Z",
       "at_source": "seen",
-      "input_seq": 53
+      "input_seq": 55
     },
     {
       "provider": "hermes",
@@ -1137,7 +1183,7 @@
       "text": "Run failed. Semper was not following it live, so it does not know why.",
       "at": "2026-11-15T08:30:10Z",
       "at_source": "seen",
-      "input_seq": 54
+      "input_seq": 56
     },
     {
       "provider": "hermes",
@@ -1148,7 +1194,7 @@
       "text": "Run stopped in Hermes.",
       "at": "2026-11-15T08:30:09.5Z",
       "at_source": "entry",
-      "input_seq": 50
+      "input_seq": 52
     },
     {
       "provider": "hermes",
@@ -1159,7 +1205,7 @@
       "text": "Run interrupted: Gateway shutdown interrupted the run.",
       "at": "2026-11-15T08:30:09.5Z",
       "at_source": "entry",
-      "input_seq": 51
+      "input_seq": 53
     },
     {
       "provider": "hermes",
@@ -1170,7 +1216,7 @@
       "text": "Run failed: iteration budget.",
       "at": "2026-11-15T08:30:09.5Z",
       "at_source": "entry",
-      "input_seq": 52
+      "input_seq": 54
     },
     {
       "provider": "hermes",
@@ -1180,7 +1226,7 @@
       "text": "Run ended in Hermes: exploded.",
       "at": "2026-11-15T08:30:10Z",
       "at_source": "seen",
-      "input_seq": 55
+      "input_seq": 57
     },
     {
       "provider": "hermes",
@@ -1252,7 +1298,7 @@
       "text": "Write the daily report.",
       "at": "2026-11-15T08:25:00.25Z",
       "at_source": "entry",
-      "input_seq": 34,
+      "input_seq": 36,
       "via": "cron"
     },
     {
@@ -1264,7 +1310,7 @@
       "text": "Posted the report.",
       "at": "2026-11-15T08:25:40.25Z",
       "at_source": "entry",
-      "input_seq": 35,
+      "input_seq": 37,
       "via": "cron"
     },
     {
@@ -1276,7 +1322,7 @@
       "text": "Clean the build folder and rebuild.",
       "at": "2026-11-15T08:30:00.25Z",
       "at_source": "entry",
-      "input_seq": 36
+      "input_seq": 38
     },
     {
       "provider": "hermes",
@@ -1287,7 +1333,7 @@
       "text": "I will clear ./build first.",
       "at": "2026-11-15T08:30:05.25Z",
       "at_source": "entry",
-      "input_seq": 48,
+      "input_seq": 50,
       "steps": [
         {
           "tool": "terminal",
@@ -1305,7 +1351,7 @@
       "text": "Blocked: No answer within 5 minutes — the command did not run.",
       "at": "2026-11-15T08:35:05.25Z",
       "at_source": "entry",
-      "input_seq": 57,
+      "input_seq": 59,
       "steps": [
         {
           "tool": "terminal",
@@ -1324,7 +1370,7 @@
       "text": "Blocked: You denied this command — it did not run.",
       "at": "2026-11-15T08:36:40.25Z",
       "at_source": "entry",
-      "input_seq": 58,
+      "input_seq": 60,
       "steps": [
         {
           "tool": "terminal",
@@ -1343,7 +1389,7 @@
       "text": "terminal ran after an approval",
       "at": "2026-11-15T08:38:20.25Z",
       "at_source": "entry",
-      "input_seq": 59,
+      "input_seq": 61,
       "steps": [
         {
           "tool": "terminal",
@@ -1361,7 +1407,7 @@
       "text": "terminal failed (exit code 1)",
       "at": "2026-11-15T08:38:30.25Z",
       "at_source": "entry",
-      "input_seq": 60,
+      "input_seq": 62,
       "steps": [
         {
           "tool": "terminal",
@@ -1380,7 +1426,7 @@
       "text": "Answered: Which environment? Staging",
       "at": "2026-11-15T08:40:00.25Z",
       "at_source": "entry",
-      "input_seq": 61,
+      "input_seq": 63,
       "steps": [
         {
           "tool": "clarify",
@@ -1398,7 +1444,7 @@
       "text": "Rebuilt on staging. All green.",
       "at": "2026-11-15T08:40:10.25Z",
       "at_source": "entry",
-      "input_seq": 62
+      "input_seq": 64
     },
     {
       "provider": "hermes",
@@ -1409,7 +1455,7 @@
       "text": "Check the deploy log.",
       "at": "2026-11-15T08:31:40.5Z",
       "at_source": "entry",
-      "input_seq": 56
+      "input_seq": 58
     },
     {
       "provider": "hermes",
@@ -1419,7 +1465,7 @@
       "text": "System prompt: You are Hermes.",
       "at": "2026-11-15T08:48:20.25Z",
       "at_source": "entry",
-      "input_seq": 63,
+      "input_seq": 65,
       "via": "cli"
     },
     {
@@ -1430,7 +1476,7 @@
       "text": "Hermes hid this row.",
       "at": "2026-11-15T08:48:21.25Z",
       "at_source": "entry",
-      "input_seq": 64,
+      "input_seq": 66,
       "via": "cli"
     },
     {
@@ -1441,7 +1487,7 @@
       "text": "The model provider timed out. Try again.",
       "at": "2026-11-15T08:48:22.25Z",
       "at_source": "entry",
-      "input_seq": 65,
+      "input_seq": 67,
       "via": "cli"
     },
     {
@@ -1453,7 +1499,7 @@
       "text": "also check the logs",
       "at": "2026-11-15T08:48:23.25Z",
       "at_source": "entry",
-      "input_seq": 66,
+      "input_seq": 68,
       "via": "cli"
     },
     {
@@ -1465,7 +1511,7 @@
       "text": "What is in this screenshot?\n[image]",
       "at": "2026-11-15T08:48:24.25Z",
       "at_source": "entry",
-      "input_seq": 67,
+      "input_seq": 69,
       "via": "cli"
     },
     {
@@ -1477,7 +1523,7 @@
       "text": "Background process finished: tests passed.",
       "at": "2026-11-15T08:48:25.25Z",
       "at_source": "entry",
-      "input_seq": 68,
+      "input_seq": 70,
       "via": "cli"
     },
     {
@@ -1489,7 +1535,7 @@
       "text": "",
       "at": "2026-11-15T08:48:26.25Z",
       "at_source": "entry",
-      "input_seq": 69,
+      "input_seq": 71,
       "via": "cli"
     },
     {
@@ -1501,7 +1547,7 @@
       "text": "done",
       "at": "2026-11-16T09:00:05Z",
       "at_source": "seen",
-      "input_seq": 110,
+      "input_seq": 112,
       "via": "cli"
     },
     {
@@ -1512,7 +1558,7 @@
       "text": "",
       "at": "2026-11-16T09:00:05Z",
       "at_source": "seen",
-      "input_seq": 111
+      "input_seq": 113
     }
   ],
   "runs": [
@@ -1569,7 +1615,7 @@
       "closed_at": "2026-11-16T09:00:05Z",
       "first_entry_id": "r3",
       "last_entry_id": "r6",
-      "message_count": 6
+      "message_count": 8
     },
     {
       "id": "run_7zmtmjxplh5skgzustlk",
@@ -1867,6 +1913,21 @@
       "approval_kind": "permission"
     },
     {
+      "id": "int_aaruomudg3quy2alj62s",
+      "kind": "approval",
+      "state": "open",
+      "provider": "grokbot-official",
+      "bot_id": "blog",
+      "run_id": "run_6wwbj55yi3crydcocpct",
+      "title": "Post the update and delete the old repo",
+      "details": [],
+      "resolvable": true,
+      "created_at": "2026-11-15T08:21:40Z",
+      "approval_entry_id": "v2",
+      "approval_request_id": "v2",
+      "approval_kind": "permission"
+    },
+    {
       "id": "int_af5pjaqai3z5x7i72srz",
       "kind": "approval",
       "state": "open",
@@ -2022,6 +2083,30 @@
       "resolution": "approved",
       "approval_entry_id": "ask:run_0123456789abcdef0123456789abcdef:0f1e2d3c4b5a69788796a5b4c3d2e1f0",
       "approval_request_id": "0f1e2d3c4b5a69788796a5b4c3d2e1f0",
+      "approval_kind": "permission"
+    },
+    {
+      "id": "int_lri5agotrboa6734smdb",
+      "kind": "approval",
+      "state": "open",
+      "provider": "grokbot-official",
+      "bot_id": "blog",
+      "run_id": "run_6wwbj55yi3crydcocpct",
+      "title": "Send the March invoice to dana@example.com",
+      "details": [
+        {
+          "key": "what",
+          "value": "Subject: Invoice 114\n\nHi Dana, the March invoice is attached: $1,200, due 30 April."
+        },
+        {
+          "key": "urgency",
+          "value": "high"
+        }
+      ],
+      "resolvable": true,
+      "created_at": "2026-11-15T08:21:40Z",
+      "approval_entry_id": "v1",
+      "approval_request_id": "v1",
       "approval_kind": "permission"
     },
     {

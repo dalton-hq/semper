@@ -56,7 +56,7 @@ const (
 	maxRedirect  = 2048 // bytes of a return address
 )
 
-// Scope is the one scope Semper grants: the four tools, and MCP Events for
+// Scope is the one scope Semper grants: the connector's tools, and MCP Events for
 // a platform that has them. offline_access is offered so clients ask for
 // refresh tokens; Semper issues one either way.
 const Scope = "semper"

@@ -336,7 +336,7 @@ func TestNewerDataIsRefused(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	store.SetMeta(context.Background(), db.Writer(), store.MetaNormalizeVersion, "99")
+	store.SetMeta(context.Background(), db.Writer(), store.MetaNormalizeVersion, strconv.Itoa(engine.NormalizerVersion+1))
 	db.Close()
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()

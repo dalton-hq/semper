@@ -327,7 +327,8 @@ export function OfficialSetup({ onClose }: { onClose: () => void }) {
           <Copyable text={st.autoReviewRule} />
         </Step>
         <Step id="skill">
-          <p className="settings-note">Ask any agent to save it as a skill named Report to Semper. Every agent shares it.</p>
+          <p className="settings-note">It tells your agents when to report, when to ask you, and when to ask for your approval first.</p>
+          <p className="settings-note">Ask any agent to save it as a skill named Report to Semper. Every agent shares it. After an update, save it again.</p>
           <details className="receipts-skill">
             <summary>The skill</summary>
             <pre>

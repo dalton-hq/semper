@@ -106,6 +106,9 @@ const DetailInApp = "in_app"
 // whole message, the full command, every change (DECISIONS 408).
 const DetailWhat = "what"
 
+// DetailUrgency is an ask's detail for how urgent the agent says it is.
+const DetailUrgency = "urgency"
+
 // Urgencies an ask can carry.
 var Urgencies = []string{"low", "normal", "high"}
 
@@ -474,6 +477,6 @@ func waits(a *fact.Ask, c Call) {
 		a.ExpiresAt = &at
 	}
 	if slices.Contains(Urgencies, c.Urgency) {
-		a.Details = append(a.Details, fact.Detail{Key: "urgency", Value: c.Urgency})
+		a.Details = append(a.Details, fact.Detail{Key: DetailUrgency, Value: c.Urgency})
 	}
 }

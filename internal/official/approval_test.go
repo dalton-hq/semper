@@ -140,6 +140,27 @@ func TestAYesOrANoIsHandedOverOnce(t *testing.T) {
 	}
 }
 
+// Only an approval the person said yes to reads as a yes: never one that
+// waits, or one they dismissed, or one that ran out, and never a question.
+func TestOnlyAYesReadsAsAYes(t *testing.T) {
+	states := []string{engine.IntOpen, engine.IntSnoozed, engine.IntResolving, engine.IntDismissed, engine.IntExpired, engine.IntResolved}
+	resolutions := []string{"", "approved", "denied", "dismissed", "expired", "replied", "taken_back", "gone", "by_provider"}
+	want := map[[3]string]string{
+		{normalize.KindApproval, engine.IntResolved, "approved"}: "approved",
+		{normalize.KindApproval, engine.IntResolved, "denied"}:   "denied",
+	}
+	for _, kind := range []string{normalize.KindApproval, normalize.KindAsk} {
+		for _, state := range states {
+			for _, r := range resolutions {
+				q := QuestionOf(normalize.Call{Kind: kind, Question: "Send it"}, engine.InterruptRow{State: state, Resolution: r})
+				if q.Decision != want[[3]string{kind, state, r}] {
+					t.Errorf("%s, %s, %q: decision %q", kind, state, r, q.Decision)
+				}
+			}
+		}
+	}
+}
+
 // A question's answer carries no decision, whatever it says.
 func TestAnAnswerInWordsIsNoDecision(t *testing.T) {
 	h := newHarness(t, Limits{})

@@ -356,7 +356,7 @@ describe("Settings, Connections: the connector's platforms", () => {
   it("says a dot's words wait in Semper and an event wakes it", async () => {
     const { sheet } = await sheetAt("OpenAI dots", { at: "checkin", words: "" });
     expect(within(sheet).getByText(/one signed event wakes the dot/)).toBeTruthy();
-    expect(within(sheet).getByText(/Its own approvals stay in ChatGPT\./)).toBeTruthy();
+    expect(within(sheet).getByText("Its agents report here, and ask you here: a question, or your approval before they act. ChatGPT's own approval cards stay in ChatGPT.")).toBeTruthy();
     expect(sheet.textContent).toContain("answers_waiting");
   });
 });

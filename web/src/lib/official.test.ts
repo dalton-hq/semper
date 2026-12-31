@@ -50,6 +50,9 @@ describe("official mode helpers", () => {
     expect(LIMITS_NOTE).toContain("sees only what your agents report");
     expect(LIMITS_NOTE).toContain("transcripts");
     expect(LIMITS_NOTE).toContain("approval cards, forms and drafts");
+    // They ask for a yes here because they are told to (DECISIONS 408): said, not left to find out.
+    expect(LIMITS_NOTE).toContain("what they ask you");
+    expect(LIMITS_NOTE).toContain("Semper cannot hold them to it");
     expect(LIMITS_NOTE).not.toMatch(/—/);
   });
 

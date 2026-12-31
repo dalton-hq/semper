@@ -17,6 +17,7 @@ import (
 	"github.com/dalton-hq/semper/internal/fact"
 	"github.com/dalton-hq/semper/internal/provider"
 	"github.com/dalton-hq/semper/internal/provider/connector"
+	"github.com/dalton-hq/semper/internal/provider/grokofficial/normalize"
 	"github.com/dalton-hq/semper/internal/provider/semperbot"
 )
 
@@ -95,6 +96,10 @@ func whyNotDefault(p provider.ID) string {
 	return "Semper cannot answer this kind of ask yet. Answer it in " + appName(p) + "."
 }
 
+// whyNotWhole is the line for an approval that is not here whole: nobody says
+// yes to what they were not shown, and no other app has it (DECISIONS 408).
+const whyNotWhole = "This did not arrive whole, so there is nothing to approve. Dismiss it, and tell the agent to ask again."
+
 // whyBlocked is the line for an agent the dev guardrail blocks (DECISIONS 016).
 func whyBlocked(p provider.ID) string {
 	return "This dev build answers only the agents you allow. Answer it from the Semper app or in " + appName(p) + "."
@@ -128,9 +133,14 @@ func (s *Service) askOf(p provider.ID, raw json.RawMessage, entryID, hash string
 	}
 	out := &semperv1.Ask{Kind: a.Kind, EntryId: entryID, EntryHash: hash, Prompt: a.Title, AllowCustom: a.AllowCustom,
 		MultiSelect: a.MultiSelect, AnsweredValue: a.Answer, Status: a.Status, Truncated: a.Truncated, Draft: toDraft(a.Draft), Form: toForm(a.Form)}
-	// Skipped: a choice closed with no answer, or a sign-in dismissed.
-	out.Skipped = !a.Open && a.Answer == "" && (a.Kind == fact.AskChoice || (a.Kind == fact.AskSignIn && a.Status == "dismissed"))
-	if p, ok := connector.ByID(p); ok && out.Skipped && p.OwnProgram {
+	// asked: an approval an agent asked for in Semper, not one its own app shows (DECISIONS 408).
+	platform, reports := connector.ByID(p)
+	asked := reports && a.Kind == fact.AskPermission
+	// Skipped: a choice closed with no answer, or a sign-in dismissed. An own
+	// program closes what it asked only by taking it back.
+	out.Skipped = !a.Open && a.Answer == "" && (a.Kind == fact.AskChoice || (a.Kind == fact.AskSignIn && a.Status == "dismissed") ||
+		(asked && platform.OwnProgram))
+	if out.Skipped && platform.OwnProgram {
 		out.Status = askTakenBack
 	}
 	out.Options = askOptions(a.Options)
@@ -139,6 +149,9 @@ func (s *Service) askOf(p provider.ID, raw json.RawMessage, entryID, hash string
 			AllowCustom: st.AllowCustom, Answered: st.Answer})
 	}
 	for _, d := range a.Details {
+		if asked && d.Key == normalize.DetailUrgency {
+			continue // on the item: not something a yes would do
+		}
 		// A choice's options and its answer have fields of their own. On an
 		// approval, an input can have one of these names: it is shown.
 		if a.Kind != fact.AskChoice || (d.Key != "option" && d.Key != "answer") {
@@ -229,6 +242,8 @@ func (s *Service) askOf(p provider.ID, raw json.RawMessage, entryID, hash string
 	case a.Kind == fact.AskChoice && caps.DeepLinks:
 		out.Actions = after(false)
 		out.WhyNot = whyNoPick(p, a)
+	case asked && !a.Resolvable:
+		out.WhyNot = whyNotWhole
 	default:
 		out.Actions = after(false)
 		out.WhyNot = whyNotDefault(p)

@@ -90,7 +90,7 @@ With nothing connected, the Inbox lists the platforms, each with its own button.
 | Hermes Agent | Its official API. Paste its key | In the app, or `semper hermes connect` |
 | Grok Bot | Your agent reports to Semper through a custom connector, over your own Tailscale network, and your answers go back through its own routine | [GROKBOT_OFFICIAL.md](docs/GROKBOT_OFFICIAL.md) |
 
-Semper reads nothing from Grok Bot. It knows what your bots tell it, not their chats, and their own approvals stay in Grok Bot.
+**A Grok bot can ask for your approval in Semper before it acts.** You see exactly what it wants to do, and approve or deny. It asks because you tell it to: Semper cannot stop one that does not ask. Semper reads nothing from Grok Bot. It knows what your bots tell it, not their chats, and the approval cards Grok Bot shows itself stay in Grok Bot.
 
 **Soon: Claude Duet, OpenAI dots and Meta Muse.** Their code is in this repository and their rows in the app say Soon. We want to see each of them work with real bots first. To help test one, [CONNECTOR.md](docs/CONNECTOR.md) says how to turn it on.
 

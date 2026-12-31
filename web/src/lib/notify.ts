@@ -28,7 +28,7 @@
 // - A platform's address changed (DECISIONS 287) notifies at once, once per
 //   change: until the person gives it the new address, its agents cannot reach
 //   Semper.
-import { InterruptKind, InterruptState, type ConnectionRequest, type ConnectorAddressChange, type Interrupt } from "../gen/semper/v1/semper_pb";
+import { AskAction, InterruptKind, InterruptState, type ConnectionRequest, type ConnectorAddressChange, type Interrupt } from "../gen/semper/v1/semper_pb";
 import { addressChangeText } from "./addressChanges";
 import { requestText } from "./connectionRequests";
 import { namesInWords } from "./ask";
@@ -223,6 +223,11 @@ function earlierNote(items: Interrupt[], input: NotifyInput): Note {
   return { group: EARLIER_GROUP, title: "Semper", body: `${many}: ${namesInWords(more > 0 ? [...names, `${more} more`] : names)}.`, path: "/", ids };
 }
 
+/** An approval to give or not. Its words are the thing itself, "Send the invoice.", which alone would read as done. */
+function asksForAYes(it: Interrupt): boolean {
+  return it.ask?.kind !== "connect" && (it.ask?.actions.includes(AskAction.APPROVE) ?? false);
+}
+
 /** `still`: every one of them is a reminder. */
 function noteFor(group: string, items: Interrupt[], input: NotifyInput, still: boolean): Note {
   if (group === EARLIER_GROUP) return earlierNote(items, input);
@@ -233,7 +238,7 @@ function noteFor(group: string, items: Interrupt[], input: NotifyInput, still: b
   const title = input.names.get(group) ?? group;
   const first = items[0];
   if (items.length === 1 && first) {
-    const what = inboxWords(first, new Date(input.now)).what;
+    const what = `${asksForAYes(first) ? "Asks for your approval: " : ""}${inboxWords(first, new Date(input.now)).what}`;
     return { group, title, body: still ? `Still waiting: ${what}` : what, path: pathOf(first), ids };
   }
   return { group, title, body: `${items.length} things ${still ? "still " : ""}need you.`, path: `/agent/${group}`, ids };

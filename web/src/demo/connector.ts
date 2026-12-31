@@ -109,7 +109,7 @@ function instructions(provider: string): string {
   const app = p?.app ? `\n\nWhen you wait for an approval in ${p.app}, say so: call \`semper_ask\` with \`in_app\` set to true.` : "";
   return (
     "# Report to Semper\n\nGive `agent` a short name for yourself, like `blog`, from your own role or name. Use it in every Semper call, the same every run.\n\n" +
-    "1. Start with `semper_checkin`.\n2. Call `semper_answers` and act on what waits.\n3. Ask with `semper_ask`.\n4. End with `semper_report`.\n\n" +
+    "1. Start with `semper_checkin`.\n2. Call `semper_answers` and act on what waits.\n3. Ask with `semper_ask`, and with `semper_ask_approval` before what they want to approve first.\n4. End with `semper_report`.\n\n" +
     `${wake}${app}\n\nWhen the person names a deadline id for a kind of run, like \`blog-daily\`, give it as \`deadline\` in \`semper_report\`.`
   );
 }

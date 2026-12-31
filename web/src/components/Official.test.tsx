@@ -247,7 +247,8 @@ describe("official mode: Settings, Connections", () => {
     expect(within(guide).getByText("Bearer <the key from step 1>")).toBeTruthy();
     // 4 and 5: the rule and the skill.
     expect(within(guide).getByText("Allow automatically when calling the Semper connector's tools.")).toBeTruthy();
-    expect(within(guide).getByText("Ask any agent to save it as a skill named Report to Semper. Every agent shares it.")).toBeTruthy();
+    expect(within(guide).getByText("It tells your agents when to report, when to ask you, and when to ask for your approval first.")).toBeTruthy();
+    expect(within(guide).getByText("Ask any agent to save it as a skill named Report to Semper. Every agent shares it. After an update, save it again.")).toBeTruthy();
 
     // 6. An agent, its line, and its routine; the key never shows again.
     expect(within(guide).getByText(/Each answer starts a run and uses some of your Grok Bot usage/)).toBeTruthy();

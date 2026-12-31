@@ -188,6 +188,58 @@ func TestOfficialAsksOfferChoiceAndTypedAnswerOnly(t *testing.T) {
 	}
 }
 
+// An approval its own program ended says so as well: nobody said no to it
+// (DECISIONS 408). Only the person's own programs take one back.
+func TestAnApprovalTakenBackSaysSo(t *testing.T) {
+	s := NewService(ServiceOptions{})
+	over, _ := json.Marshal(fact.Ask{Kind: fact.AskPermission, Title: "Send the invoice to Acme"})
+	for p, want := range map[provider.ID]bool{connector.LocalID: true, connector.OtherID: true, OfficialProvider: false, "hermes": false} {
+		if got := s.askOf(p, over, "apr_1", "h", false); (got.Status == "taken_back") != want || got.Skipped != want {
+			t.Errorf("%s: status %q, skipped %v, want taken back %v", p, got.Status, got.Skipped, want)
+		}
+	}
+}
+
+// How urgent an agent says its approval is belongs to its Inbox item, never
+// among what a yes would do: with it there, a plain yes or no would look like
+// one with more to read. Another provider's approval may carry an input by
+// that name, and every input shows.
+func TestAnApprovalAskedForInSemperShowsOnlyWhatAYesDoes(t *testing.T) {
+	s := NewService(ServiceOptions{})
+	raw, _ := json.Marshal(fact.Ask{Kind: fact.AskPermission, Open: true, Resolvable: true, Title: "Send the invoice to Acme",
+		Details: []fact.Detail{{Key: "what", Value: "The whole email"}, {Key: "urgency", Value: "high"}}})
+	for p, want := range map[provider.ID][]string{OfficialProvider: {"what"}, connector.DuetID: {"what"}, connector.LocalID: {"what"},
+		"hermes": {"what", "urgency"}, "claude": {"what", "urgency"}} {
+		var got []string
+		for _, d := range s.askOf(p, raw, "apr_1", "h", false).Details {
+			got = append(got, d.Key)
+		}
+		if !slices.Equal(got, want) {
+			t.Errorf("%s: details %v, want %v", p, got, want)
+		}
+	}
+}
+
+// An approval that is not here whole takes no yes, and there is no other app
+// to give one in: the agent asked for it in Semper.
+func TestAnApprovalNotHereWholeSaysWhatToDo(t *testing.T) {
+	answer := SenderFunc(func(context.Context, provider.ID, string, engine.CommandInput) (engine.OutboxRow, error) {
+		return engine.OutboxRow{}, nil
+	})
+	caps := func(provider.ID) provider.Capabilities {
+		return provider.Capabilities{DeepLinks: true, Asks: map[string][]string{fact.AskPermission: {provider.AnswerApprove, provider.AnswerDeny, provider.AnswerChange}}}
+	}
+	s := NewService(ServiceOptions{Answer: answer, Capabilities: caps})
+	raw, _ := json.Marshal(fact.Ask{Kind: fact.AskPermission, Open: true, Title: "Send the invoice to…", Truncated: true})
+	got := s.askOf(OfficialProvider, raw, "apr_1", "h", false)
+	if len(got.Actions) != 0 || got.WhyNot != "This did not arrive whole, so there is nothing to approve. Dismiss it, and tell the agent to ask again." {
+		t.Errorf("actions %v, why %q", got.Actions, got.WhyNot)
+	}
+	if other := s.askOf("hermes", raw, "e1", "h", false); other.WhyNot != "Semper cannot answer this kind of ask yet. Answer it in Hermes." {
+		t.Errorf("another provider's: %q", other.WhyNot)
+	}
+}
+
 // An approval's input can have any name. Only a choice's own options and
 // answer, which have fields of their own, stay out of its details.
 func TestAnApprovalShowsEveryInput(t *testing.T) {

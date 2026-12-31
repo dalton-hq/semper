@@ -52,6 +52,7 @@ describe("a run's asks together (DECISIONS 206)", () => {
     expect(batchButton(AskAction.APPROVE, 3)).toBe("Approve these 3");
     expect(batchButton(AskAction.DENY, 2)).toBe("Deny these 2");
     expect(detailWords("workingDirectory")).toBe("Folder");
+    expect(detailWords("what")).toBe("What exactly"); // an approval asked for in Semper (DECISIONS 408)
     expect(detailWords("somethingNew")).toBe("somethingNew");
   });
 });

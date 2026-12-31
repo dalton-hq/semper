@@ -629,7 +629,7 @@ func TestAnAgentOnThisComputerConnectsWithOneCommand(t *testing.T) {
 		t.Errorf("instructions: %s", got)
 	}
 	tools, err := s.ListTools(context.Background(), nil)
-	if err != nil || len(tools.Tools) != 6 {
+	if err != nil || len(tools.Tools) != 7 {
 		t.Fatalf("tools = %v, %v", tools, err)
 	}
 	if got, bad := said(t, s, "semper_checkin", map[string]any{"run_title": "Sort the issues", "asked": "Sort them please"}); bad || !strings.Contains(got, "Checked in as triage") {
@@ -665,7 +665,7 @@ func TestAnAgentOnThisComputerConnectsWithOneCommand(t *testing.T) {
 	}
 	// Semper is closed: the agent starts all the same, and is told to go on.
 	closed := m.agent(localbot.New(filepath.Join(shortDir(t), "none.sock")), "")
-	if tools, err := closed.ListTools(context.Background(), nil); err != nil || len(tools.Tools) != 6 {
+	if tools, err := closed.ListTools(context.Background(), nil); err != nil || len(tools.Tools) != 7 {
 		t.Fatalf("tools while closed = %v, %v", tools, err)
 	}
 	if got, bad := said(t, closed, "semper_checkin", map[string]any{"agent": "blog"}); !bad || !strings.Contains(got, "Go on with your work") {

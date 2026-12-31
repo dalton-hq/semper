@@ -32,7 +32,7 @@ export function deepLink(appBotId: string, text: string): string | undefined {
 
 /** What official mode cannot show, said once in Settings. */
 export const LIMITS_NOTE =
-  "In official mode Semper sees only what your agents report. It does not show transcripts, agents that never report, or Grok Bot's own approval cards, forms and drafts: those stay in Grok Bot.";
+  "In official mode Semper sees only what your agents report, and what they ask you. They ask for your approval here because the skill tells them to: Semper cannot hold them to it. It does not show transcripts, agents that never report, or Grok Bot's own approval cards, forms and drafts: those stay in Grok Bot.";
 
 export interface OfficialStep {
   id: "on" | "tailscale" | "connector" | "review" | "skill" | "agents" | "test";
