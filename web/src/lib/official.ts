@@ -30,6 +30,15 @@ export function deepLink(appBotId: string, text: string): string | undefined {
   return link.ok ? link.url : undefined;
 }
 
+/**
+ * Whether a message answers something an agent asked approval for (DECISIONS
+ * 408), by the id Semper gave it. "Approved." alone does not say what for, and
+ * the whole answer waits in Semper: it goes out that way only, once.
+ */
+export function answersApproval(replyToEntryId: string): boolean {
+  return replyToEntryId.startsWith("apr_");
+}
+
 /** What official mode cannot show, said once in Settings. */
 export const LIMITS_NOTE =
   "In official mode Semper sees only what your agents report, and what they ask you. They ask for your approval here because the skill tells them to: Semper cannot hold them to it. It does not show transcripts, agents that never report, or Grok Bot's own approval cards, forms and drafts: those stay in Grok Bot.";

@@ -118,9 +118,9 @@ func (w *Writer) RecordSend(ctx context.Context, p provider.ID, botID string, c 
 	if err != nil {
 		return OutboxRow{}, err
 	}
-	var check func(Tx) error
+	var check func(Tx, time.Time) error
 	if c.BatchID != "" || len(c.NoteIDs) > 0 || c.KeepGoingStep != "" {
-		check = func(tx Tx) error {
+		check = func(tx Tx, _ time.Time) error {
 			if c.KeepGoingStep != "" {
 				// Keep going's step, still ready when it is queued (DECISIONS 288).
 				if err := checkKeepGoingSend(tx, p, botID, c); err != nil {
@@ -136,6 +136,13 @@ func (w *Writer) RecordSend(ctx context.Context, p provider.ID, botID string, c 
 	return w.recordCommand(ctx, p, botID, c, CommandSend, body, check)
 }
 
+// ErrAnswering refuses a second answer while the first is on its way, and
+// ErrAskOver one to an ask that ended.
+var (
+	ErrAnswering = errors.New("an answer to this ask is already on its way")
+	ErrAskOver   = errors.New("this ask is no longer open")
+)
+
 // RecordAnswer records an answer to an ask and queues it, like RecordSend.
 func (w *Writer) RecordAnswer(ctx context.Context, p provider.ID, botID string, c CommandInput) (OutboxRow, error) {
 	// What a person types into a sign-in or a secret never enters an input
@@ -149,7 +156,25 @@ func (w *Writer) RecordAnswer(ctx context.Context, p provider.ID, botID string, 
 	if err != nil {
 		return OutboxRow{}, err
 	}
-	return w.recordCommand(ctx, p, botID, c, OutboxAnswer, body, nil)
+	return w.recordCommand(ctx, p, botID, c, OutboxAnswer, body, func(tx Tx, at time.Time) error { return checkAnswer(tx, p, c.InterruptID, at) })
+}
+
+// checkAnswer refuses an answer to an ask that takes none now. It runs in the
+// writer, so of two answers in the same moment, one from a phone, only the
+// first counts. An agent that reports to Semper says how long it waits: a yes
+// after that reaches nobody, also while the timer that ends the ask is late.
+func checkAnswer(tx Tx, p provider.ID, interruptID string, at time.Time) error {
+	in, ok := tx.Interrupt(interruptID)
+	if err := tx.Err(); err != nil || !ok {
+		return err
+	}
+	switch {
+	case in.State == IntResolving:
+		return ErrAnswering
+	case !in.Active(), Echoes(p) && DeadlineHard(in) && !at.Before(*in.DeadlineAt):
+		return ErrAskOver
+	}
+	return nil
 }
 
 // RecordAction records a verb and queues it, like RecordSend: Stop, or Run
@@ -178,7 +203,7 @@ func (w *Writer) RecordAction(ctx context.Context, p provider.ID, botID string, 
 
 // recordCommand records a command and its outbox row. check, when set, runs
 // after the client request id lookup and can refuse the command.
-func (w *Writer) recordCommand(ctx context.Context, p provider.ID, botID string, c CommandInput, kind string, body json.RawMessage, check func(Tx) error) (OutboxRow, error) {
+func (w *Writer) recordCommand(ctx context.Context, p provider.ID, botID string, c CommandInput, kind string, body json.RawMessage, check func(Tx, time.Time) error) (OutboxRow, error) {
 	var row OutboxRow
 	err := w.submit(ctx, job{fn: func(tx Tx, at time.Time, out *[]Event) error {
 		if c.ClientRequestID != "" {
@@ -192,7 +217,7 @@ func (w *Writer) recordCommand(ctx context.Context, p provider.ID, botID string,
 			}
 		}
 		if check != nil {
-			if err := check(tx); err != nil {
+			if err := check(tx, at); err != nil {
 				return err
 			}
 		}

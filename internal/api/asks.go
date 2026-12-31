@@ -557,6 +557,12 @@ func (s *Service) AnswerAsk(ctx context.Context, req *connect.Request[semperv1.A
 	return connect.NewResponse(res), nil
 }
 
+// What an answer that comes too late is told.
+const (
+	alreadyAnswering = "An answer to this ask is already on its way."
+	noLongerOpen     = "This ask is no longer open."
+)
+
 // answer checks one answer and records it; together ties it to the others
 // given with it (DECISIONS 206).
 func (s *Service) answer(ctx context.Context, m *semperv1.AnswerAskRequest, together string) (*semperv1.AnswerAskResponse, error) {
@@ -594,10 +600,10 @@ func (s *Service) answer(ctx context.Context, m *semperv1.AnswerAskRequest, toge
 	}
 	switch in.State {
 	case engine.IntResolving:
-		return nil, failed("An answer to this ask is already on its way.")
+		return nil, failed(alreadyAnswering)
 	case engine.IntOpen, engine.IntSnoozed:
 	default:
-		return nil, failed("This ask is no longer open.")
+		return nil, failed(noLongerOpen)
 	}
 	msg, ok, err := engine.MessageByEntry(ctx, q, in.Provider, in.BotID, in.ApprovalEntryID)
 	if err != nil || !ok {
@@ -718,7 +724,12 @@ func (s *Service) answer(ctx context.Context, m *semperv1.AnswerAskRequest, toge
 	if fields != nil && (err != nil || row.Nonce != nonce) {
 		s.opt.Typed.Drop(nonce) // not queued, or an earlier request's row: these values go nowhere
 	}
-	if err != nil {
+	switch {
+	case errors.Is(err, engine.ErrAnswering): // another answer, or the ask's own end, came first
+		return nil, failed(alreadyAnswering)
+	case errors.Is(err, engine.ErrAskOver):
+		return nil, failed(noLongerOpen)
+	case err != nil:
 		return nil, internal("queue the answer", err)
 	}
 	now, ok, err := engine.InterruptByID(ctx, q, in.ID)

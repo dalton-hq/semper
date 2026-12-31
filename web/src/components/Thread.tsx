@@ -46,7 +46,7 @@ import { MessageActions } from "./MessageActions";
 import { NewOwnBot } from "./NewOwnBot";
 import { RunCards } from "./RunCards";
 import { RateRun } from "./Verbs";
-import { deepLink, heldLine, isReported } from "../lib/official";
+import { answersApproval, deepLink, heldLine, isReported } from "../lib/official";
 import { handedLine } from "../lib/reach";
 import { isAway } from "../lib/agents";
 import { nextRunWords, runWork, starterLabel } from "../lib/work";
@@ -177,10 +177,10 @@ function ReportedText({ text, cite }: { text: string; cite?: CiteSource }) {
 /**
  * Under the person's message to an agent that reports to Semper, while it
  * waits in Semper: when it goes, and Grok Bot's own link to send it now
- * when Semper knows the agent's id there and the text fits.
+ * when Semper knows the agent's id there and the text fits, and stands alone.
  */
 function HeldLine({ m, botName, appBotId, inChat }: { m: Message; botName: string; appBotId?: string; inChat: boolean }) {
-  const link = appBotId ? deepLink(appBotId, m.text) : undefined;
+  const link = appBotId && !answersApproval(m.replyToEntryId) ? deepLink(appBotId, m.text) : undefined;
   return (
     <p className="msg-held">
       <span>{heldLine(botName, inChat)}</span>

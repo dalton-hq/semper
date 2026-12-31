@@ -165,6 +165,22 @@ describe("askView", () => {
     expect(view({ local: unknown, interrupt: inFlight, readAt: 2_000 }).kind).toBe("unknown");
   });
 
+  it("says an unclear answer in every window and after a reload, not only where you gave it", () => {
+    const unclear = choice({ answeredBy: create(AskAnsweredBySchema, { action: AskAction.CHOOSE, state: ActionState.UNKNOWN }) });
+    const v = view({ ask: unclear, interrupt: openAsk(unclear) });
+    expect(v.kind === "choose" && v.note).toBe("Semper could not confirm your last answer, and the ask is still open. You can answer again.");
+  });
+
+  it("sends you to look first when the agent only reports to Semper: that the ask is open here says nothing about there", () => {
+    const words = "Semper cannot tell if your last answer arrived. Check what the agent did before you answer again.";
+    const yes = choice({ kind: "permission", options: [], actions: [AskAction.APPROVE, AskAction.DENY] });
+    const here = view({ ask: yes, interrupt: openAsk(yes, { botKey: "grokbot-official:blog" }), local: local({ phase: "unknown", at: new Date(1_000) }), readAt: 2_000 });
+    expect(here.kind === "choose" && [here.approve, here.note]).toEqual([true, words]);
+    const unclear = choice({ ...yes, answeredBy: create(AskAnsweredBySchema, { action: AskAction.APPROVE, state: ActionState.UNKNOWN }) });
+    const there = view({ ask: unclear, interrupt: openAsk(unclear, { botKey: "grokbot-official:blog" }) });
+    expect(there.kind === "choose" && [there.approve, there.note]).toEqual([true, words]);
+  });
+
   it("names an answer given in the provider's app", () => {
     const answered = choice({ answeredValue: "Keep both" });
     expect(view({ ask: answered, interrupt: undefined })).toEqual({ kind: "done", line: "Answered Keep both in Grok Bot", mine: false });

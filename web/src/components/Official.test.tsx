@@ -118,6 +118,39 @@ describe("official mode: scout's thread", () => {
     expect(document.querySelector('a.topbar-open[href="grokbot://app/v1/prompt?id=bot_scout1"]')).toBeTruthy();
   });
 
+  it("offers no link under an answer to an approval: its words alone say nothing of what for (DECISIONS 408)", async () => {
+    const demo = demoData(now, { everyAsk: true });
+    const data: SemperData = {
+      ...demo,
+      async getSnapshot(req, opts) {
+        const snap = await demo.getSnapshot(req, opts);
+        return create(GetSnapshotResponseSchema, {
+          ...snap,
+          bots: snap.bots.map((b) => (b.botKey === SCOUT ? create(BotSchema, { ...b, appBotId: "bot_scout1" }) : b)),
+        });
+      },
+      async getRun(req, opts) {
+        const res = await demo.getRun(req, opts);
+        if (req.runId !== "demo-scout-2") return res;
+        const yes = create(MessageSchema, {
+          entryId: "n9:answer",
+          runId: "demo-scout-2",
+          role: MessageRole.USER,
+          text: "Approved.",
+          replyToEntryId: "apr_1",
+          at: timestampFromDate(now),
+          atSource: TimeSource.SEEN,
+          held: true,
+        });
+        return create(GetRunResponseSchema, { ...res, messages: [...res.messages, yes] });
+      },
+    };
+    renderAt(`/agent/${SCOUT}`, data);
+    expect(await screen.findByText("Approved.")).toBeTruthy();
+    expect(screen.getByText("Waits in Semper until scout checks in.", { selector: ".msg-held, .msg-held *" })).toBeTruthy();
+    expect(screen.queryByRole("link", { name: "Send it now in Grok Bot" })).toBeNull();
+  });
+
   it("says when a held message was handed over, once scout picked it up (DECISIONS 300)", async () => {
     const demo = demoData(now, { everyAsk: true });
     const handed = new Date(now.getTime() - 22 * 60_000);

@@ -81,7 +81,7 @@ No answer is never a yes. If you dismiss the request, the agent hears nothing, a
 - **It does not replace Grok Bot's own cards.** Grok Bot may still show its own card for the same thing, after your yes in Semper. In a run that a routine started, that card [expires after 30 minutes](https://docs.grok.com/grok-bot/approvals-security-and-privacy).
 - **Without the Semper inbox routine it is slow.** Your answer waits in Semper until the agent checks in.
 
-**Connected before Semper 0.2.0?** Copy the skill from Semper again and ask one agent to save it over the old one: every agent then knows how to ask. Your routines work as they are. If an agent does not find `semper_ask_approval`, remove the Semper connector in Grok Bot and add it again with the same address and key. Grok Bot's docs do not say when it reads a connector's tools again.
+**Connected before Semper 0.2.0?** Copy the skill from Semper again and ask one agent to save it over the old one: every agent then knows how to ask. Your routines work as they are. If an agent does not find `semper_ask_approval`, remove the Semper connector in Grok Bot and add it again, with the same address and key. Did not keep the key? Semper showed it only once: click **Make a new key** in Settings, Connections, Grok Bot, and paste that one. The old key stops working at once. Grok Bot's docs do not say when it reads a connector's tools again.
 
 ## How answers reach an agent
 

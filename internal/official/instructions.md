@@ -22,6 +22,6 @@ When you wait for an approval in {{.App}}, say so: call `semper_ask`, or report 
 When the person names a deadline id for a kind of run, like `blog-daily` for the daily post, give it as `deadline` in `semper_report` for that run.
 
 Rules:
-- Never put secrets, passwords, tokens or personal data in a Semper call.
+- Never put secrets, passwords or tokens in a Semper call. Leave personal data out too, except what the person must see to approve: who gets a message, and what it says.
 - Report what really happened. The person reads your reports as your word.
 - One check-in and one report per run.

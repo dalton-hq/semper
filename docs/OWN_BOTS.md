@@ -69,7 +69,7 @@ semper bot take-back shop "$id"
 ```
 
 - `--no-wait` prints the question's id and ends. `--within` is when the question stops mattering: it then leaves your Inbox by itself. `--urgent` puts it first and notifies you at once.
-- `answers` waits for up to the time you give and prints a JSON list, each with its `kind` (`answer` or `message`), `ask_id`, `question` and `text`, and the `decision` when an agent under the same name [asked for your approval](#a-coding-agent). Each comes once, so keep it. `[]` means that nothing came. When the app that waits is gone, it stops, and the answer waits for the next one that asks.
+- `answers` waits for up to the time you give and prints a JSON list, each with its `kind` (`answer` or `message`), `ask_id`, `question` and `text`. When an agent under the same name [asked for your approval](#a-coding-agent), it also has the `decision`, and `details`: exactly what you decided on. Each comes once, so keep it. `[]` means that nothing came. When the app that waits is gone, it stops, and the answer waits for the next one that asks.
 - `take-back` ends a question that was decided in the app itself. An answer you gave before that still comes with `answers`.
 
 You do not have to write this yourself: [give your coding agent the prompt](#let-your-coding-agent-do-it).

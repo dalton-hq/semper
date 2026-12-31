@@ -1231,11 +1231,18 @@ func (it Item) line() string {
 	case it.Decision == "":
 		return fmt.Sprintf("Answer to %s (%q): %s", it.AskID, it.Question, fact.Sanitize(it.Text))
 	}
-	s := fmt.Sprintf("Answer to %s, decision %s: %s", it.AskID, it.Decision, fact.Sanitize(it.Text))
-	if it.Details != "" {
-		s += "\nDetails:\n" + it.Details
+	return fmt.Sprintf("Answer to %s, decision %s: %s", it.AskID, it.Decision, fact.Sanitize(it.Text)) + it.DetailLines()
+}
+
+// DetailLines is what exactly an approval was for, for whoever reads only the
+// text: empty for anything else. Each line is a quote. An agent can put
+// somebody else's words there, such as a whole email, and no line of them may
+// read as Semper's.
+func (it Item) DetailLines() string {
+	if it.Details == "" {
+		return ""
 	}
-	return s
+	return "\nDetails:\n> " + strings.ReplaceAll(it.Details, "\n", "\n> ")
 }
 
 // pickUp hands what waits for an agent over, once, and writes down that it did.

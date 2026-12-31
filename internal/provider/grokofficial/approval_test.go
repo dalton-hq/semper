@@ -35,7 +35,9 @@ func TestAYesCarriesWhatWasApproved(t *testing.T) {
 		says, never         []string
 	}{
 		{"approve", provider.AnswerApprove, "", "approved",
-			[]string{"I approved this in Semper: “Send the March invoice to dana@example.com”.", "exactly", "once", "semper_ask_approval"}, []string{"denied", "Do not"}},
+			[]string{"I approved this in Semper: “Send the March invoice to dana@example.com”.", "exactly", "once", "semper_ask_approval",
+				// The same yes can reach it twice, when Semper could not tell if the first one did.
+				"If you already did it for this ask_id, do not do it again."}, []string{"denied", "Do not"}},
 		{"deny", provider.AnswerDeny, "", "denied",
 			[]string{"I denied this in Semper: “Send the March invoice to dana@example.com”. Do not do it."}, []string{"approved", "I wrote"}},
 		{"a no with words", provider.AnswerChange, "Use the April one", "denied",

@@ -90,6 +90,16 @@ func TestACommandReadsTheWordsAndTheChat(t *testing.T) {
 	}
 }
 
+// A command that starts for a yes reads what the yes was for, whole, with
+// what the bot put there as a quote.
+func TestACommandReadsWhatWasApproved(t *testing.T) {
+	yes := Item{Item: official.Item{Kind: "answer", Decision: "approved", Question: "Send the invoice", Details: "To: dana@example.com\n\nHi Dana", Text: "I approved this in Semper: “Send the invoice”. Do exactly that, as written in details, once."}}
+	want := "Your question: Send the invoice\nMy answer: I approved this in Semper: “Send the invoice”. Do exactly that, as written in details, once.\nDetails:\n> To: dana@example.com\n> \n> Hi Dana\n"
+	if got := input([]Item{yes}, nil); got != want {
+		t.Errorf("%q, want %q", got, want)
+	}
+}
+
 func TestAWholeLineAsOneWordHasNoName(t *testing.T) {
 	for _, c := range [][]string{{"PGPASSWORD=hunter2 pg_dump"}, {"mysqldump -phunter2"}, {"./backup.sh --password hunter2"}, {"bash", "-c", "PGPASSWORD=hunter2 pg_dump"}, {"bash", "backup hunter2"}, nil} {
 		if got := commandName(c); got != "" && got != "backup" || strings.Contains(got, "hunter2") {

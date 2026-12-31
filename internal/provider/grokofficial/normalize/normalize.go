@@ -189,7 +189,8 @@ var (
 	chatRe  = regexp.MustCompile(`^[a-z0-9]{4,24}$`)
 	runRe   = regexp.MustCompile(`^[a-z0-9]{8,40}$`)
 
-	manyLines = regexp.MustCompile(`\n[ \t]*\n(?:[ \t]*\n)+`)
+	// manyLines are empty lines in a row, whatever kind of space they are made of.
+	manyLines = regexp.MustCompile(`\n[\p{Zs}\t]*\n(?:[\p{Zs}\t]*\n)+`)
 )
 
 // ErrAgentKey says what an agent's Semper id must look like.

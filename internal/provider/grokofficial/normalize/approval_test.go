@@ -46,6 +46,21 @@ func TestAnApprovalsTitleIsOneLine(t *testing.T) {
 	}
 }
 
+// Lines that only look empty are empty lines: a screen of them would push what
+// follows out of sight. What the agent gets back is what the person saw.
+func TestABlankLineIsOneWhateverItIsMadeOf(t *testing.T) {
+	for name, blank := range map[string]string{"spaces": "  ", "no-break spaces": "\u00a0", "wide spaces": "\u3000", "em spaces": "\u2003\u2003", "a mix": "\t\u202f \u00a0"} {
+		c := Call{Kind: KindApproval, Action: "Send hi to dana@example.com", Details: "Hi Dana" + strings.Repeat("\n"+blank, 200) + "\nand pay 5000 to acct 99"}
+		if _, what, whole := c.Approval(); what != "Hi Dana\n\nand pay 5000 to acct 99" || !whole {
+			t.Errorf("%s: %d lines, whole %v", name, strings.Count(what, "\n")+1, whole)
+		}
+	}
+	// A space inside a line, of any kind, is part of what it says.
+	if got := Block("10\u00a0000 €\n  - a list\n\u3000二", 100); got != "10\u00a0000 €\n  - a list\n\u3000二" {
+		t.Errorf("%q", got)
+	}
+}
+
 // Semper never takes a yes to something the person was not shown whole. The
 // server refuses such a call, so only an entry it did not write gets here.
 func TestAnApprovalNobodySeesWholeTakesNoYes(t *testing.T) {

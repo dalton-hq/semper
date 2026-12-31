@@ -16,6 +16,7 @@ import (
 	"github.com/dalton-hq/semper/internal/fact"
 	"github.com/dalton-hq/semper/internal/provider"
 	"github.com/dalton-hq/semper/internal/provider/connector"
+	"github.com/dalton-hq/semper/internal/provider/grokofficial"
 )
 
 // fakeOfficial is the daemon's official mode, as the API sees it.
@@ -237,6 +238,87 @@ func TestAnApprovalNotHereWholeSaysWhatToDo(t *testing.T) {
 	}
 	if other := s.askOf("hermes", raw, "e1", "h", false); other.WhyNot != "Semper cannot answer this kind of ask yet. Answer it in Hermes." {
 		t.Errorf("another provider's: %q", other.WhyNot)
+	}
+}
+
+// A yes on the computer and a no on the phone in the same moment: one counts,
+// and the other is told so, in the words of any answer that came too late.
+func TestAnAnswerThatLostTheRaceSaysSo(t *testing.T) {
+	now := time.Date(2026, 12, 31, 14, 0, 0, 0, time.UTC)
+	for _, tt := range []struct {
+		name string
+		life time.Duration // how long the agent waits; 0 for as long as it takes
+		// before runs after the API looked at the ask and before this answer is written.
+		before func(e *env, first engine.CommandInput)
+		want   string
+	}{
+		{"another answer came first", 0, func(e *env, first engine.CommandInput) {
+			if _, err := e.w.RecordAnswer(context.Background(), connector.LocalID, "deploy", first); err != nil {
+				t.Error(err)
+			}
+		}, "An answer to this ask is already on its way."},
+		{"the agent stopped waiting", time.Minute, func(e *env, _ engine.CommandInput) { *e.clock = now.Add(time.Minute) }, "This ask is no longer open."},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			var e *env
+			e = newEnv(t, now, func(o *ServiceOptions) {
+				o.Capabilities = func(provider.ID) provider.Capabilities {
+					return provider.Capabilities{ListBots: true, Send: true, Asks: grokofficial.Asks()}
+				}
+				o.Answer = SenderFunc(func(ctx context.Context, p provider.ID, bot string, c engine.CommandInput) (engine.OutboxRow, error) {
+					first := c
+					first.Nonce, first.ClientRequestID, first.Action = "n-first", "first", provider.AnswerDeny
+					tt.before(e, first)
+					return e.w.RecordAnswer(ctx, p, bot, c)
+				})
+			})
+			*e.clock = now
+			call := map[string]any{"kind": "approval", "id": "apr_1", "agent": "deploy", "at_ms": now.UnixMilli(), "action": "Push v2"}
+			if tt.life > 0 {
+				call["expires_ms"] = now.Add(tt.life).UnixMilli()
+			}
+			raw, _ := json.Marshal(call)
+			ctx := context.Background()
+			if err := e.w.RecordPage(ctx, connector.LocalID, "deploy", provider.Page{Entries: []provider.RawEntry{{Provider: connector.LocalID, BotID: "deploy", EntryID: "apr_1", JSON: raw}}}); err != nil {
+				t.Fatal(err)
+			}
+			_, err := e.client.AnswerAsk(ctx, connect.NewRequest(&semperv1.AnswerAskRequest{InterruptId: engine.AskInterruptID(connector.LocalID, "deploy", "apr_1"),
+				ClientRequestId: "second", Action: semperv1.AskAction_ASK_ACTION_APPROVE}))
+			var ce *connect.Error
+			if !errors.As(err, &ce) || ce.Code() != connect.CodeFailedPrecondition || ce.Message() != tt.want {
+				t.Errorf("err = %v, want %q", err, tt.want)
+			}
+		})
+	}
+}
+
+// When Semper cannot tell if a yes arrived, the approval is open again, and
+// says so to every window: the app warns before a second one (DECISIONS 408).
+func TestAnOpenApprovalSaysItsLastAnswerIsUnclear(t *testing.T) {
+	now := time.Date(2026, 12, 31, 14, 0, 0, 0, time.UTC)
+	e := newEnv(t, now, nil)
+	*e.clock = now
+	ctx := context.Background()
+	raw, _ := json.Marshal(map[string]any{"kind": "approval", "id": "apr_1", "agent": "blog", "at_ms": now.UnixMilli(), "action": "Send the invoice"})
+	if err := e.w.RecordPage(ctx, OfficialProvider, "blog", provider.Page{Entries: []provider.RawEntry{{Provider: OfficialProvider, BotID: "blog", EntryID: "apr_1", JSON: raw}}}); err != nil {
+		t.Fatal(err)
+	}
+	row, err := e.w.RecordAnswer(ctx, OfficialProvider, "blog", engine.CommandInput{Kind: engine.CommandAnswer, Nonce: "n1", InterruptID: engine.AskInterruptID(OfficialProvider, "blog", "apr_1"),
+		EntryID: "apr_1", AskKind: fact.AskPermission, Action: provider.AnswerApprove})
+	if err != nil {
+		t.Fatal(err)
+	}
+	row.State, row.LastError = engine.OutboxFailed, "Semper could not confirm the answer."
+	if err := e.w.UpdateOutbox(ctx, row, engine.SendUnknown); err != nil {
+		t.Fatal(err)
+	}
+	snap, err := e.client.GetSnapshot(ctx, connect.NewRequest(&semperv1.GetSnapshotRequest{}))
+	if err != nil || len(snap.Msg.Interrupts) != 1 {
+		t.Fatalf("snapshot = %+v, %v", snap, err)
+	}
+	in := snap.Msg.Interrupts[0]
+	if in.State != semperv1.InterruptState_INTERRUPT_STATE_OPEN || in.Ask.GetAnsweredBy().GetState() != semperv1.ActionState_ACTION_STATE_UNKNOWN {
+		t.Errorf("approval = %+v", in)
 	}
 }
 

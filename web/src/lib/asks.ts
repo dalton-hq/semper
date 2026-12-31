@@ -17,8 +17,9 @@ import {
   type DraftEditSchema,
   type Interrupt,
 } from "../gen/semper/v1/semper_pb";
+import { providerOf } from "./handoff";
 import { pickForm, type PickForm, type StepPicks } from "./picks";
-import { NOTE_HELD } from "./official";
+import { NOTE_HELD, isReported } from "./official";
 import { toDate } from "./proto";
 import { clock } from "./time";
 
@@ -280,7 +281,7 @@ export function askView({ ask, interrupt, local, readAt, provider }: ViewInput):
         // any read already on its way, so a read that ends in the same millisecond still counts.
         const checked = readAt >= local.at.getTime() && open && !interrupt.pending && !answered && !skipped;
         if (!checked) return { kind: "unknown", line: `Semper could not confirm. Check in ${provider} before answering again.` };
-        return actionsView(live, provider, "Semper could not confirm your last answer, and the ask is still open. You can answer again.");
+        return actionsView(live, provider, unclearNote(interrupt));
       }
       case "rejected":
         if (open && !answered && !skipped) return actionsView(live, provider, `Not answered: ${clean(local.error) || `${provider} refused it`}.`);
@@ -306,8 +307,20 @@ export function askView({ ask, interrupt, local, readAt, provider }: ViewInput):
   // Your answer reached the provider, which no longer had the ask: it says so, never that it was answered (DECISIONS 286).
   if (!open && by?.gone) return { kind: "done", line: by.gone, mine: false };
   if (!open) return { kind: "closed" };
-  const note = pendingPhase === "rejected" && pending ? `Not answered: ${clean(pending.error) || `${provider} refused it`}.` : "";
-  return actionsView(live, provider, note);
+  if (pendingPhase === "rejected" && pending) return actionsView(live, provider, `Not answered: ${clean(pending.error) || `${provider} refused it`}.`);
+  // The answer was from another window, or from this one before a reload.
+  return actionsView(live, provider, by?.state === ActionState.UNKNOWN ? unclearNote(interrupt) : "");
+}
+
+/**
+ * Over the answers, when Semper could not tell if your last one arrived. An
+ * agent that reports to Semper asks only here, so that its ask is still open
+ * says nothing of what the agent got, and the same yes twice could do a thing
+ * twice.
+ */
+function unclearNote(interrupt: Interrupt): string {
+  if (isReported(providerOf(interrupt.botKey))) return "Semper cannot tell if your last answer arrived. Check what the agent did before you answer again.";
+  return "Semper could not confirm your last answer, and the ask is still open. You can answer again.";
 }
 
 /** Where a command came from, in words (DECISIONS 207); empty when Semper does not know. */

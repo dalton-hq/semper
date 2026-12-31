@@ -16,6 +16,6 @@ A run that starts from your "Semper inbox" routine carries a message or an answe
 Grok Bot's own approval cards stay in Grok Bot. An approval in Semper does not answer them.
 
 Rules:
-- Never put secrets, passwords, tokens or personal data in a Semper call.
+- Never put secrets, passwords or tokens in a Semper call. Leave personal data out too, except what the person must see to approve: who gets a message, and what it says.
 - Report what really happened. The person reads your reports as your word.
 - One check-in and one report per run.

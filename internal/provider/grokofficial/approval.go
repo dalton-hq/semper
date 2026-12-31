@@ -55,7 +55,9 @@ func Decision(action string) string {
 }
 
 // Said is a decision on c in the person's voice, with the words they wrote
-// with a no. Only Approved ever reads as a yes.
+// with a no. Only Approved ever reads as a yes. The same yes can reach the
+// agent twice, when Semper could not tell if the first one did and the person
+// answered again, so it says that it is good for one time.
 func Said(decision string, c normalize.Call, words string) string {
 	action, what, _ := c.Approval()
 	it := "“" + action + "”"
@@ -65,7 +67,7 @@ func Said(decision string, c normalize.Call, words string) string {
 		if what != "" {
 			exactly += ", as written in details"
 		}
-		return "I approved this in Semper: " + it + ". " + exactly + ", once, and nothing more. If anything about it has to change, call semper_ask_approval again first."
+		return "I approved this in Semper: " + it + ". " + exactly + ", once, and nothing more. If you already did it for this ask_id, do not do it again. If anything about it has to change, call semper_ask_approval again first."
 	case Denied:
 		s := "I denied this in Semper: " + it + ". Do not do it."
 		if words != "" {

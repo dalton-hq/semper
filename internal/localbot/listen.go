@@ -162,7 +162,7 @@ func input(items []Item, before []official.Line) string {
 	var words []string
 	for _, it := range items {
 		if it.Kind == "answer" && it.Question != "" {
-			words = append(words, fmt.Sprintf("Your question: %s\nMy answer: %s", it.Question, it.Text))
+			words = append(words, fmt.Sprintf("Your question: %s\nMy answer: %s", it.Question, it.Text)+it.DetailLines())
 		} else {
 			words = append(words, it.Text)
 		}

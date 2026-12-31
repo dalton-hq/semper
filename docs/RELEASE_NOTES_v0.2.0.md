@@ -8,7 +8,7 @@ A Grok bot can now ask for your approval in Semper before it acts. You see exact
 - **The app, 0.1.0** - Run the [install command](#get-it) once, or download the new version below. From then on the app updates itself.
 - **The `semper` command** - Run `semper update`.
 
-**Then, for Grok Bot:** copy the skill again in Settings, Connections, Grok Bot, and ask one bot to save it over the old one. Your bots share it, and your routines work as they are. If a bot does not find `semper_ask_approval`, remove the Semper connector in Grok Bot and add it again with the same address and key.
+**Then, for Grok Bot:** copy the skill again in Settings, Connections, Grok Bot, and ask one bot to save it over the old one. Your bots share it, and your routines work as they are. If a bot does not find `semper_ask_approval`, remove the Semper connector in Grok Bot and add it again, with the same address and key. Semper showed the key only once: if you did not keep it, click **Make a new key** in the same place and paste that one.
 
 ## What is new
 
