@@ -7,6 +7,7 @@
 import { create } from "@bufbuild/protobuf";
 import { timestampFromDate } from "@bufbuild/protobuf/wkt";
 import { HandoffKind, HandoffSchema, MessageRole, SendState, type HandedOff, type Handoff, type Interrupt, type Message, type Output, type Run, type Suggestion } from "../gen/semper/v1/semper_pb";
+import { detailWords } from "./askBatch";
 import type { Citation, CitedFrom, HandoffSourceKind } from "./citations";
 import { providerOf } from "./handoff";
 import type { ReplyTo } from "./replies";
@@ -206,7 +207,7 @@ export function outputSource(bot: SourceBot, o: Output): SendSource {
 export function askSource(bot: SourceBot, it: Interrupt): SendSource {
   const prompt = it.ask?.prompt.trim() ?? "";
   const title = it.title.trim();
-  const details = (it.ask?.details.length ? it.ask.details : it.details).map((d) => `${d.key}: ${d.value}`);
+  const details = (it.ask?.details.length ? it.ask.details : it.details).map((d) => `${detailWords(d.key)}: ${d.value}`);
   const text = [title, prompt && prompt !== title ? prompt : "", details.join("\n")].filter((x) => x !== "").join("\n\n");
   return {
     kind: "ask",

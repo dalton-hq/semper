@@ -56,7 +56,7 @@ func TestServeCommandAndConnectorURL(t *testing.T) {
 
 func TestSkillAndLines(t *testing.T) {
 	s := Skill()
-	for _, want := range []string{"semper_checkin", "semper_answers", "semper_ask", "semper_report", "semper_suggest", "Never put secrets"} {
+	for _, want := range []string{"semper_checkin", "semper_answers", "semper_ask", "semper_ask_approval", "semper_report", "semper_suggest", "Never put secrets"} {
 		if !strings.Contains(s, want) {
 			t.Errorf("skill lacks %q", want)
 		}

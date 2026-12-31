@@ -13,3 +13,5 @@
 {"kind":"teleport","id":"x1","agent":"blog","at_ms":1794730700000}
 {"kind":"suggest","id":"s1","agent":"blog","at_ms":1794730800000,"tasks":[{"title":"Write the launch post","why":"The draft is half done"},{"title":"Fix the flaky test"}]}
 {"kind":"suggest","id":"s2","agent":"blog","at_ms":1794730800000,"tasks":[{"title":"<b>Bold</b> \u001b[31mred\u001b[0m","why":"text\u0007 only"},{"title":"   "},{"title":"One"},{"title":"Two"},{"title":"Three"},{"title":"Four"},{"title":"Five"},{"title":"Six"}]}
+{"kind":"approval","id":"v1","agent":"blog","at_ms":1794730900000,"action":"Send the March invoice to dana@example.com","details":"Subject: Invoice 114\r\n\r\n\r\nHi Dana, the March invoice is attached: $1,200, due 30 April.","urgency":"high"}
+{"kind":"approval","id":"v2","agent":"blog","at_ms":1794730900000,"action":" Post the update\n\n\n\n  and \u001b[31mdelete\u001b[0m the old repo ","urgency":"whenever"}

@@ -69,7 +69,7 @@ semper bot take-back shop "$id"
 ```
 
 - `--no-wait` prints the question's id and ends. `--within` is when the question stops mattering: it then leaves your Inbox by itself. `--urgent` puts it first and notifies you at once.
-- `answers` waits for up to the time you give and prints a JSON list, each with its `kind` (`answer` or `message`), `ask_id`, `question` and `text`. Each comes once, so keep it. `[]` means that nothing came. When the app that waits is gone, it stops, and the answer waits for the next one that asks.
+- `answers` waits for up to the time you give and prints a JSON list, each with its `kind` (`answer` or `message`), `ask_id`, `question` and `text`. When an agent under the same name [asked for your approval](#a-coding-agent), it also has the `decision`, and `details`: exactly what you decided on. Each comes once, so keep it. `[]` means that nothing came. When the app that waits is gone, it stops, and the answer waits for the next one that asks.
 - `take-back` ends a question that was decided in the app itself. An answer you gave before that still comes with `answers`.
 
 You do not have to write this yourself: [give your coding agent the prompt](#let-your-coding-agent-do-it).
@@ -123,7 +123,9 @@ Any other agent takes this in its MCP settings, with the full path of your own c
 { "mcpServers": { "semper": { "command": "/Users/you/.semper/bin/semper", "args": ["bot", "mcp"] } } }
 ```
 
-It gets the same five tools as every agent that reports to Semper ([the tools](CONNECTOR.md#the-tools-agents-call)): check in, report, ask you, read your answers, suggest tasks. A sixth, `semper_take_back`, ends a question it asked that needs no answer any more. `semper_answers` takes `wait`, up to 50 seconds, so the agent can wait for you without asking again and again. A question can end at a time of its own, with `expires_in`.
+It gets the same tools as every agent that reports to Semper ([the tools](CONNECTOR.md#the-tools-agents-call)): check in, report, ask you, ask for your approval, read your answers, suggest tasks. One more, `semper_take_back`, ends a question it asked that needs no answer any more. `semper_answers` takes `wait`, up to 50 seconds, so the agent can wait for you without asking again and again. A question can end at a time of its own, with `expires_in`.
+
+**Before it does something, it can ask for your approval.** Tell it when: "Ask for my approval in Semper before you deploy or delete anything." You see what it wants to do and all of it, and approve or deny. The answer it reads has a `decision`, and only `approved` is a yes. No answer, a request you dismissed and one that ended are not. It asks because you tell it to: Semper does not stop an agent that does not ask.
 
 What the agent may do on your computer stays in its own settings. Semper shows what it tells it, not every step.
 
@@ -233,4 +235,4 @@ A bot in the cloud or on another computer comes in through the connector, with a
 
 ## What was tried
 
-Shell scripts, the Python and TypeScript above, an app that dies while it waits, a command that answers and an MCP client, on macOS, by hand and in `make lab-test`. In a terminal: Ctrl-C, `kill`, a closed window, `| head -1` and a killed script around a question. With Semper closed: a script that works, one that fails, a report on its own, a deadline met and one missed, a full disk, a folder that cannot be written, 500 runs that waited, and Semper killed three times while it read them. `semper connect` was tried with stand-ins for the six tools. Not yet: a real Claude Code, Codex or Ollama behind `semper bot`, and Windows.
+Shell scripts, the Python and TypeScript above, an app that dies while it waits, a command that answers and an MCP client, on macOS, by hand and in `make lab-test`. In a terminal: Ctrl-C, `kill`, a closed window, `| head -1` and a killed script around a question. With Semper closed: a script that works, one that fails, a report on its own, a deadline met and one missed, a full disk, a folder that cannot be written, 500 runs that waited, and Semper killed three times while it read them. `semper connect` was tried with stand-ins for the six agent apps. Not yet: a real Claude Code, Codex or Ollama behind `semper bot`, and Windows.

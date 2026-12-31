@@ -58,7 +58,7 @@
       "inbound": [
         {
           "address": "127.0.0.1:7725/mcp",
-          "who": "Grok Bot's agents, through Grok Bot's custom connector and your Tailscale (tailscale serve --bg 7725, which you run). They call semper_checkin, semper_report, semper_ask, semper_answers, semper_suggest. Semper runs nothing they send: each call is kept as text.",
+          "who": "Grok Bot's agents, through Grok Bot's custom connector and your Tailscale (tailscale serve --bg 7725, which you run). They call semper_checkin, semper_report, semper_ask, semper_ask_approval, semper_answers, semper_suggest. Semper runs nothing they send: each call is kept as text.",
           "key": "Each call needs the installation's key (Authorization: Bearer semper_mcp_…), and a call a browser makes is refused."
         }
       ],
@@ -276,7 +276,7 @@
       "inbound": [
         {
           "address": "127.0.0.1:7725/mcp/duet",
-          "who": "Claude Duet, through Semper's own Cloudflare tunnel (Cloudflare ends TLS and can read the connector's traffic), your address on the Semper relay, your own Tailscale Funnel (tailscale funnel --bg 7725, which you run), or your own address (a tunnel you run, such as cloudflared tunnel --url http://127.0.0.1:7725). With your own address, TLS does not end on this computer: whatever runs the address can read the connector's traffic. They call semper_checkin, semper_report, semper_ask, semper_answers, semper_suggest. Semper runs nothing they send: each call is kept as text.",
+          "who": "Claude Duet, through Semper's own Cloudflare tunnel (Cloudflare ends TLS and can read the connector's traffic), your address on the Semper relay, your own Tailscale Funnel (tailscale funnel --bg 7725, which you run), or your own address (a tunnel you run, such as cloudflared tunnel --url http://127.0.0.1:7725). With your own address, TLS does not end on this computer: whatever runs the address can read the connector's traffic. They call semper_checkin, semper_report, semper_ask, semper_ask_approval, semper_answers, semper_suggest. Semper runs nothing they send: each call is kept as text.",
           "key": "Each call needs an access token Semper issued for Claude Duet, and a call a browser makes is refused."
         },
         {
@@ -418,7 +418,7 @@
       "inbound": [
         {
           "address": "127.0.0.1:7725/mcp/dots",
-          "who": "ChatGPT, through Semper's own Cloudflare tunnel (Cloudflare ends TLS and can read the connector's traffic), your address on the Semper relay, your own Tailscale Funnel (tailscale funnel --bg 7725, which you run), or your own address (a tunnel you run, such as cloudflared tunnel --url http://127.0.0.1:7725). With your own address, TLS does not end on this computer: whatever runs the address can read the connector's traffic. They call semper_checkin, semper_report, semper_ask, semper_answers, semper_suggest. Semper runs nothing they send: each call is kept as text.",
+          "who": "ChatGPT, through Semper's own Cloudflare tunnel (Cloudflare ends TLS and can read the connector's traffic), your address on the Semper relay, your own Tailscale Funnel (tailscale funnel --bg 7725, which you run), or your own address (a tunnel you run, such as cloudflared tunnel --url http://127.0.0.1:7725). With your own address, TLS does not end on this computer: whatever runs the address can read the connector's traffic. They call semper_checkin, semper_report, semper_ask, semper_ask_approval, semper_answers, semper_suggest. Semper runs nothing they send: each call is kept as text.",
           "key": "Each call needs an access token Semper issued for OpenAI dots, and a call a browser makes is refused."
         },
         {
@@ -519,7 +519,7 @@
       "inbound": [
         {
           "address": "127.0.0.1:7725/mcp/muse",
-          "who": "Muse, through Semper's own Cloudflare tunnel (Cloudflare ends TLS and can read the connector's traffic), your address on the Semper relay, your own Tailscale Funnel (tailscale funnel --bg 7725, which you run), or your own address (a tunnel you run, such as cloudflared tunnel --url http://127.0.0.1:7725). With your own address, TLS does not end on this computer: whatever runs the address can read the connector's traffic. They call semper_checkin, semper_report, semper_ask, semper_answers, semper_suggest. Semper runs nothing they send: each call is kept as text.",
+          "who": "Muse, through Semper's own Cloudflare tunnel (Cloudflare ends TLS and can read the connector's traffic), your address on the Semper relay, your own Tailscale Funnel (tailscale funnel --bg 7725, which you run), or your own address (a tunnel you run, such as cloudflared tunnel --url http://127.0.0.1:7725). With your own address, TLS does not end on this computer: whatever runs the address can read the connector's traffic. They call semper_checkin, semper_report, semper_ask, semper_ask_approval, semper_answers, semper_suggest. Semper runs nothing they send: each call is kept as text.",
           "key": "Each call needs an access token Semper issued for Meta Muse, and a call a browser makes is refused."
         },
         {
@@ -604,7 +604,7 @@
       "inbound": [
         {
           "address": "127.0.0.1:7725/mcp/rakazo",
-          "who": "Rakazo, through Semper's own Cloudflare tunnel (Cloudflare ends TLS and can read the connector's traffic), your address on the Semper relay, your own Tailscale Funnel (tailscale funnel --bg 7725, which you run), or your own address (a tunnel you run, such as cloudflared tunnel --url http://127.0.0.1:7725). With your own address, TLS does not end on this computer: whatever runs the address can read the connector's traffic. They call semper_checkin, semper_report, semper_ask, semper_answers, semper_suggest. Semper runs nothing they send: each call is kept as text. Rakazo also asks whether something waits for a bot you told to watch Semper (events/poll), as often as you picked there. Semper answers yes or no, never with your words.",
+          "who": "Rakazo, through Semper's own Cloudflare tunnel (Cloudflare ends TLS and can read the connector's traffic), your address on the Semper relay, your own Tailscale Funnel (tailscale funnel --bg 7725, which you run), or your own address (a tunnel you run, such as cloudflared tunnel --url http://127.0.0.1:7725). With your own address, TLS does not end on this computer: whatever runs the address can read the connector's traffic. They call semper_checkin, semper_report, semper_ask, semper_ask_approval, semper_answers, semper_suggest. Semper runs nothing they send: each call is kept as text. Rakazo also asks whether something waits for a bot you told to watch Semper (events/poll), as often as you picked there. Semper answers yes or no, never with your words.",
           "key": "Each call needs an access token Semper issued for Rakazo, and a call a browser makes is refused."
         },
         {
@@ -891,7 +891,7 @@
       "inbound": [
         {
           "address": "127.0.0.1:7725/mcp/other",
-          "who": "The MCP agent's platform, through Semper's own Cloudflare tunnel (Cloudflare ends TLS and can read the connector's traffic), your address on the Semper relay, your own Tailscale Funnel (tailscale funnel --bg 7725, which you run), or your own address (a tunnel you run, such as cloudflared tunnel --url http://127.0.0.1:7725). With your own address, TLS does not end on this computer: whatever runs the address can read the connector's traffic. They call semper_checkin, semper_report, semper_ask, semper_answers, semper_suggest. Semper runs nothing they send: each call is kept as text.",
+          "who": "The MCP agent's platform, through Semper's own Cloudflare tunnel (Cloudflare ends TLS and can read the connector's traffic), your address on the Semper relay, your own Tailscale Funnel (tailscale funnel --bg 7725, which you run), or your own address (a tunnel you run, such as cloudflared tunnel --url http://127.0.0.1:7725). With your own address, TLS does not end on this computer: whatever runs the address can read the connector's traffic. They call semper_checkin, semper_report, semper_ask, semper_ask_approval, semper_answers, semper_suggest. Semper runs nothing they send: each call is kept as text.",
           "key": "Each call needs an access token Semper issued for Another MCP agent, and a call a browser makes is refused."
         },
         {

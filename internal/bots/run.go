@@ -740,7 +740,7 @@ func hiddenIn(input json.RawMessage) bool {
 	look = func(v any) bool {
 		switch v := v.(type) {
 		case string:
-			return hidden(v)
+			return fact.Hidden(v)
 		case []any:
 			for _, x := range v {
 				if look(x) {
@@ -749,7 +749,7 @@ func hiddenIn(input json.RawMessage) bool {
 			}
 		case map[string]any:
 			for k, x := range v {
-				if hidden(k) || look(x) {
+				if fact.Hidden(k) || look(x) {
 					return true
 				}
 			}

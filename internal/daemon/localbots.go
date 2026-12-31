@@ -147,8 +147,8 @@ func (l *localBots) Notify(evs []engine.Event) {
 	}
 }
 
-// questions reads a question an agent asked, and whether you can still answer
-// it, for the door of its platform.
+// questions reads a question an agent asked, or an approval, and how it
+// stands, for the door of its platform and for the way back.
 func questions(reader *sql.DB) func(ctx context.Context, p provider.ID, agent, ask string) (official.Question, bool, error) {
 	return func(ctx context.Context, p provider.ID, agent, ask string) (q official.Question, ok bool, err error) {
 		db := api.Steady(reader)
@@ -156,21 +156,18 @@ func questions(reader *sql.DB) func(ctx context.Context, p provider.ID, agent, a
 		if err != nil || !ok {
 			return q, false, err
 		}
-		if err := json.Unmarshal(raw, &q.Call); err != nil {
+		var c normalize.Call
+		if err := json.Unmarshal(raw, &c); err != nil {
 			return q, false, fmt.Errorf("read question %s: %w", ask, err)
 		}
-		if q.Call.Kind != normalize.KindAsk {
+		if c.Kind != normalize.KindAsk && c.Kind != normalize.KindApproval {
 			return q, false, nil
 		}
 		in, ok, err := engine.InterruptByID(ctx, db, engine.AskInterruptID(p, agent, ask))
 		if err != nil || !ok {
 			return q, false, err
 		}
-		switch q.Open = in.Active(); in.State {
-		case engine.IntDismissed, engine.IntExpired:
-			q.Why = in.State
-		}
-		if !q.Open {
+		if q = official.QuestionOf(c, in); !q.Open {
 			q.Answer, q.Answered, err = engine.AnswerTo(ctx, db, p, agent, ask)
 		}
 		return q, err == nil, err

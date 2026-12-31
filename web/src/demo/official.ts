@@ -66,7 +66,8 @@ const DEMO_SKILL = [
   "1. Start with `semper_checkin`.",
   "2. If answers wait, call `semper_answers` and act on them.",
   "3. When the person must decide, call `semper_ask`. It does not wait.",
-  "4. End with `semper_report`.",
+  "4. Before something the person wants to approve first, call `semper_ask_approval`. Do it only once it is approved.",
+  "5. End with `semper_report`.",
   "",
   "Never put secrets, passwords or tokens in a Semper call.",
 ].join("\n");

@@ -37,7 +37,7 @@ func newConnectCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "connect [" + strings.Join(ids, "|") + "]...",
 		Short: "Give Semper's tools to the agents on this computer: Claude Code, Codex and others",
-		Long: `Finds the agent apps on this computer, shows the command that gives each of them Semper's tools, asks, and runs it. The agent can then check in, report and ask you in Semper. No key, no sign-in.
+		Long: `Finds the agent apps on this computer, shows the command that gives each of them Semper's tools, asks, and runs it. The agent can then check in, report, ask you, and ask for your approval in Semper. No key, no sign-in.
 
   semper connect                    looks what is here, and asks for each one
   semper connect claude --yes       without the question

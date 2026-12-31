@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { create } from "@bufbuild/protobuf";
-import { ActionState, ActionStatusSchema, AskAction, AskSchema, InterruptKind, InterruptState, type Interrupt } from "../gen/semper/v1/semper_pb";
+import { ActionState, ActionStatusSchema, AskAction, AskAnsweredBySchema, AskSchema, InterruptKind, InterruptState, type Interrupt } from "../gen/semper/v1/semper_pb";
 import { batchButton, batchable, detailWords, runBatch } from "./askBatch";
 import type { LocalAnswer } from "./asks";
 import { interrupt, today } from "../test/build";
@@ -43,6 +43,13 @@ describe("a run's asks together (DECISIONS 206)", () => {
     expect(runBatch(all, "r1", [mine("b", "holding")]).map((i) => i.id)).toEqual(["a", "b"]);
   });
 
+  it("leaves out one whose last answer Semper could not confirm: that one needs a look first", () => {
+    const unclear = ask("c", YES_NO);
+    unclear.ask!.answeredBy = create(AskAnsweredBySchema, { action: AskAction.APPROVE, state: ActionState.UNKNOWN });
+    expect(runBatch([ask("a", YES_NO), ask("b", YES_NO), unclear], "r1", []).map((i) => i.id)).toEqual(["a", "b"]);
+    expect(runBatch([ask("a", YES_NO), ask("b", YES_NO), ask("c", YES_NO)], "r1", [mine("c", "unknown")]).map((i) => i.id)).toEqual(["a", "b"]);
+  });
+
   it("answers at most 20 at once", () => {
     const many = Array.from({ length: 25 }, (_, i) => ask(`a${i}`, YES_NO));
     expect(runBatch(many, "r1", [])).toHaveLength(20);
@@ -52,6 +59,7 @@ describe("a run's asks together (DECISIONS 206)", () => {
     expect(batchButton(AskAction.APPROVE, 3)).toBe("Approve these 3");
     expect(batchButton(AskAction.DENY, 2)).toBe("Deny these 2");
     expect(detailWords("workingDirectory")).toBe("Folder");
+    expect(detailWords("what")).toBe("What exactly"); // an approval asked for in Semper (DECISIONS 408)
     expect(detailWords("somethingNew")).toBe("somethingNew");
   });
 });

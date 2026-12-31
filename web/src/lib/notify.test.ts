@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { create } from "@bufbuild/protobuf";
 import { timestampFromDate } from "@bufbuild/protobuf/wkt";
-import { ConnectionRequestSchema, ConnectorAddressChangeSchema, DetailSchema, type Interrupt } from "../gen/semper/v1/semper_pb";
+import { AskAction, AskSchema, ConnectionRequestSchema, ConnectorAddressChangeSchema, DetailSchema, type Interrupt } from "../gen/semper/v1/semper_pb";
 import {
   NOTIFY_EVERY_MS,
   NOTIFY_GATHER_MS,
@@ -101,6 +101,21 @@ describe("notifyStep", () => {
     tl.at(61 * S, [a, b, c]);
     expect(tl.notes).toHaveLength(1);
     expect(tl.notes[0]?.note).toEqual({ group: "hermes:social", title: "Social", body: "3 things need you.", path: "/agent/hermes:social", ids: ["a1", "a2", "a3"] });
+  });
+
+  // "Send the invoice to Acme." alone reads as if it did, or as your own job.
+  it("says that an approval asks for one, and leaves a question as it is", () => {
+    const a = ask("social", "a1", { title: "Send the invoice to Acme" });
+    a.ask = create(AskSchema, { kind: "permission", entryId: "apr_1", prompt: a.title, actions: [AskAction.APPROVE, AskAction.DENY, AskAction.CHANGE] });
+    const tl = new Timeline().at(0, []).at(1 * S, [a]).at(1 * S + NOTIFY_GATHER_MS, [a]);
+    expect(tl.notes.map((n) => n.note.body)).toEqual(["Asks for your approval: Send the invoice to Acme."]);
+
+    const q = ask("muninn", "q1", { title: "Which first?" });
+    q.ask = create(AskSchema, { kind: "choice", entryId: "ask_1", prompt: q.title, actions: [AskAction.CHOOSE] });
+    const c = ask("social", "c1", { title: "Allow Gmail" });
+    c.ask = create(AskSchema, { kind: "connect", entryId: "con_1", prompt: c.title, actions: [AskAction.APPROVE, AskAction.SKIP] });
+    const others = new Timeline().at(0, []).at(1 * S, [q, c]).at(1 * S + NOTIFY_GATHER_MS, [q, c]);
+    expect(others.notes.map((n) => n.note.body).sort()).toEqual(["Allow Gmail.", "Which first?"]);
   });
 
   it("says what one item needs and opens its run", () => {

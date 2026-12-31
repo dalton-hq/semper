@@ -224,8 +224,8 @@ func TestReadsForThePollerAndTimers(t *testing.T) {
 		t.Errorf("running runs = %d (%v), want the 2 in the golden projections", len(runs), err)
 	}
 	active, err := ActiveInterruptsAll(ctx, db.Reader())
-	if err != nil || len(active) != 6 {
-		t.Errorf("active interrupts = %d (%v), want the 5 open asks and the question", len(active), err)
+	if err != nil || len(active) != 8 {
+		t.Errorf("active interrupts = %d (%v), want the 5 open asks, the 2 approvals and the question", len(active), err)
 	}
 }
 

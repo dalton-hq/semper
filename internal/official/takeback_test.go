@@ -12,8 +12,8 @@ import (
 )
 
 // Ending a question is for a program the person wrote (DECISIONS 359). A
-// platform's agents keep the five tools the person allowed, word for word:
-// one of them must not make a question vanish before it is read.
+// platform's agents have the same six tools and nothing more: one of them
+// must not make a question, or an approval, vanish before it is read.
 func TestOnlyYourOwnProgramsEndAQuestion(t *testing.T) {
 	h := newHarness(t, Limits{})
 	for path, token := range map[string]string{Path: testKey, "/mcp/duet": "duet-token", "/mcp/dots": "dots-token", "/mcp/muse": "muse-token",
@@ -26,7 +26,7 @@ func TestOnlyYourOwnProgramsEndAQuestion(t *testing.T) {
 		args := map[string]bool{}
 		for _, tool := range res.Tools {
 			names = append(names, tool.Name)
-			if tool.Name != "semper_ask" && tool.Name != "semper_answers" {
+			if tool.Name != "semper_ask" && tool.Name != "semper_ask_approval" && tool.Name != "semper_answers" {
 				continue
 			}
 			var s jsonschema.Schema

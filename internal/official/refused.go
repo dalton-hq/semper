@@ -34,7 +34,7 @@ type TokenWhy interface {
 }
 
 // toolNames are the tools a call may name, in the order they are listed.
-var toolNames = []string{"semper_checkin", "semper_report", "semper_ask", "semper_answers", "semper_suggest", takeBackTool}
+var toolNames = []string{"semper_checkin", "semper_report", "semper_ask", "semper_ask_approval", "semper_answers", "semper_suggest", takeBackTool}
 
 // takeBackTool is only for the person's own programs (DECISIONS 359).
 const takeBackTool = "semper_take_back"
@@ -152,6 +152,7 @@ type agentArg interface{ agentName() string }
 func (in checkinIn) agentName() string  { return in.Agent }
 func (in reportIn) agentName() string   { return in.Agent }
 func (in askIn) agentName() string      { return in.Agent }
+func (in approvalIn) agentName() string { return in.Agent }
 func (in answersIn) agentName() string  { return in.Agent }
 func (in suggestIn) agentName() string  { return in.Agent }
 func (in takeBackIn) agentName() string { return in.Agent }

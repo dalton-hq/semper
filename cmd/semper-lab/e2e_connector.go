@@ -312,7 +312,7 @@ func (e *e2e) connectorMCP(ctx context.Context, c *connectorRun) bool {
 		for _, t := range list.Tools {
 			names = append(names, t.Name)
 		}
-		for _, want := range []string{"semper_checkin", "semper_ask", "semper_answers", "semper_report", "semper_suggest"} {
+		for _, want := range []string{"semper_checkin", "semper_ask", "semper_ask_approval", "semper_answers", "semper_report", "semper_suggest"} {
 			if !slices.Contains(names, want) {
 				return "", fmt.Errorf("the tools are %v, without %s", names, want)
 			}

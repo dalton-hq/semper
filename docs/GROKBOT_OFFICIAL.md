@@ -14,12 +14,13 @@ You get, for every agent that reports:
 - a light that says it is working, from its check-in,
 - each run with its one-line report and what it made,
 - its questions in your Inbox, answered from Semper,
+- its requests for your approval before it does something, with exactly what it will do: you approve or deny in Semper,
 - missed deadlines, from reports that did not come.
 
 You do not get, because only Grok Bot shows them:
 - transcripts: Semper sees what agents report, not what they said or did,
 - agents that never report,
-- Grok Bot's own approval cards, sign-in and secret forms, and drafts. Those stay in Grok Bot, and its notifications cover them.
+- Grok Bot's own approval cards, sign-in and secret forms, and drafts. Those stay in Grok Bot, and its notifications cover them. An approval you give in Semper does not answer one of those cards.
 
 Everything an agent reports is its own word. Semper labels it "reported" and shows it as plain text.
 
@@ -64,6 +65,24 @@ Everything an agent reports is its own word. Semper labels it "reported" and sho
 3. **Optional: paste its share link.** In Grok Bot, click the agent's name, Share, Copy link. Semper then offers "Send it now in Grok Bot" for a message that waits.
 4. **Test it.** Click **Test it** in Semper and ask the agent to run. Semper says when it checks in.
 
+## Approve it in Semper first
+
+An agent can ask for your yes in Semper before it acts. Tell it when, in its instructions or in chat:
+
+> Ask for my approval in Semper before you send, publish, pay, delete or give anyone access.
+
+Its request then comes to your Inbox: what it wants to do, in one line, and under it **What exactly**, whole: the full message, the command, the amount. You pick **Approve once** or **Deny**, or write what to change, which denies this version and sends your words. After the Undo window the answer goes back to the agent, with what you approved. It may do exactly that, once. For anything else it asks again.
+
+No answer is never a yes. If you dismiss the request, the agent hears nothing, and the skill tells it to do nothing without your yes.
+
+**What this does not do:**
+
+- **It does not hold the agent to it.** The agent asks because you and the skill tell it to. Semper cannot stop one that acts without asking. Leave Grok Bot's own approvals on for what must never happen without you.
+- **It does not replace Grok Bot's own cards.** Grok Bot may still show its own card for the same thing, after your yes in Semper. In a run that a routine started, that card [expires after 30 minutes](https://docs.grok.com/grok-bot/approvals-security-and-privacy).
+- **Without the Semper inbox routine it is slow.** Your answer waits in Semper until the agent checks in.
+
+**Connected before Semper 0.2.0?** Copy the skill from Semper again and ask one agent to save it over the old one: every agent then knows how to ask. Your routines work as they are. If an agent does not find `semper_ask_approval`, remove the Semper connector in Grok Bot and add it again, with the same address and key. Did not keep the key? Semper showed it only once: click **Make a new key** in Settings, Connections, Grok Bot, and paste that one. The old key stops working at once. Grok Bot's docs do not say when it reads a connector's tools again.
+
 ## How answers reach an agent
 
 - **With its Semper inbox routine:** after the Undo window, Semper sends your answer or message to the routine, once. Each one starts a run and uses some of your Grok Bot usage. Grok Bot allows 300 routine runs an hour across all routines and 200 per routine; Semper keeps its own sends under that. If Semper cannot tell whether a run started, it does not send again: look in Grok Bot.
@@ -76,6 +95,7 @@ Everything an agent reports is its own word. Semper labels it "reported" and sho
 | `semper_checkin {agent, run_title?}` | the start of every run | shows the agent working and tells it to call `semper_answers` if anything waits or the count failed |
 | `semper_answers {agent}` | right after the check-in | hands over your answers and messages, once each |
 | `semper_ask {agent, question, options?, urgency?}` | when you must decide | puts the question in your Inbox; returns an `ask_id` at once and never waits |
+| `semper_ask_approval {agent, action, details?, urgency?}` | before it does something you want to approve first | puts one thing to approve or deny in your Inbox: `action` in one line, under 280 characters, and all of it in `details`, up to 6,000. Returns an `ask_id` at once and never waits. The answer has a `decision`, `approved` or `denied` |
 | `semper_report {agent, status, summary, links?, deadline?}` | the end of every run | `done`, `failed`, `blocked` (the summary says what it needs) or `working`; one line, under 280 characters |
 | `semper_suggest {agent, tasks: [{title, why, for?}]}` | when you ask it to suggest tasks, or when the next step is for another of your agents (`for`: its name) | puts 1 to 5 tasks under Suggested on its page; **Start** sends one back to it. Nothing starts on its own |
 

@@ -2913,7 +2913,7 @@ a.msg-file:hover {
   margin: 0;
 }
 
-/* What an approval would run or send, whole: long text scrolls, it is never cut. */
+/* What an approval would run or send, whole: long text scrolls, it is never cut, and a line under it says there is more. */
 .ask-details {
   display: grid;
   grid-template-columns: fit-content(40%) 1fr;
@@ -2921,6 +2921,15 @@ a.msg-file:hover {
   max-height: 320px;
   margin: 0;
   overflow-y: auto;
+  font-size: var(--text-sm);
+}
+
+.ask-details[data-all] {
+  max-height: none;
+}
+
+.ask-details-more {
+  align-self: flex-start;
   font-size: var(--text-sm);
 }
 

@@ -16,6 +16,7 @@ import (
 	"github.com/dalton-hq/semper/internal/fact"
 	"github.com/dalton-hq/semper/internal/provider"
 	"github.com/dalton-hq/semper/internal/provider/connector"
+	"github.com/dalton-hq/semper/internal/provider/grokofficial"
 )
 
 // fakeOfficial is the daemon's official mode, as the API sees it.
@@ -185,6 +186,139 @@ func TestOfficialAsksOfferChoiceAndTypedAnswerOnly(t *testing.T) {
 	noOptions, _ := json.Marshal(fact.Ask{Kind: fact.AskChoice, Open: true, Resolvable: true, AllowCustom: true, Title: "What next?"})
 	if got := s.askOf(OfficialProvider, noOptions, "ask_2", "h", false); !slices.Equal(got.Actions, []semperv1.AskAction{semperv1.AskAction_ASK_ACTION_CUSTOM}) {
 		t.Errorf("a question with no options = %v, want a typed answer only", got.Actions)
+	}
+}
+
+// An approval its own program ended says so as well: nobody said no to it
+// (DECISIONS 408). Only the person's own programs take one back.
+func TestAnApprovalTakenBackSaysSo(t *testing.T) {
+	s := NewService(ServiceOptions{})
+	over, _ := json.Marshal(fact.Ask{Kind: fact.AskPermission, Title: "Send the invoice to Acme"})
+	for p, want := range map[provider.ID]bool{connector.LocalID: true, connector.OtherID: true, OfficialProvider: false, "hermes": false} {
+		if got := s.askOf(p, over, "apr_1", "h", false); (got.Status == "taken_back") != want || got.Skipped != want {
+			t.Errorf("%s: status %q, skipped %v, want taken back %v", p, got.Status, got.Skipped, want)
+		}
+	}
+}
+
+// How urgent an agent says its approval is belongs to its Inbox item, never
+// among what a yes would do: with it there, a plain yes or no would look like
+// one with more to read. Another provider's approval may carry an input by
+// that name, and every input shows.
+func TestAnApprovalAskedForInSemperShowsOnlyWhatAYesDoes(t *testing.T) {
+	s := NewService(ServiceOptions{})
+	raw, _ := json.Marshal(fact.Ask{Kind: fact.AskPermission, Open: true, Resolvable: true, Title: "Send the invoice to Acme",
+		Details: []fact.Detail{{Key: "what", Value: "The whole email"}, {Key: "urgency", Value: "high"}}})
+	for p, want := range map[provider.ID][]string{OfficialProvider: {"what"}, connector.DuetID: {"what"}, connector.LocalID: {"what"},
+		"hermes": {"what", "urgency"}, "claude": {"what", "urgency"}} {
+		var got []string
+		for _, d := range s.askOf(p, raw, "apr_1", "h", false).Details {
+			got = append(got, d.Key)
+		}
+		if !slices.Equal(got, want) {
+			t.Errorf("%s: details %v, want %v", p, got, want)
+		}
+	}
+}
+
+// An approval that is not here whole takes no yes, and there is no other app
+// to give one in: the agent asked for it in Semper.
+func TestAnApprovalNotHereWholeSaysWhatToDo(t *testing.T) {
+	answer := SenderFunc(func(context.Context, provider.ID, string, engine.CommandInput) (engine.OutboxRow, error) {
+		return engine.OutboxRow{}, nil
+	})
+	caps := func(provider.ID) provider.Capabilities {
+		return provider.Capabilities{DeepLinks: true, Asks: map[string][]string{fact.AskPermission: {provider.AnswerApprove, provider.AnswerDeny, provider.AnswerChange}}}
+	}
+	s := NewService(ServiceOptions{Answer: answer, Capabilities: caps})
+	raw, _ := json.Marshal(fact.Ask{Kind: fact.AskPermission, Open: true, Title: "Send the invoice to…", Truncated: true})
+	got := s.askOf(OfficialProvider, raw, "apr_1", "h", false)
+	if len(got.Actions) != 0 || got.WhyNot != "This did not arrive whole, so there is nothing to approve. Dismiss it, and tell the agent to ask again." {
+		t.Errorf("actions %v, why %q", got.Actions, got.WhyNot)
+	}
+	if other := s.askOf("hermes", raw, "e1", "h", false); other.WhyNot != "Semper cannot answer this kind of ask yet. Answer it in Hermes." {
+		t.Errorf("another provider's: %q", other.WhyNot)
+	}
+}
+
+// A yes on the computer and a no on the phone in the same moment: one counts,
+// and the other is told so, in the words of any answer that came too late.
+func TestAnAnswerThatLostTheRaceSaysSo(t *testing.T) {
+	now := time.Date(2026, 12, 31, 14, 0, 0, 0, time.UTC)
+	for _, tt := range []struct {
+		name string
+		life time.Duration // how long the agent waits; 0 for as long as it takes
+		// before runs after the API looked at the ask and before this answer is written.
+		before func(e *env, first engine.CommandInput)
+		want   string
+	}{
+		{"another answer came first", 0, func(e *env, first engine.CommandInput) {
+			if _, err := e.w.RecordAnswer(context.Background(), connector.LocalID, "deploy", first); err != nil {
+				t.Error(err)
+			}
+		}, "An answer to this ask is already on its way."},
+		{"the agent stopped waiting", time.Minute, func(e *env, _ engine.CommandInput) { *e.clock = now.Add(time.Minute) }, "This ask is no longer open."},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			var e *env
+			e = newEnv(t, now, func(o *ServiceOptions) {
+				o.Capabilities = func(provider.ID) provider.Capabilities {
+					return provider.Capabilities{ListBots: true, Send: true, Asks: grokofficial.Asks()}
+				}
+				o.Answer = SenderFunc(func(ctx context.Context, p provider.ID, bot string, c engine.CommandInput) (engine.OutboxRow, error) {
+					first := c
+					first.Nonce, first.ClientRequestID, first.Action = "n-first", "first", provider.AnswerDeny
+					tt.before(e, first)
+					return e.w.RecordAnswer(ctx, p, bot, c)
+				})
+			})
+			*e.clock = now
+			call := map[string]any{"kind": "approval", "id": "apr_1", "agent": "deploy", "at_ms": now.UnixMilli(), "action": "Push v2"}
+			if tt.life > 0 {
+				call["expires_ms"] = now.Add(tt.life).UnixMilli()
+			}
+			raw, _ := json.Marshal(call)
+			ctx := context.Background()
+			if err := e.w.RecordPage(ctx, connector.LocalID, "deploy", provider.Page{Entries: []provider.RawEntry{{Provider: connector.LocalID, BotID: "deploy", EntryID: "apr_1", JSON: raw}}}); err != nil {
+				t.Fatal(err)
+			}
+			_, err := e.client.AnswerAsk(ctx, connect.NewRequest(&semperv1.AnswerAskRequest{InterruptId: engine.AskInterruptID(connector.LocalID, "deploy", "apr_1"),
+				ClientRequestId: "second", Action: semperv1.AskAction_ASK_ACTION_APPROVE}))
+			var ce *connect.Error
+			if !errors.As(err, &ce) || ce.Code() != connect.CodeFailedPrecondition || ce.Message() != tt.want {
+				t.Errorf("err = %v, want %q", err, tt.want)
+			}
+		})
+	}
+}
+
+// When Semper cannot tell if a yes arrived, the approval is open again, and
+// says so to every window: the app warns before a second one (DECISIONS 408).
+func TestAnOpenApprovalSaysItsLastAnswerIsUnclear(t *testing.T) {
+	now := time.Date(2026, 12, 31, 14, 0, 0, 0, time.UTC)
+	e := newEnv(t, now, nil)
+	*e.clock = now
+	ctx := context.Background()
+	raw, _ := json.Marshal(map[string]any{"kind": "approval", "id": "apr_1", "agent": "blog", "at_ms": now.UnixMilli(), "action": "Send the invoice"})
+	if err := e.w.RecordPage(ctx, OfficialProvider, "blog", provider.Page{Entries: []provider.RawEntry{{Provider: OfficialProvider, BotID: "blog", EntryID: "apr_1", JSON: raw}}}); err != nil {
+		t.Fatal(err)
+	}
+	row, err := e.w.RecordAnswer(ctx, OfficialProvider, "blog", engine.CommandInput{Kind: engine.CommandAnswer, Nonce: "n1", InterruptID: engine.AskInterruptID(OfficialProvider, "blog", "apr_1"),
+		EntryID: "apr_1", AskKind: fact.AskPermission, Action: provider.AnswerApprove})
+	if err != nil {
+		t.Fatal(err)
+	}
+	row.State, row.LastError = engine.OutboxFailed, "Semper could not confirm the answer."
+	if err := e.w.UpdateOutbox(ctx, row, engine.SendUnknown); err != nil {
+		t.Fatal(err)
+	}
+	snap, err := e.client.GetSnapshot(ctx, connect.NewRequest(&semperv1.GetSnapshotRequest{}))
+	if err != nil || len(snap.Msg.Interrupts) != 1 {
+		t.Fatalf("snapshot = %+v, %v", snap, err)
+	}
+	in := snap.Msg.Interrupts[0]
+	if in.State != semperv1.InterruptState_INTERRUPT_STATE_OPEN || in.Ask.GetAnsweredBy().GetState() != semperv1.ActionState_ACTION_STATE_UNKNOWN {
+		t.Errorf("approval = %+v", in)
 	}
 }
 

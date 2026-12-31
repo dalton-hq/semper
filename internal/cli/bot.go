@@ -417,15 +417,21 @@ With --wait it waits for one to come. With --json each has its kind, its questio
 				enc.SetIndent("", "  ")
 				return enc.Encode(items)
 			}
-			for _, it := range items {
-				fmt.Fprintln(out, it.Text)
-			}
+			printAnswers(out, items)
 			return nil
 		},
 	}
 	cmd.Flags().DurationVar(&wait, "wait", 0, "how long to wait for one, like 10m")
 	cmd.Flags().BoolVar(&asJSON, "json", false, "print them as JSON")
 	return cmd
+}
+
+// printAnswers prints what the person wrote, each on lines of its own, with
+// what an approval was for.
+func printAnswers(out io.Writer, items []localbot.Item) {
+	for _, it := range items {
+		fmt.Fprintln(out, it.Text+it.DetailLines())
+	}
 }
 
 func newBotMCPCmd() *cobra.Command {

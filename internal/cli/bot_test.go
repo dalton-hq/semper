@@ -14,6 +14,7 @@ import (
 
 	"github.com/dalton-hq/semper/internal/kept"
 	"github.com/dalton-hq/semper/internal/localbot"
+	"github.com/dalton-hq/semper/internal/official"
 )
 
 // runBot runs semper bot as a person types it, or as a script with env.
@@ -175,6 +176,18 @@ func TestAnswersStopWaitingForAnAppThatIsGone(t *testing.T) {
 		}
 	case <-time.After(10 * time.Second):
 		t.Fatal("it waits on, and would take the next answer with it")
+	}
+}
+
+// Printed as plain text, an approval's answer still says what it was for.
+func TestAnswersPrintWhatWasApproved(t *testing.T) {
+	var out strings.Builder
+	printAnswers(&out, []localbot.Item{
+		{Item: official.Item{Kind: "message", Text: "Start with GitHub"}},
+		{Item: official.Item{Kind: "answer", Decision: "approved", Question: "Send the invoice", Details: "To: dana@example.com\nHi Dana", Text: "I approved this in Semper: “Send the invoice”."}},
+	})
+	if want := "Start with GitHub\nI approved this in Semper: “Send the invoice”.\nDetails:\n> To: dana@example.com\n> Hi Dana\n"; out.String() != want {
+		t.Errorf("printed %q, want %q", out.String(), want)
 	}
 }
 

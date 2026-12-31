@@ -10,8 +10,8 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/dalton-hq/semper/internal/fact"
 	"github.com/dalton-hq/semper/internal/provider"
+	"github.com/dalton-hq/semper/internal/provider/grokofficial"
 	"github.com/dalton-hq/semper/internal/provider/grokofficial/normalize"
 )
 
@@ -189,11 +189,11 @@ func (a *Adapter) LastWake(key string) WakeResult {
 	return a.lastWake[key]
 }
 
-// Capabilities: a roster and a way back, in words. Asks are the agent's own
-// choices; an answer waits like a message.
+// Capabilities: a roster and a way back. Asks are the agent's own questions,
+// answered in words, and approvals, a yes or a no; an answer waits like a message.
 func (a *Adapter) Capabilities() provider.Capabilities {
 	c := provider.Capabilities{ListBots: true, Send: true,
-		Asks: map[string][]string{fact.AskChoice: {provider.AnswerChoose, provider.AnswerCustom}},
+		Asks: grokofficial.Asks(),
 		Attach: provider.AttachLimits{Name: "An agent that reports to Semper",
 			WhyNot: fmt.Sprintf("Semper holds words only for %s agents until they check in. Send the file in %s.", a.p.Name, a.appName())}}
 	if a.p.Auth == AuthLocal {
@@ -332,13 +332,13 @@ func (a *Adapter) SendStatus(_ context.Context, _, nonce string) (provider.Deliv
 }
 
 // AnswerAsk keeps the answer in Semper (provider.ErrHeld); the outbox then
-// calls Held. The answer is words: an agent's options are its own words.
+// calls Held.
 func (a *Adapter) AnswerAsk(_ context.Context, req provider.AnswerRequest) error {
 	if why := a.StoppedWhy(); why != "" {
 		return provider.Stopped(why)
 	}
-	if req.Action != provider.AnswerChoose && req.Action != provider.AnswerCustom {
-		return fmt.Errorf("%w: an agent that reports to Semper takes answers in words", provider.ErrRefused)
+	if !grokofficial.Takes(req.AskKind, req.Action) {
+		return grokofficial.ErrAnswer
 	}
 	if err := a.known(req.BotID); err != nil {
 		return err
@@ -347,9 +347,7 @@ func (a *Adapter) AnswerAsk(_ context.Context, req provider.AnswerRequest) error
 }
 
 // SettlesOnAccept: no read shows an answer, so Semper taking it closes the ask.
-func (a *Adapter) SettlesOnAccept(_, action string) bool {
-	return action == provider.AnswerChoose || action == provider.AnswerCustom
-}
+func (a *Adapter) SettlesOnAccept(kind, action string) bool { return grokofficial.Takes(kind, action) }
 
 // Format prints the adapter by its platform and agents.
 func (a *Adapter) Format(f fmt.State, _ rune) {

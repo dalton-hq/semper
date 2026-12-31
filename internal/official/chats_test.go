@@ -173,9 +173,10 @@ func TestACallWithoutItsChatIsKeptAndSaysSo(t *testing.T) {
 	s := h.clientAt("/mcp/muse", "muse-token")
 	call(t, s, "semper_checkin", map[string]any{"agent": "scout", "run_title": "Find venues"})
 	for tool, args := range map[string]map[string]any{
-		"semper_report":  {"status": "done", "summary": "Found three."},
-		"semper_ask":     {"question": "Which one?"},
-		"semper_suggest": {"tasks": []map[string]string{{"title": "Book it"}}},
+		"semper_report":       {"status": "done", "summary": "Found three."},
+		"semper_ask":          {"question": "Which one?"},
+		"semper_ask_approval": {"action": "Book it"},
+		"semper_suggest":      {"tasks": []map[string]string{{"title": "Book it"}}},
 	} {
 		args["agent"] = "scout"
 		res, text := call(t, s, tool, args)
@@ -260,15 +261,15 @@ func TestNewWorkGoesToTheChatThatTakesIt(t *testing.T) {
 	}
 }
 
-// Grok Bot's official mode has one inbox for each agent: no chats, and the
-// tools it had.
+// Grok Bot's official mode has one inbox for each agent: no chats, and a
+// report of one line. Only an approval has details: the person decides by them.
 func TestGrokBotHasNoChats(t *testing.T) {
 	h := newHarness(t, Limits{})
 	for name, tool := range listTools(t, h.client(testKey)) {
 		b, _ := json.Marshal(tool.InputSchema)
 		for _, arg := range []string{`"chat"`, `"job"`, `"asked"`, `"details"`} {
-			if strings.Contains(string(b), arg) {
-				t.Errorf("%s on Grok Bot takes %s: %s", name, arg, b)
+			if want := name == "semper_ask_approval" && arg == `"details"`; strings.Contains(string(b), arg) != want {
+				t.Errorf("%s on Grok Bot takes %s: %v, want %v: %s", name, arg, !want, want, b)
 			}
 		}
 	}

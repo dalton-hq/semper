@@ -722,7 +722,7 @@ export function ConnectorSetup({ provider, onClose }: { provider: string; onClos
   return (
     <section className="official-setup" aria-label={`${st.name} setup`}>
       <p className="settings-note">
-        Its agents report here, and ask you things here. {p?.app ? `Its own approvals stay in ${p.app}.` : ""}
+        Its agents report here, and ask you here: a question, or your approval before they act.{p?.app ? ` ${p.app}'s own approval cards stay in ${p.app}.` : ""}
       </p>
       {provider === "mcp-agent" ? (
         <p className="settings-line">

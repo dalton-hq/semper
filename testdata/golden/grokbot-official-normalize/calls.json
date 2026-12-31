@@ -226,3 +226,43 @@
     }
   ]
 }
+{
+  "kind": "bot_message",
+  "entry_id": "v1",
+  "at": "2026-11-15T08:21:40Z",
+  "at_source": "entry",
+  "role": "approval",
+  "text": "Send the March invoice to dana@example.com",
+  "ask": {
+    "kind": "permission",
+    "open": true,
+    "resolvable": true,
+    "title": "Send the March invoice to dana@example.com",
+    "request_id": "v1",
+    "details": [
+      {
+        "key": "what",
+        "value": "Subject: Invoice 114\n\nHi Dana, the March invoice is attached: $1,200, due 30 April."
+      },
+      {
+        "key": "urgency",
+        "value": "high"
+      }
+    ]
+  }
+}
+{
+  "kind": "bot_message",
+  "entry_id": "v2",
+  "at": "2026-11-15T08:21:40Z",
+  "at_source": "entry",
+  "role": "approval",
+  "text": "Post the update and delete the old repo",
+  "ask": {
+    "kind": "permission",
+    "open": true,
+    "resolvable": true,
+    "title": "Post the update and delete the old repo",
+    "request_id": "v2"
+  }
+}

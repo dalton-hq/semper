@@ -350,6 +350,9 @@ func TestAForgottenSessionIsNotSent(t *testing.T) {
 	addr := connmock.Host(s.URL())
 	s.Close()
 	s = mock(t, connmock.Options{Addr: addr})
+	// Only the session is old. A call written to a connection that is just
+	// closing may have run, and Semper says that instead.
+	r.net.CloseIdleConnections()
 	_, err := r.Call(ctx(t), c.ID, "create_issue", json.RawMessage(`{"title":"x"}`))
 	notSent(t, err, "Tracker had closed the connection. Try again.")
 	if len(s.Calls()) != 0 {
