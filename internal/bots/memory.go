@@ -173,7 +173,7 @@ func (rt *Runtime) SetMemory(ctx context.Context, botID, text string, base int64
 		text = ""
 	case utf8.RuneCountInString(text) > maxNotes:
 		return Memory{}, provider.Refused(fmt.Sprintf("Keep it to %s characters: the bot reads all of it in every chat and run.", number(maxNotes)))
-	case hidden(text):
+	case fact.Hidden(text):
 		return Memory{}, provider.Refused("This holds characters nobody can see. Type it instead of pasting it.")
 	case rt.secret(text):
 		return Memory{}, provider.Refused("This looks like it holds a password or a key. Leave it out: the bot gives what it remembers to its model in every chat.")
@@ -307,7 +307,7 @@ func (rt *Runtime) changed(lines, add, remove []string) (next []string, told str
 	switch all := strings.Join(add, "\n"); {
 	case rt.secret(all):
 		return no("Nothing changed: this looks like a password or a key, and your notes never hold one.")
-	case hidden(all):
+	case fact.Hidden(all):
 		return no("Nothing changed: this holds characters nobody can see. Write it again without them.")
 	}
 	next, at, why := slices.Clone(lines), -1, ""

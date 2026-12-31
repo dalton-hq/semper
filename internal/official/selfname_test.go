@@ -69,7 +69,7 @@ func TestTheConnectorTellsTheAgentWhatToDo(t *testing.T) {
 			s := h.clientAt(c.path, c.cred)
 			got := s.InitializeResult().Instructions
 			for _, want := range []string{
-				"semper_checkin", "semper_answers", "semper_ask", "semper_report", "semper_suggest",
+				"semper_checkin", "semper_answers", "semper_ask", "semper_ask_approval", "semper_report", "semper_suggest",
 				"a short name for yourself", "the same every run", "Never send secrets",
 				nextTaskLine,                                                                                 // Keep going's next task waits there (DECISIONS 292)
 				"gives you a chat id", "never in another one", "check in with job", "in asked", "in details", // DECISIONS 334, 335
@@ -98,7 +98,7 @@ func TestTheConnectorTellsTheAgentWhatToDo(t *testing.T) {
 					t.Errorf("semper_checkin's agent says %q, want %q", checkin, want)
 				}
 			}
-			for _, name := range []string{"semper_report", "semper_ask", "semper_answers", "semper_suggest"} {
+			for _, name := range []string{"semper_report", "semper_ask", "semper_ask_approval", "semper_answers", "semper_suggest"} {
 				if d := agentDescription(t, ts[name]); !strings.Contains(d, "check in with") || strings.Contains(d, "Semper id") {
 					t.Errorf("%s's agent says %q", name, d)
 				}
@@ -207,16 +207,17 @@ func TestTwoNamesOnOneConnectionAreTwoAgents(t *testing.T) {
 }
 
 func TestABadNameIsRefusedInOneSentence(t *testing.T) {
-	h := newHarness(t, Limits{PerMinute: 1 << 20, Burst: 1 << 20}) // 96 calls at one instant
+	h := newHarness(t, Limits{PerMinute: 1 << 20, Burst: 1 << 20}) // 180 calls at one instant
 	for _, c := range selfNamed {
 		s := h.clientAt(c.path, c.cred)
 		for _, name := range []string{"", "Planner Bot", "-blog", "blog!", strings.Repeat("b", 49), "блог"} {
 			for tool, args := range map[string]map[string]any{
-				"semper_checkin": {"agent": name},
-				"semper_report":  {"agent": name, "status": "done", "summary": "x"},
-				"semper_ask":     {"agent": name, "question": "q"},
-				"semper_answers": {"agent": name},
-				"semper_suggest": {"agent": name, "tasks": []map[string]string{{"title": "t"}}},
+				"semper_checkin":      {"agent": name},
+				"semper_report":       {"agent": name, "status": "done", "summary": "x"},
+				"semper_ask":          {"agent": name, "question": "q"},
+				"semper_ask_approval": {"agent": name, "action": "a"},
+				"semper_answers":      {"agent": name},
+				"semper_suggest":      {"agent": name, "tasks": []map[string]string{{"title": "t"}}},
 			} {
 				res, text := call(t, s, tool, args)
 				if !res.IsError || text != SelfNameWords {

@@ -286,6 +286,7 @@ func (s *Server) serveTools(t *tools) {
 	mcp.AddTool(srv, toolFor(t.w, "semper_checkin"), logged(t, "semper_checkin", t.checkin))
 	mcp.AddTool(srv, toolFor(t.w, "semper_report"), logged(t, "semper_report", t.report))
 	mcp.AddTool(srv, toolFor(t.w, "semper_ask"), logged(t, "semper_ask", t.ask))
+	mcp.AddTool(srv, toolFor(t.w, "semper_ask_approval"), logged(t, "semper_ask_approval", t.askApproval))
 	mcp.AddTool(srv, toolFor(t.w, "semper_answers"), logged(t, "semper_answers", t.answers))
 	mcp.AddTool(srv, toolFor(t.w, "semper_suggest"), logged(t, "semper_suggest", t.suggest))
 	if t.w.ends {
@@ -317,6 +318,8 @@ func toolFor(w platformWords, name string) *mcp.Tool {
 		t.Title, t.Description, t.InputSchema = "Report", w.reportDescription, inputSchema[reportIn](w, false)
 	case "semper_ask":
 		t.Title, t.Description, t.InputSchema = "Ask a question", w.askDescription, inputSchema[askIn](w, false)
+	case "semper_ask_approval":
+		t.Title, t.Description, t.InputSchema = "Ask for approval", w.approvalDescription, inputSchema[approvalIn](w, false)
 	case "semper_answers":
 		t.Title, t.Description, t.InputSchema = "Get your answers", w.answersDescription, inputSchema[answersIn](w, false)
 	case "semper_suggest":
@@ -631,7 +634,10 @@ func inputSchema[In any](w platformWords, first bool) any {
 		drop("expires_in")
 	}
 	if !w.selfNamed {
-		drop("chat", "job", "asked", "details")
+		drop("chat", "job", "asked")
+		if _, report := any(*new(In)).(reportIn); report {
+			drop("details") // an approval's stays: the person decides by it
+		}
 		return s
 	}
 	agent, chat := w.agentAgain, chatAgain
@@ -677,13 +683,23 @@ type askIn struct {
 	ExpiresIn int `json:"expires_in,omitempty" jsonschema:"seconds until you go on without an answer. The question then ends in Semper by itself. Leave it out to let it wait"`
 }
 
+type approvalIn struct {
+	Agent   string `json:"agent" jsonschema:"your Semper id, exactly as your instructions give it"`
+	Action  string `json:"action" jsonschema:"the one thing you want to do, in one line under 280 characters, with who or what it touches, like Send the March invoice to dana@example.com"`
+	Details string `json:"details,omitempty" jsonschema:"what exactly you will do, in full, up to 6000 characters: the whole message and who gets it, the full command, every change. The person decides by this, and it comes back to you with their answer, so a later run can do exactly this"`
+	Urgency string `json:"urgency,omitempty" jsonschema:"low, normal or high"`
+	Chat    string `json:"chat,omitempty" jsonschema:"the conversation's chat id"`
+	// ExpiresIn: the person's own programs only (DECISIONS 359).
+	ExpiresIn int `json:"expires_in,omitempty" jsonschema:"seconds until it is too late to do it. The approval then ends in Semper by itself, with no yes. Leave it out to let it wait"`
+}
+
 type askOut struct {
 	AskID string `json:"ask_id" jsonschema:"the id of your question: an answer names it"`
 }
 
 type takeBackIn struct {
 	Agent string `json:"agent" jsonschema:"your Semper id, exactly as your instructions give it"`
-	AskID string `json:"ask_id" jsonschema:"the id semper_ask gave you"`
+	AskID string `json:"ask_id" jsonschema:"the id semper_ask or semper_ask_approval gave you"`
 	// Chat is taken and not needed: agents give it in every call.
 	Chat string `json:"chat,omitempty" jsonschema:"the conversation's chat id"`
 }
@@ -703,10 +719,13 @@ type answersIn struct {
 
 // Item is one answer or message handed over by semper_answers.
 type Item struct {
-	Kind     string `json:"kind" jsonschema:"answer, to one of your questions, or message"`
-	AskID    string `json:"ask_id,omitempty" jsonschema:"for an answer: the ask_id semper_ask gave you"`
-	Question string `json:"question,omitempty" jsonschema:"for an answer: your question"`
-	Text     string `json:"text" jsonschema:"what the person wrote"`
+	Kind  string `json:"kind" jsonschema:"answer, to something you asked, or message"`
+	AskID string `json:"ask_id,omitempty" jsonschema:"for an answer: the ask_id you got when you asked"`
+	// Decision and Details are an approval's (DECISIONS 408).
+	Decision string `json:"decision,omitempty" jsonschema:"for an answer to semper_ask_approval: approved or denied. Without approved, do not do it"`
+	Question string `json:"question,omitempty" jsonschema:"for an answer: your question, or the action you asked to do"`
+	Details  string `json:"details,omitempty" jsonschema:"for an answer to semper_ask_approval: what exactly the person decided on"`
+	Text     string `json:"text" jsonschema:"what the person wrote, or their decision in words"`
 	SentAt   string `json:"sent_at" jsonschema:"when they wrote it, RFC 3339"`
 }
 
@@ -980,18 +999,65 @@ func (t *tools) ask(ctx context.Context, _ *mcp.CallToolRequest, in askIn) (*mcp
 		return nil, askOut{}, err
 	}
 	id := t.s.opt.NewID("ask")
-	c := normalize.Call{Kind: normalize.KindAsk, ID: id, Chat: chat, Question: in.Question, Options: in.Options, Urgency: in.Urgency, InApp: in.InApp}
-	if in.ExpiresIn > 0 {
-		c.ExpiresMS = t.s.opt.Now().Add(time.Duration(min(in.ExpiresIn, maxExpiresIn)) * time.Second).UnixMilli()
-	}
+	c := normalize.Call{Kind: normalize.KindAsk, ID: id, Chat: chat, Question: in.Question, Options: in.Options, Urgency: in.Urgency, InApp: in.InApp,
+		ExpiresMS: t.ends(in.ExpiresIn)}
 	if _, err := t.record(ctx, key, roster, c); err != nil {
 		return nil, askOut{}, err
 	}
-	dontWait := " Do not wait for the answer: end this run or go on with other work."
-	if t.w.local {
-		dontWait = ""
+	return text("Asked. Your ask_id is %s.%s %s%s", id, t.dontWait(), t.w.askDone, other),
+		askOut{AskID: id}, nil
+}
+
+// ends is when a question that ends by itself after some seconds does, or 0.
+func (t *tools) ends(seconds int) int64 {
+	if seconds <= 0 {
+		return 0
 	}
-	return text("Asked. Your ask_id is %s.%s %s%s", id, dontWait, t.w.askDone, other),
+	return t.s.opt.Now().Add(time.Duration(min(seconds, maxExpiresIn)) * time.Second).UnixMilli()
+}
+
+func (t *tools) dontWait() string {
+	if t.w.local {
+		return ""
+	}
+	return " Do not wait for the answer: end this run or go on with other work."
+}
+
+// approvalID starts the id of every approval, and of nothing else.
+const approvalID = "apr"
+
+// askApproval asks for a yes before the agent does one thing (DECISIONS 408).
+// The person decides by what they read, so what they could not read whole, or
+// not see, is refused before it is asked.
+func (t *tools) askApproval(ctx context.Context, _ *mcp.CallToolRequest, in approvalIn) (*mcp.CallToolResult, askOut, error) {
+	key, roster, err := t.agent(in.Agent)
+	if err != nil {
+		return nil, askOut{}, err
+	}
+	lines := strings.NewReplacer("\r\n", "\n")
+	action, details := lines.Replace(in.Action), lines.Replace(in.Details)
+	switch {
+	case strings.TrimSpace(action) == "":
+		return nil, askOut{}, errors.New("action is empty: say in one line what you want to do")
+	case tooLong(action, normalize.MaxAction):
+		return nil, askOut{}, fmt.Errorf("action is longer than %d characters: say it in one line, and the rest in details", normalize.MaxAction)
+	case tooLong(details, normalize.MaxDetails):
+		return nil, askOut{}, fmt.Errorf("details is longer than %d characters: the person must be able to read all of it, so ask for less at once", normalize.MaxDetails)
+	case fact.Hidden(action) || fact.Hidden(details):
+		return nil, askOut{}, errors.New("this holds characters nobody can see, so the person could not tell what they approve: write it again without them")
+	case in.Urgency != "" && !slices.Contains(normalize.Urgencies, in.Urgency):
+		return nil, askOut{}, errors.New("urgency must be low, normal or high")
+	}
+	chat, other, err := t.chatOf(ctx, key, in.Chat)
+	if err != nil {
+		return nil, askOut{}, err
+	}
+	id := t.s.opt.NewID(approvalID)
+	c := normalize.Call{Kind: normalize.KindApproval, ID: id, Chat: chat, Action: action, Details: details, Urgency: in.Urgency, ExpiresMS: t.ends(in.ExpiresIn)}
+	if _, err := t.record(ctx, key, roster, c); err != nil {
+		return nil, askOut{}, err
+	}
+	return text("Asked. Your ask_id is %s. Do not do it yet: only an answer to %s with decision approved lets you.%s %s%s", id, id, t.dontWait(), t.w.askDone, other),
 		askOut{AskID: id}, nil
 }
 
@@ -1118,19 +1184,9 @@ func (t *tools) answers(ctx context.Context, _ *mcp.CallToolRequest, in answersI
 	out := answersOut{Items: []Item{}, Elsewhere: others}
 	var lines []string
 	for _, m := range held {
-		it := Item{Kind: "message", Text: m.Text, SentAt: m.At.UTC().Format(time.RFC3339)}
-		if m.ReplyToID != "" {
-			it.Kind, it.AskID = "answer", m.ReplyToID
-			if q, ok := t.s.opt.Message(ctx, t.p.ID, key, m.ReplyToID); ok {
-				it.Question = q
-			}
-		}
+		it := t.item(ctx, key, m)
 		out.Items = append(out.Items, it)
-		if it.Kind == "answer" {
-			lines = append(lines, fmt.Sprintf("Answer to %s (%q): %s", it.AskID, it.Question, fact.Sanitize(it.Text)))
-		} else {
-			lines = append(lines, "Message: "+fact.Sanitize(it.Text))
-		}
+		lines = append(lines, it.line())
 	}
 	t.s.opt.Logger.Info("mcp call", "platform", t.p.ID, "tool", "answers", "agent", key, "handed", len(held))
 	if len(held) == 0 {
@@ -1142,6 +1198,44 @@ func (t *tools) answers(ctx context.Context, _ *mcp.CallToolRequest, in answersI
 	}
 	return text("From the person, through Semper, oldest first. They are yours now: Semper will not send them again.\n%s%s",
 		strings.Join(lines, "\n"), elsewhereWords(others)), out, nil
+}
+
+// item is one thing the person sent, as the agent gets it.
+func (t *tools) item(ctx context.Context, key string, m engine.MessageRow) Item {
+	it := Item{Kind: "message", Text: m.Text, SentAt: m.At.UTC().Format(time.RFC3339)}
+	if m.ReplyToID == "" {
+		return it
+	}
+	it.Kind, it.AskID = "answer", m.ReplyToID
+	if !strings.HasPrefix(m.ReplyToID, approvalID+"_") {
+		if q, ok := t.s.opt.Message(ctx, t.p.ID, key, m.ReplyToID); ok {
+			it.Question = q
+		}
+		return it
+	}
+	q, ok, err := t.s.question(ctx, t.p.ID, key, m.ReplyToID)
+	if err != nil || !ok {
+		it.Text = "Semper could not read what this answer is for, so it is not a yes. Do not do it. If it still matters, call semper_ask_approval again."
+		return it
+	}
+	it.Decision, it.Text = q.Decision, q.said(m.Text)
+	it.Question, it.Details, _ = q.Call.Approval()
+	return it
+}
+
+// line is an item for a client that hands its model only the text.
+func (it Item) line() string {
+	switch {
+	case it.Kind != "answer":
+		return "Message: " + fact.Sanitize(it.Text)
+	case it.Decision == "":
+		return fmt.Sprintf("Answer to %s (%q): %s", it.AskID, it.Question, fact.Sanitize(it.Text))
+	}
+	s := fmt.Sprintf("Answer to %s, decision %s: %s", it.AskID, it.Decision, fact.Sanitize(it.Text))
+	if it.Details != "" {
+		s += "\nDetails:\n" + it.Details
+	}
+	return s
 }
 
 // pickUp hands what waits for an agent over, once, and writes down that it did.

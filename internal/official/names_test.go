@@ -38,11 +38,12 @@ func TestAnAgentCannotTakeAnothersName(t *testing.T) {
 	}
 	before := len(h.store.Inputs())
 	for tool, args := range map[string]map[string]any{
-		"semper_checkin": {"agent": "scout"},
-		"semper_report":  {"agent": "Scout", "status": "done", "summary": "x"},
-		"semper_ask":     {"agent": "scout", "question": "q"},
-		"semper_answers": {"agent": "scout"},
-		"semper_suggest": {"agent": "scout", "tasks": []map[string]string{{"title": "t"}}},
+		"semper_checkin":      {"agent": "scout"},
+		"semper_report":       {"agent": "Scout", "status": "done", "summary": "x"},
+		"semper_ask":          {"agent": "scout", "question": "q"},
+		"semper_ask_approval": {"agent": "scout", "action": "a"},
+		"semper_answers":      {"agent": "scout"},
+		"semper_suggest":      {"agent": "scout", "tasks": []map[string]string{{"title": "t"}}},
 	} {
 		res, text := call(t, stranger, tool, args)
 		if !res.IsError || !strings.Contains(text, "Another connection to Semper uses the name scout") || !strings.Contains(text, "pick another name") {

@@ -20,6 +20,7 @@ import (
 	"github.com/dalton-hq/semper/internal/portholder"
 	"github.com/dalton-hq/semper/internal/provider"
 	"github.com/dalton-hq/semper/internal/provider/grokofficial"
+	"github.com/dalton-hq/semper/internal/provider/grokofficial/normalize"
 	"github.com/dalton-hq/semper/internal/store"
 	cftunnel "github.com/dalton-hq/semper/internal/tunnel"
 )
@@ -190,6 +191,11 @@ func (c *officialCtl) up(ctx context.Context, st OfficialSettings, key string) e
 	}
 	ao := c.opt.Adapter
 	ao.Version = c.opt.Version
+	question := questions(c.db.Reader())
+	ao.Asked = func(ctx context.Context, agent, ask string) (normalize.Call, bool, error) {
+		q, ok, err := question(ctx, grokofficial.ID, agent, ask)
+		return q.Call, ok, err
+	}
 	adapter, err := grokofficial.New(agents, known, ao)
 	if err != nil {
 		return err

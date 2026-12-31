@@ -22,6 +22,7 @@ import (
 	"github.com/dalton-hq/semper/internal/provider"
 	"github.com/dalton-hq/semper/internal/provider/connector"
 	"github.com/dalton-hq/semper/internal/provider/grokofficial"
+	"github.com/dalton-hq/semper/internal/provider/grokofficial/normalize"
 	"github.com/dalton-hq/semper/internal/secrets"
 )
 
@@ -168,6 +169,16 @@ func newHarness(t *testing.T, limits Limits) *harness {
 			m, ok := h.store.Model().Message(p, agent, entryID)
 			return m.Text, ok
 		},
+		Question: func(_ context.Context, p provider.ID, agent, ask string) (Question, bool, error) {
+			var c normalize.Call
+			for _, x := range callsOf(h.store, p, agent) {
+				if x.ID == ask {
+					c = x
+				}
+			}
+			in, ok := h.store.Model().Interrupt(engine.AskInterruptID(p, agent, ask))
+			return QuestionOf(c, in), ok && c.ID != "", nil
+		},
 		OnNewAgent: func(_ provider.ID, agent string) { h.mu.Lock(); h.newOnes = append(h.newOnes, agent); h.mu.Unlock() },
 		OnPickup: func(p provider.ID, agent string) {
 			h.mu.Lock()
@@ -239,7 +250,7 @@ func TestToolsAreListedWithDescriptions(t *testing.T) {
 			t.Errorf("%s: a description an agent can act on, got %q", tool.Name, tool.Description)
 		}
 	}
-	if strings.Join(names, ",") != "semper_answers,semper_ask,semper_checkin,semper_report,semper_suggest" {
+	if strings.Join(names, ",") != "semper_answers,semper_ask,semper_ask_approval,semper_checkin,semper_report,semper_suggest" {
 		t.Errorf("tools = %v", names)
 	}
 }
@@ -926,7 +937,7 @@ func TestTheToolsSayWhatTheyDo(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := map[string]string{"semper_checkin": "Check in", "semper_report": "Report", "semper_ask": "Ask a question",
-		"semper_answers": "Get your answers", "semper_suggest": "Suggest tasks"}
+		"semper_ask_approval": "Ask for approval", "semper_answers": "Get your answers", "semper_suggest": "Suggest tasks"}
 	for _, tool := range res.Tools {
 		a := tool.Annotations
 		switch {

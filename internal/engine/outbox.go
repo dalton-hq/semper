@@ -299,10 +299,27 @@ func OutboxByNonce(ctx context.Context, q Queryer, nonce string) (OutboxRow, boo
 	return r, err == nil, err
 }
 
+// What the person's answer to an approval reads as, when they typed nothing
+// with it (DECISIONS 408).
+const (
+	WordsApproved = "Approved."
+	WordsDenied   = "Denied."
+)
+
 // AnswerWords is an answer as the person gave it: what they typed, else the
 // options they picked, by value (an agent that reports to Semper offers its
-// options by their words, DECISIONS 175).
+// options by their words, DECISIONS 175). A yes or a no to an approval is
+// said as one, and words typed with a no stand for it.
 func AnswerWords(b AnswerBody) string {
+	switch b.Action {
+	case provider.AnswerApprove:
+		return WordsApproved
+	case provider.AnswerDeny, provider.AnswerChange:
+		if strings.TrimSpace(b.Text) != "" {
+			return b.Text
+		}
+		return WordsDenied
+	}
 	if b.Action == "custom" || len(b.Values) == 0 {
 		return b.Text
 	}

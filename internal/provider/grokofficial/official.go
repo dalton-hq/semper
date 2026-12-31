@@ -21,7 +21,6 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/dalton-hq/semper/internal/fact"
 	"github.com/dalton-hq/semper/internal/provider"
 	"github.com/dalton-hq/semper/internal/provider/grokofficial/normalize"
 	"github.com/dalton-hq/semper/internal/secrets"
@@ -61,6 +60,9 @@ type Options struct {
 	Now      func() time.Time
 	Version  string
 	Limiter  *Limiter
+	// Asked reads what an agent asked, by the ask's id. nil knows none: then
+	// no yes goes out (DECISIONS 408).
+	Asked func(ctx context.Context, agent, ask string) (normalize.Call, bool, error)
 }
 
 // Adapter implements provider.Provider for official mode.
@@ -228,11 +230,11 @@ func (a *Adapter) Knows(key string) bool {
 func (a *Adapter) ID() provider.ID { return ID }
 
 // Capabilities: a roster and a way back. No history to read (reports come
-// through the MCP server), no live state, no verbs. Asks are choices the
-// agent made; an answer goes back as words.
+// through the MCP server), no live state, no verbs. Asks are the agent's own
+// questions, answered in words, and approvals, a yes or a no.
 func (a *Adapter) Capabilities() provider.Capabilities {
 	c := provider.Capabilities{ListBots: true, Send: true, DeepLinks: true,
-		Asks: map[string][]string{fact.AskChoice: {provider.AnswerChoose, provider.AnswerCustom}},
+		Asks: Asks(),
 		Attach: provider.AttachLimits{Name: "A Grok Bot agent that reports to Semper",
 			WhyNot: "In official mode Semper sends Grok Bot words only, through the agent's webhook routine or when it checks in. Send the file in Grok Bot."}}
 	if a.StoppedWhy() != "" { // switched off: no way back is offered (DECISIONS 181)
@@ -368,14 +370,14 @@ func (a *Adapter) SendStatus(_ context.Context, _, nonce string) (provider.Deliv
 }
 
 // AnswerAsk sends the person's answer to the agent's webhook routine, or
-// keeps it in Semper (provider.ErrHeld). The answer is words: the options an
-// agent offers are its own words.
+// keeps it in Semper (provider.ErrHeld). A question's answer is words: the
+// options an agent offers are its own. An approval's is a decision.
 func (a *Adapter) AnswerAsk(ctx context.Context, req provider.AnswerRequest) error {
 	if why := a.StoppedWhy(); why != "" {
 		return provider.Stopped(why)
 	}
-	if req.Action != provider.AnswerChoose && req.Action != provider.AnswerCustom {
-		return fmt.Errorf("%w: an agent that reports to Semper takes answers in words", provider.ErrRefused)
+	if !Takes(req.AskKind, req.Action) {
+		return ErrAnswer
 	}
 	ag, err := a.agent(req.BotID)
 	if err != nil {
@@ -388,7 +390,11 @@ func (a *Adapter) AnswerAsk(ctx context.Context, req provider.AnswerRequest) err
 	if req.Action == provider.AnswerChoose {
 		text = strings.Join(req.Values, ", ")
 	}
-	out := a.post(ctx, ag, Body{Kind: "answer", Text: text, AskID: req.EntryID})
+	body, err := a.answer(ctx, req, text)
+	if err != nil {
+		return err
+	}
+	out := a.post(ctx, ag, body)
 	switch out.Result {
 	case Accepted:
 		return nil
@@ -399,9 +405,7 @@ func (a *Adapter) AnswerAsk(ctx context.Context, req provider.AnswerRequest) err
 }
 
 // SettlesOnAccept: no read shows an answer, so Semper taking it closes the ask.
-func (a *Adapter) SettlesOnAccept(_, action string) bool {
-	return action == provider.AnswerChoose || action == provider.AnswerCustom
-}
+func (a *Adapter) SettlesOnAccept(kind, action string) bool { return Takes(kind, action) }
 
 // Format prints the adapter without its keys.
 func (a *Adapter) Format(f fmt.State, _ rune) {

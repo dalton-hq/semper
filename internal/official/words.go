@@ -23,7 +23,7 @@ const reportDescription = "Call at the end of every run with one line on what yo
 const askDescription = "Ask the person a question through Semper when they must decide, instead of asking in chat. " +
 	"Give the question and, when you can, up to 10 short options; they can always answer in their own words. " +
 	"It returns an ask_id at once and does not wait: end your run or go on with other work. " +
-	"The answer comes as a new run through your Semper inbox routine, or from semper_answers later. Never ask for secrets or passwords here."
+	"The answer comes as a new run through your Semper inbox routine, or from semper_answers later. Never ask for secrets or passwords here. " + yesLine
 
 // askHeldDescription is semper_ask for an agent whose answers wait in
 // Semper (Claude Duet, OpenAI dots, Meta Muse, Rakazo, another MCP agent): no routine.
@@ -31,21 +31,46 @@ const askHeldDescription = "Ask the person a question through Semper when they m
 	"Give the question and, when you can, up to 10 short options; they can always answer in their own words. " +
 	"Set in_app to true when you also wait for them in your own app, such as an approval card there. " +
 	"It returns an ask_id at once and does not wait: end your run or go on with other work. " +
-	"The answer waits in Semper: semper_answers gives it to you in a later run. Never ask for secrets or passwords here."
+	"The answer waits in Semper: semper_answers gives it to you in a later run. Never ask for secrets or passwords here. " + yesLine
 
 // askLocalDescription is semper_ask for a bot on this computer, which may
 // wait for its answer (DECISIONS 354).
 const askLocalDescription = "Ask the person a question through Semper when they must decide, instead of asking in chat. " +
 	"Give the question and, when you can, up to 10 short options; they can always answer in their own words. " +
 	"It returns an ask_id at once. When you cannot go on without the answer, call semper_answers with wait. " +
-	"Otherwise go on with other work or end the run: semper_answers gives it to you later. Never ask for secrets or passwords here."
+	"Otherwise go on with other work or end the run: semper_answers gives it to you later. Never ask for secrets or passwords here. " + yesLine
+
+// yesLine sends an agent that wants a yes to the tool for it.
+const yesLine = "When you want a yes before you do something, call semper_ask_approval instead."
+
+// The words of semper_ask_approval (DECISIONS 408): when to use it, then how
+// the answer comes back, then the rule. The rule is all that holds an agent to
+// the answer: Semper cannot stop it.
+const (
+	approvalWhen = "Ask the person to approve one thing before you do it, through Semper. " +
+		"Use it when they told you to ask first, and before anything that is hard to undo or reaches other people, such as sending, publishing, paying, deleting or giving access, unless they asked you for exactly that. " +
+		"Say what you want to do in action, and all of it in details: the person decides by what they read there. "
+	approvalByRoutine = "It returns an ask_id at once and does not wait: end your run or go on with other work. " +
+		"The answer comes as a new run through your Semper inbox routine, or from semper_answers later. "
+	approvalHeld = "It returns an ask_id at once and does not wait: end your run or go on with other work. " +
+		"The answer waits in Semper: semper_answers gives it to you in a later run. "
+	approvalLocal = "It returns an ask_id at once. When you cannot go on without the answer, call semper_answers with wait. " +
+		"Otherwise go on with other work or end the run: semper_answers gives it to you later. "
+	approvalRule = "Do it only when an answer to that ask_id has decision approved: then exactly what they approved, once. " +
+		"Denied, or no answer, means do not do it. If anything about it changes, ask again. Never put secrets or passwords here."
+)
+
+// ownCards leaves an app's own approval cards to it.
+func ownCards(app string) string {
+	return " It does not replace " + app + "'s own approval cards: the person answers those in " + app + "."
+}
 
 // expiresLine and takeBackLine are for a program of the person's own, which
 // knows when its question stops mattering (DECISIONS 359).
 const (
 	expiresLine = "When the question is about something with a time, give expires_in: it then ends by itself. " +
 		"When it no longer matters, such as when the person decided in your own app, call semper_take_back."
-	takeBackDescription = "Take back a question you asked with semper_ask, when it no longer needs an answer: the person decided somewhere else, or it is out of date. " +
+	takeBackDescription = "Take back what you asked with semper_ask or semper_ask_approval, when it no longer needs an answer: the person decided somewhere else, or it is out of date. " +
 		"It leaves the person's inbox. An answer they gave before that still waits for you in semper_answers."
 )
 
@@ -59,8 +84,10 @@ type platformWords struct {
 	checkinDescription string
 	reportDescription  string
 	askDescription     string
-	answersDescription string
-	askDone            string // after "Asked. Your ask_id is ..."
+	// approvalDescription is semper_ask_approval's (DECISIONS 408).
+	approvalDescription string
+	answersDescription  string
+	askDone             string // after "Asked. Your ask_id is ..."
 	// local: the agent runs on this computer, so it can hold a call open and
 	// say when it goes on without an answer (DECISIONS 354).
 	local bool
@@ -79,10 +106,10 @@ func wordsFor(p connector.Platform) platformWords {
 	switch p.Back {
 	case connector.BackWebhook:
 		return platformWords{instructions: Instructions, checkinDescription: checkinDescription, reportDescription: reportDescription,
-			askDescription: askDescription, answersDescription: answersDescription, askDone: "The answer comes as a new run through your Semper inbox routine, or from semper_answers at the start of a later run."}
+			askDescription: askDescription, approvalDescription: approvalWhen + approvalByRoutine + approvalRule + ownCards(p.App), answersDescription: answersDescription, askDone: "The answer comes as a new run through your Semper inbox routine, or from semper_answers at the start of a later run."}
 	}
 	w := platformWords{instructions: selfInstructions(p), checkinDescription: selfCheckinDescription, reportDescription: reportDescription + " " + detailsLine + " " + nextTaskLine,
-		askDescription: askHeldDescription, answersDescription: answersDescription, askDone: "The answer waits in Semper: call semper_answers at the start of a later run.",
+		askDescription: askHeldDescription, approvalDescription: approvalWhen + approvalHeld + approvalRule, answersDescription: answersDescription, askDone: "The answer waits in Semper: call semper_answers at the start of a later run.",
 		selfNamed: true, agentFirst: agentFirst, agentAgain: agentAgain}
 	if p.Back == connector.BackEvents {
 		w.checkinDescription += " " + subscribeLine
@@ -90,14 +117,16 @@ func wordsFor(p connector.Platform) platformWords {
 	}
 	if p.Auth == connector.AuthLocal {
 		w.local = true
-		w.askDescription = askLocalDescription
+		w.askDescription, w.approvalDescription = askLocalDescription, approvalWhen+approvalLocal+approvalRule
 		w.answersDescription += " " + waitLine
 		w.askDone = "To wait for the answer now, call semper_answers with wait. Otherwise end this run or go on, and call semper_answers at the start of the next one."
 	}
 	if w.ends = p.OwnProgram; w.ends {
 		w.askDescription += " " + expiresLine
+		w.approvalDescription += " " + expiresLine
 	}
 	if p.App != "" {
+		w.approvalDescription += ownCards(p.App)
 		w.reportDescription += " With blocked, set in_app to true when you wait for the person in " + p.App + ", such as an approval card there."
 	}
 	return w
@@ -160,6 +189,7 @@ func selfInstructions(p connector.Platform) string {
 		"The person follows you in Semper, which cannot read your app: say what they asked in asked, and what you did and found in details.",
 		"Every run: semper_checkin first. If answers or messages wait, semper_answers next, and act on them in this run. " +
 			"semper_ask when the person must decide, instead of asking in chat: it does not wait. " +
+			"semper_ask_approval before you do something they want to approve first, or that is hard to undo or reaches other people: do it only when its answer has decision approved. " +
 			"semper_report at the end: done, failed, or blocked with what you need, and what you made, with real https addresses. " +
 			nextTaskLine,
 		"Call semper_suggest only when the person asks you to suggest tasks, or when the next step is work for another of their agents that they told you about: name it in for. The person sends it. Never start a suggested task on your own.",
@@ -184,11 +214,12 @@ const suggestDescription = "Add tasks you could take on next to Suggested in Sem
 
 const answersDescription = "Get the answers and messages the person sent you through Semper, oldest first. " +
 	"Call at the start of every run, right after semper_checkin. Each one is handed to you once: act on it in this run. " +
-	"An answer names the ask_id of your question."
+	"An answer names the ask_id of your question. An answer to semper_ask_approval has a decision: without approved, do not do it."
 
 // Instructions is what Semper's MCP server tells a client when it connects.
 const Instructions = "Semper is the person's inbox for their agents. Report to it: semper_checkin at the start of every run, " +
-	"semper_answers right after, semper_ask when the person must decide, semper_report at the end, " +
+	"semper_answers right after, semper_ask when the person must decide, " +
+	"semper_ask_approval before you do something they want to approve first (do it only when its answer has decision approved), semper_report at the end, " +
 	"and semper_suggest when the person asks you to suggest tasks, or when the next step is for another of their agents. " +
 	"Everything you send is shown to the person as text. Never send secrets, passwords or tokens."
 
@@ -232,6 +263,7 @@ func RoutineMessage(key string) string {
 		AgentLine(key),
 		"Add a routine named Semper inbox that runs when a webhook fires.",
 		"Its instruction: treat the webhook's JSON body as a message from me sent through Semper: kind is message or answer, text is what I wrote, " +
-			"and ask_id names your question when it is an answer. Call semper_checkin, act on it, then call semper_report.",
+			"and ask_id names your question when it is an answer. When it has a decision, it answers semper_ask_approval: question and details say what I decided on. " +
+			"Do exactly that, once, when decision is approved, and do not do it when it is denied. Call semper_checkin, act on it, then call semper_report.",
 	}, " ")
 }

@@ -18,6 +18,7 @@ import (
 	"github.com/dalton-hq/semper/internal/kept"
 	"github.com/dalton-hq/semper/internal/provider"
 	"github.com/dalton-hq/semper/internal/provider/connector"
+	"github.com/dalton-hq/semper/internal/provider/grokofficial"
 	"github.com/dalton-hq/semper/internal/provider/grokofficial/normalize"
 )
 
@@ -83,7 +84,9 @@ type WaitingIn struct {
 type Answer struct {
 	// State is AskOpen, AskAnswered with the person's Text, or AskOver.
 	State string `json:"state"`
-	Text  string `json:"text,omitempty"`
+	// Decision is an approval's: approved or denied (DECISIONS 408).
+	Decision string `json:"decision,omitempty"`
+	Text     string `json:"text,omitempty"`
 	// Why is how it ended without an answer: "dismissed" or "expired", "" for
 	// any other way.
 	Why string `json:"why,omitempty"`
@@ -96,7 +99,7 @@ const (
 	AskOver     = "over"
 )
 
-// Question is a question a bot asked, as Semper has it.
+// Question is a question a bot asked, or an approval, as Semper has it.
 type Question struct {
 	Call normalize.Call
 	// Open: the person can still answer it. Else Why is how it ended.
@@ -105,6 +108,35 @@ type Question struct {
 	// Answered: its answer was handed over before, and this is it.
 	Answered bool
 	Answer   string
+	// Decision is how an approval ended: approved, denied, or "" for one that
+	// waits, or that ended with neither. Only approved is a yes.
+	Decision string
+}
+
+// QuestionOf is what a bot asked, from its call and how it stands.
+func QuestionOf(c normalize.Call, in engine.InterruptRow) Question {
+	q := Question{Call: c, Open: in.Active()}
+	switch in.State {
+	case engine.IntDismissed, engine.IntExpired:
+		q.Why = in.State
+	case engine.IntResolved:
+		if r := in.Resolution; c.Kind == normalize.KindApproval && (r == grokofficial.Approved || r == grokofficial.Denied) {
+			q.Decision = r
+		}
+	}
+	return q
+}
+
+// said is what the person answered, as the bot reads it: their words, or for
+// an approval the decision in words that stand on their own.
+func (q Question) said(words string) string {
+	if q.Call.Kind != normalize.KindApproval {
+		return words
+	}
+	if words == engine.WordsApproved || words == engine.WordsDenied {
+		words = "" // Semper's own, for a button
+	}
+	return grokofficial.Said(q.Decision, q.Call, words)
 }
 
 // Waits is what a listener hears.
@@ -412,9 +444,10 @@ func (l *Local) answer(w http.ResponseWriter, r *http.Request, bot string) {
 		l.s.opt.Logger.Warn("could not hand an answer over", "agent", bot, "err", err)
 		http.Error(w, "Semper could not read the answer. Try once more in a minute.", http.StatusInternalServerError)
 	case len(held) > 0:
-		answerJSON(w, Answer{State: AskAnswered, Text: held[len(held)-1].Text})
+		it := l.t.item(r.Context(), bot, held[len(held)-1])
+		answerJSON(w, Answer{State: AskAnswered, Decision: it.Decision, Text: it.Text})
 	case q.Answered:
-		answerJSON(w, Answer{State: AskAnswered, Text: q.Answer})
+		answerJSON(w, Answer{State: AskAnswered, Decision: q.Decision, Text: q.said(q.Answer)})
 	case q.Open:
 		answerJSON(w, Answer{State: AskOpen})
 	default:

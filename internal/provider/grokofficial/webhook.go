@@ -122,11 +122,16 @@ func (h Hook) URL() string { return h.url }
 // Body is what Semper posts: the person's words, as the routine's run gets
 // them with its instruction.
 type Body struct {
-	From     string `json:"from"`
-	Kind     string `json:"kind"` // message | answer
-	Text     string `json:"text"`
-	AskID    string `json:"ask_id,omitempty"`
+	From  string `json:"from"`
+	Kind  string `json:"kind"` // message | answer
+	Text  string `json:"text"`
+	AskID string `json:"ask_id,omitempty"`
+	// Question is what the agent asked, or the one thing an approval is for.
 	Question string `json:"question,omitempty"`
+	// Decision and Details are an approval's: Approved or Denied, and what
+	// exactly the person read (DECISIONS 408).
+	Decision string `json:"decision,omitempty"`
+	Details  string `json:"details,omitempty"`
 	SentAt   string `json:"sent_at,omitempty"`
 }
 

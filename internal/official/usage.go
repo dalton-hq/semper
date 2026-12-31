@@ -17,7 +17,7 @@ import (
 // ties the tools, the port and the webhook's hosts to this code.
 
 // Tools are the MCP tools the server offers, in the order it adds them.
-var Tools = []string{"semper_checkin", "semper_report", "semper_ask", "semper_answers", "semper_suggest"}
+var Tools = []string{"semper_checkin", "semper_report", "semper_ask", "semper_ask_approval", "semper_answers", "semper_suggest"}
 
 // Usage is official mode, for the page. port is the one the MCP server
 // listens on; version is this Semper's, as its User-Agent says it.

@@ -11,6 +11,8 @@
 //   - "report": a run's report: done, failed or blocked closes or holds the
 //     run as a receipt would (DESIGN 6); working only says where it is.
 //   - "ask": a question for the person, with options or not. An open choice.
+//   - "approval": one thing the agent wants to do, and does only if the person
+//     says yes (DECISIONS 408).
 //   - "answers": the agent picked up the messages Semper held for it.
 //   - "suggest": tasks the agent suggests it could take on next, a note
 //     carrying them (DECISIONS 260).
@@ -25,8 +27,10 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"math"
 	"net/url"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -48,18 +52,21 @@ import (
 // (DECISIONS 354). Entries without that give the same facts.
 // 6: a call can name its run, and a "gone" call counts runs that are not here
 // (DECISIONS 384, 385). Entries without them give the same facts.
-const Version = 6
+// 7: an "approval" call is an approve-or-deny ask (DECISIONS 408); version 6
+// kept it as an unknown entry. Every other entry gives the same facts.
+const Version = 7
 
 // Normalizer is this package as the engine sees it.
 var Normalizer = fact.Normalizer{Version: Version, Entry: Entry}
 
 // Entry kinds, as Semper's MCP server writes them.
 const (
-	KindCheckIn = "checkin"
-	KindReport  = "report"
-	KindAsk     = "ask"
-	KindAnswers = "answers"
-	KindSuggest = "suggest"
+	KindCheckIn  = "checkin"
+	KindReport   = "report"
+	KindAsk      = "ask"
+	KindApproval = "approval"
+	KindAnswers  = "answers"
+	KindSuggest  = "suggest"
 	// KindGone is Semper's own word, never an agent's: runs of a script that
 	// ended while Semper was closed and that it did not keep (DECISIONS 385).
 	KindGone = "gone"
@@ -79,6 +86,7 @@ const (
 	MaxRunTitle = 200
 	MaxSummary  = 280 // a receipt's summary (DESIGN 6.1)
 	MaxQuestion = 1000
+	MaxAction   = 280 // what an approval is for, in one line
 	MaxOptions  = 10
 	MaxOption   = 200
 	MaxLinks    = 20 // a receipt's artifacts
@@ -87,12 +95,16 @@ const (
 	MaxDeadline = 48
 	MaxTasks    = suggest.MaxTasks // a semper_suggest call
 	MaxAsked    = 2000             // what the person asked for, at a check-in
-	MaxDetails  = 6000             // a report's fuller account
+	MaxDetails  = 6000             // a report's fuller account, or what exactly an approval is for
 )
 
 // DetailInApp is the ask's detail for an agent that also waits for the
 // person in its own app (DECISIONS 202).
 const DetailInApp = "in_app"
+
+// DetailWhat is an approval's detail for what exactly the agent will do: the
+// whole message, the full command, every change (DECISIONS 408).
+const DetailWhat = "what"
 
 // Urgencies an ask can carry.
 var Urgencies = []string{"low", "normal", "high"}
@@ -124,15 +136,19 @@ type Call struct {
 	// Asked: what the person asked for in the agent's own app (DECISIONS 335).
 	Asked string `json:"asked,omitempty"`
 
-	Status   string `json:"status,omitempty"` // report
-	Summary  string `json:"summary,omitempty"`
-	Details  string `json:"details,omitempty"` // what it did, in more than a line (DECISIONS 335)
+	Status  string `json:"status,omitempty"` // report
+	Summary string `json:"summary,omitempty"`
+	// Details: what it did, in more than a line (DECISIONS 335). On an
+	// approval, what exactly it will do (DECISIONS 408).
+	Details  string `json:"details,omitempty"`
 	Deadline string `json:"deadline,omitempty"`
 	Links    []Link `json:"links,omitempty"`
 
 	Question string   `json:"question,omitempty"` // ask
 	Options  []string `json:"options,omitempty"`
 	Urgency  string   `json:"urgency,omitempty"`
+	// Action is the one thing an approval is for (DECISIONS 408).
+	Action string `json:"action,omitempty"` // approval
 	// InApp: the agent also waits for the person in its own app, such as an
 	// approval card in Claude Duet or ChatGPT (DECISIONS 202).
 	InApp bool `json:"in_app,omitempty"`
@@ -266,6 +282,8 @@ func Entry(raw json.RawMessage, seenAt time.Time) fact.Fact {
 		report(&f, c)
 	case KindAsk:
 		ask(&f, c)
+	case KindApproval:
+		approval(&f, c)
 	case KindAnswers:
 		f.Kind, f.Role = fact.SystemNote, fact.RoleSystem
 		for _, id := range c.Delivered {
@@ -405,9 +423,6 @@ func ask(f *fact.Fact, c Call) {
 		q = "Asks you something, and did not say what."
 	}
 	a := &fact.Ask{Kind: fact.AskChoice, Open: !c.Closed, Resolvable: !c.Closed, AllowCustom: true, Title: q, RequestID: c.ID}
-	if at := time.UnixMilli(c.ExpiresMS).UTC(); c.ExpiresMS > 0 && !at.Before(minTime) && at.Before(maxTime) {
-		a.ExpiresAt = &at
-	}
 	seen := map[string]bool{}
 	for _, o := range c.Options {
 		label := Text(o, MaxOption)
@@ -417,13 +432,48 @@ func ask(f *fact.Fact, c Call) {
 		seen[label] = true
 		a.Options = append(a.Options, fact.Option{Label: label, Value: label})
 	}
-	for _, u := range Urgencies {
-		if c.Urgency == u {
-			a.Details = append(a.Details, fact.Detail{Key: "urgency", Value: u})
-		}
-	}
+	waits(a, c)
 	if c.InApp {
 		a.Details = append(a.Details, fact.Detail{Key: DetailInApp, Value: "yes"})
 	}
 	f.Text, f.Ask = q, a
+}
+
+// Approval is what an approval is for, as the person reads it (DECISIONS
+// 408): the one thing, on a single line so nothing hides beneath it, and what
+// exactly. whole says that the entry names a thing and nothing was cut.
+func (c Call) Approval() (action, what string, whole bool) {
+	if c.Kind != KindApproval {
+		return "", "", false
+	}
+	line, block := strings.Join(strings.Fields(fact.Sanitize(c.Action)), " "), Block(c.Details, math.MaxInt)
+	action, what = Text(line, MaxAction), Block(block, MaxDetails)
+	return action, what, action != "" && action == line && what == block
+}
+
+// approval is one thing the agent does only if the person says yes. One that
+// is not here whole takes no yes: nobody approves what they were not shown.
+func approval(f *fact.Fact, c Call) {
+	f.Kind, f.Role = fact.BotMessage, fact.RoleApproval
+	action, what, whole := c.Approval()
+	a := &fact.Ask{Kind: fact.AskPermission, Title: action, Open: !c.Closed, Resolvable: !c.Closed && whole, RequestID: c.ID,
+		Truncated: action != "" && !whole}
+	if action == "" {
+		a.Title = "Asks for your approval, and did not say what for."
+	}
+	if what != "" {
+		a.Details = append(a.Details, fact.Detail{Key: DetailWhat, Value: what})
+	}
+	waits(a, c)
+	f.Text, f.Ask = a.Title, a
+}
+
+// waits adds how long the agent waits, and how urgent it says it is.
+func waits(a *fact.Ask, c Call) {
+	if at := time.UnixMilli(c.ExpiresMS).UTC(); c.ExpiresMS > 0 && !at.Before(minTime) && at.Before(maxTime) {
+		a.ExpiresAt = &at
+	}
+	if slices.Contains(Urgencies, c.Urgency) {
+		a.Details = append(a.Details, fact.Detail{Key: "urgency", Value: c.Urgency})
+	}
 }
